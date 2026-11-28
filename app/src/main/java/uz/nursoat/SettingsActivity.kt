@@ -342,12 +342,27 @@ class SettingsActivity : Activity() {
         val pb = section("Namoz vaqtlari")
         val ptv = tv(15f, 0xFFB8F5D6.toInt())
         val pt = State.prayer
-        ptv.text = if (pt != null) "Bugun: " + Prayer.summary(pt) else "Hisoblanmoqda…"
+        ptv.text = if (pt != null) "Bugun: " + Prayer.summary(pt) + "\n(" + State.prayerSrc + ")" else "Hisoblanmoqda…"
         pb.addView(ptv, lp(MATCH, WRAP).apply { topMargin = dp(10) })
         switchRow(pb, "Namoz vaqtini ko'rsatish", prefs.prayerOn) { prefs.prayerOn = it }
+        switchRow(pb, "islom.uz'dan olish", prefs.prayerOnline) { prefs.prayerOnline = it; reload() }
+        val regBtn = button(pb, "Hudud: " + Prayer.display(prefs.prayerRegion)) { }
+        regBtn.setOnClickListener {
+            val names = Prayer.REGIONS.map { Prayer.display(it) }.toTypedArray()
+            @Suppress("DEPRECATION")
+            android.app.AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+                .setTitle("Hududni tanlang")
+                .setItems(names) { _, which ->
+                    prefs.prayerRegion = Prayer.REGIONS[which]
+                    regBtn.text = "Hudud: " + names[which]
+                    reload()
+                    toast("islom.uz'dan yuklanmoqda…")
+                }
+                .show()
+        }
         switchRow(pb, "Ovozda aytish", prefs.prayerVoice) { prefs.prayerVoice = it }
         switchRow(pb, "Jimlik paytida ham aytish (Bomdod)", prefs.prayerInQuiet) { prefs.prayerInQuiet = it }
-        note(pb, "Vaqtlar shahar bo'yicha hisoblanadi (Bomdod/Xufton 15°, Asr — Hanafiy). Taqvimdan 1–3 daqiqa farq qilishi mumkin.")
+        note(pb, "Vaqtlar islom.uz taqvimidan olinadi (oyiga bir marta yuklanib, telefonda saqlanadi). Internet bo'lmasa, shahar bo'yicha hisoblanadi.")
         button(pb, "\uD83D\uDD4C  Sinab ko'rish") { remoteAct("prayer") }
 
         // Ertangi ob-havo

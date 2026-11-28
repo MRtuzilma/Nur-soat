@@ -128,9 +128,11 @@ select{color-scheme:dark}
   <div class="box">
     <div class="note" id="prayer">—</div>
     <div class="row">Namoz vaqtini ko'rsatish <label class="sw"><input type="checkbox" data-k="prayOn"><span></span></label></div>
+    <div class="row">islom.uz'dan olish <label class="sw"><input type="checkbox" data-k="prayOnline"><span></span></label></div>
+    <div class="row">Hudud <select data-k="prayRegion" id="regionSel"></select></div>
     <div class="row">Ovozda aytish <label class="sw"><input type="checkbox" data-k="prayVoice"><span></span></label></div>
     <div class="row">Jimlik paytida ham aytish (Bomdod) <label class="sw"><input type="checkbox" data-k="prayQuiet"><span></span></label></div>
-    <div class="note">Vaqtlar shahar bo'yicha hisoblanadi (Bomdod/Xufton 15°, Asr — Hanafiy). Taqvimdan 1–3 daqiqa farq qilishi mumkin.</div>
+    <div class="note">Vaqtlar islom.uz taqvimidan olinadi (oyiga bir marta yuklanib, telefonda saqlanadi). Internet bo'lmasa, shahar bo'yicha hisoblanadi.</div>
     <button class="btn" onclick="act('prayer')">🕌 Sinab ko'rish</button>
   </div>
 
@@ -205,6 +207,12 @@ function render(){
   renderInfo();
   $("city").textContent = S.city;
   if (S.prayer) $("prayer").textContent = "Bugun: " + S.prayer;
+  var rs = $("regionSel");
+  if (S.regions && rs.options.length != S.regions.length) {
+    rs.innerHTML = "";
+    S.regions.forEach(function(r){ var o = document.createElement("option"); o.value = r[0]; o.textContent = r[1]; rs.appendChild(o); });
+  }
+  rs.value = S.prayRegion;
 
   var cs = $("colors"); cs.innerHTML = "";
   COLORS.forEach(function(c, i){

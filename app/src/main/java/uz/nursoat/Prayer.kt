@@ -97,6 +97,141 @@ object Prayer {
         return out
     }
 
+    /** islomapi.uz (islom.uz ma'lumotlari) hududlari — aynan shu yozuvda yuboriladi */
+    val REGIONS = arrayOf(
+        "Andijon",
+        "Angren",
+        "Arnasоy",
+        "Ashxabоd",
+        "Bekоbоd",
+        "Bishkek",
+        "Bоysun",
+        "Bulоqbоshi",
+        "Burchmulla",
+        "Buxoro",
+        "Chimbоy",
+        "Chimkent",
+        "Chоrtоq",
+        "Chust",
+        "Dehqоnоbоd",
+        "Denоv",
+        "Do'stlik",
+        "Dushanbye",
+        "Farg'оna",
+        "G'allaоrоl",
+        "G'uzоr",
+        "Gazli",
+        "Guliston",
+        "Jalоlоbоd",
+        "Jambul",
+        "Jizzax",
+        "Jоmbоy",
+        "Kattaqo'rg'оn",
+        "Kоnibоdоm",
+        "Kоnimex",
+        "Kоsоn",
+        "Kоsоnsоy",
+        "Marg'ilon",
+        "Mingbulоq",
+        "Mo'ynоq",
+        "Mubоrak",
+        "Namangan",
+        "Navoiy",
+        "Nukus",
+        "Nurоta",
+        "O'g'iz",
+        "O'smat",
+        "Оlmaоta",
+        "Оlоt",
+        "Оltiariq",
+        "Оltinko'l",
+        "Osh",
+        "Paxtaоbоd",
+        "Pоp",
+        "Qarshi",
+        "Qiziltepa",
+        "Qo'ng'irоt",
+        "Qo'qon",
+        "Qo'rg'оntepa",
+        "Qоrako'l",
+        "Qоrоvulbоzоr",
+        "Qumqo'rg'оn",
+        "Quva",
+        "Rishtоn",
+        "Samarqand",
+        "Sayram",
+        "Shahrixоn",
+        "Sherоbоd",
+        "Shоvоt",
+        "Shumanay",
+        "Tallimarjоn",
+        "Taxtako'pir",
+        "Termiz",
+        "To'rtko'l",
+        "Tоmdi",
+        "Tоshhоvuz",
+        "Toshkent",
+        "Turkistоn",
+        "Turkmanоbоd",
+        "Uchqo'rg'оn",
+        "Uchquduq",
+        "Uchtepa",
+        "Urganch",
+        "Urgut",
+        "Uzunquduq",
+        "Xazоrasp",
+        "Xiva",
+        "Xo'jand",
+        "Xo'jaоbоd",
+        "Xоnоbоd",
+        "Xоnqa",
+        "Yangibоzоr",
+        "Zarafshоn",
+        "Zоmin"
+    )
+
+    /** Ko'rsatish uchun (ba'zi nomlarda kirillcha «о» bor) */
+    fun display(r: String): String = r.replace('\u043E', 'o').replace('\u041E', 'O')
+
+    /** Bir oylik taqvimni islom.uz ma'lumotlaridan yuklash (JSON massiv) */
+    fun fetchMonth(region: String, month: Int): String {
+        val path = "islomapi.uz/api/monthly?region=" + java.net.URLEncoder.encode(region, "UTF-8") + "&month=" + month
+        val js = Weather.getAny(path)
+        val arr = org.json.JSONArray(js)
+        if (arr.length() == 0) throw java.io.IOException("bo'sh")
+        return js
+    }
+
+    private fun hm(s: String): Int {
+        val p = s.trim().split(":")
+        if (p.size < 2) return -1
+        val h = p[0].toIntOrNull() ?: return -1
+        val m = p[1].take(2).toIntOrNull() ?: return -1
+        return h * 60 + m
+    }
+
+    /** Oylik JSON'dan bir kunlik vaqtlar: [Bomdod, Quyosh, Peshin, Asr, Shom, Xufton] */
+    fun parseDay(json: String, month: Int, day: Int): IntArray? {
+        return try {
+            val arr = org.json.JSONArray(json)
+            for (i in 0 until arr.length()) {
+                val o = arr.getJSONObject(i)
+                if (o.optInt("month", -1) != month || o.optInt("day", -1) != day) continue
+                val t = o.getJSONObject("times")
+                val keys = arrayOf("tong_saharlik", "quyosh", "peshin", "asr", "shom_iftor", "hufton")
+                val out = IntArray(6)
+                for (k in keys.indices) {
+                    out[k] = hm(t.optString(keys[k], ""))
+                    if (out[k] < 0) return null
+                }
+                return out
+            }
+            null
+        } catch (e: Exception) {
+            null
+        }
+    }
+
     /** Bugungi vaqtlar qisqa ko'rinishda (Quyoshsiz) */
     fun summary(t: IntArray): String {
         val idx = intArrayOf(0, 2, 3, 4, 5)

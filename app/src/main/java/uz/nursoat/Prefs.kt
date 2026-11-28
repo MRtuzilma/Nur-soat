@@ -74,13 +74,13 @@ class Prefs(ctx: Context) {
 
     // Ob-havo
     var cityName: String
-        get() = gs("city", "Toshkent")
+        get() = gs("city", "Urganch")
         set(v) = ps("city", v)
     var lat: Float
-        get() = p.getFloat("lat", 41.2995f)
+        get() = p.getFloat("lat", 41.5506f)
         set(v) { p.edit().putFloat("lat", v).apply() }
     var lon: Float
-        get() = p.getFloat("lon", 69.2401f)
+        get() = p.getFloat("lon", 60.6317f)
         set(v) { p.edit().putFloat("lon", v).apply() }
     var useGps: Boolean
         get() = gb("gps", false)
@@ -124,6 +124,18 @@ class Prefs(ctx: Context) {
     var prayerOn: Boolean
         get() = gb("prayOn", true)
         set(v) = pb("prayOn", v)
+    var prayerOnline: Boolean
+        get() = gb("prayOnline", true)
+        set(v) = pb("prayOnline", v)
+    var prayerRegion: String
+        get() = gs("prayRegion", "Urganch")
+        set(v) = ps("prayRegion", v)
+    var prayJson: String
+        get() = gs("prayJson", "")
+        set(v) = ps("prayJson", v)
+    var prayKey: String
+        get() = gs("prayKey", "")
+        set(v) = ps("prayKey", v)
     var prayerVoice: Boolean
         get() = gb("prayVoice", true)
         set(v) = pb("prayVoice", v)

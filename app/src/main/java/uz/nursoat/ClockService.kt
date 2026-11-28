@@ -99,6 +99,9 @@ class ClockService : Service() {
                 speaker?.announce(listOf(Uz.CHARGER_OFF), true)
             }
             "reload" -> {
+                prayFetchAt = 0L
+                prayerDay = ""
+                try { prayerTimes(Calendar.getInstance()) } catch (e: Exception) { }
                 speaker?.applyLanguage()
                 refreshWeather(true)
                 State.batteryTemp.let { if (it > 0f) evaluateHeat(it) }
@@ -120,6 +123,9 @@ class ClockService : Service() {
             }
             ACT_RELOAD -> {
                 updateRemote()
+                prayFetchAt = 0L
+                prayerDay = ""
+                try { prayerTimes(Calendar.getInstance()) } catch (e: Exception) { }
                 speaker?.applyLanguage()
                 refreshWeather(true)
                 State.batteryTemp.let { if (it > 0f) evaluateHeat(it) }
@@ -224,17 +230,51 @@ class ClockService : Service() {
     private var prayerDay = ""
     private var prayerCache = IntArray(6)
 
+    private var prayFetchAt = 0L
+
     private fun prayerTimes(cal: Calendar): IntArray {
-        val day = SimpleDateFormat("yyyyMMdd", Locale.US).format(cal.time) + prefs.lat + prefs.lon
+        val month = cal.get(Calendar.MONTH) + 1
+        val dayN = cal.get(Calendar.DAY_OF_MONTH)
+        val region = prefs.prayerRegion
+        val key = region + "|" + month
+        val day = SimpleDateFormat("yyyyMMdd", Locale.US).format(cal.time) + prefs.lat + prefs.lon +
+            prefs.prayerOnline + key + prefs.prayKey
         if (day != prayerDay) {
-            val loc = if (prefs.useGps) lastLocation() else null
-            val lat = loc?.latitude ?: prefs.lat.toDouble()
-            val lon = loc?.longitude ?: prefs.lon.toDouble()
-            prayerCache = Prayer.times(cal, lat, lon)
+            var online: IntArray? = null
+            if (prefs.prayerOnline && prefs.prayKey == key) online = Prayer.parseDay(prefs.prayJson, month, dayN)
+            if (online != null) {
+                prayerCache = online
+                State.prayerSrc = "islom.uz · " + Prayer.display(region)
+            } else {
+                val loc = if (prefs.useGps) lastLocation() else null
+                val lat = loc?.latitude ?: prefs.lat.toDouble()
+                val lon = loc?.longitude ?: prefs.lon.toDouble()
+                prayerCache = Prayer.times(cal, lat, lon)
+                State.prayerSrc = "hisoblangan · " + prefs.cityName
+            }
             prayerDay = day
         }
+        // islom.uz ma'lumoti yo'q yoki eskirgan bo'lsa — yuklab olamiz (30 daqiqada bir urinish)
+        if (prefs.prayerOnline && prefs.prayKey != key) fetchPrayers(region, month)
         State.prayer = prayerCache
         return prayerCache
+    }
+
+    private fun fetchPrayers(region: String, month: Int) {
+        val now = System.currentTimeMillis()
+        if (now - prayFetchAt < 30 * 60 * 1000L) return
+        prayFetchAt = now
+        Thread {
+            try {
+                val js = Prayer.fetchMonth(region, month)
+                h.post {
+                    prefs.prayJson = js
+                    prefs.prayKey = region + "|" + month
+                    prayerDay = ""
+                    try { prayerTimes(Calendar.getInstance()) } catch (e: Exception) { }
+                }
+            } catch (e: Exception) { }
+        }.start()
     }
 
     private fun showEvent(icon: Int, title: String, sub: String, glow: Int, durMs: Long) {

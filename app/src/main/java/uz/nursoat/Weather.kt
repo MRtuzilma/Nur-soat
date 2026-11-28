@@ -92,7 +92,7 @@ object Weather {
     }
 
     /** Avval https, eski telefonlarda ishlamasa http */
-    private fun getAny(path: String): String = try {
+    fun getAny(path: String): String = try {
         get("https://$path")
     } catch (e: Exception) {
         get("http://$path")
