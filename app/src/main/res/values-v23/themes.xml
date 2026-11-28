@@ -1,0 +1,11 @@
+<resources>
+    <style name="Theme.NurSoat.Settings" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#FFE6EBF2</item>
+        <item name="android:colorAccent">#FF3A7BD5</item>
+        <item name="android:colorPrimary">#FFE6EBF2</item>
+        <item name="android:colorPrimaryDark">#FFE6EBF2</item>
+        <item name="android:statusBarColor">#FFE6EBF2</item>
+        <item name="android:navigationBarColor">#FFE6EBF2</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>

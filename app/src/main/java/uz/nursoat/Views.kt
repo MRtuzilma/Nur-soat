@@ -336,3 +336,72 @@ class StarsView(ctx: Context) : View(ctx) {
         }
     }
 }
+
+/** Neumorfik (yumshoq soyali, bo'rtib chiqqan yoki botiq) fon — BT Ekran uslubi, oq fonda */
+class NeuDrawable(
+    private val radius: Float,
+    private val inset: Boolean,
+    private val depth: Float,
+    private val fillColor: Int = Neu.BG
+) : android.graphics.drawable.Drawable() {
+    private val light = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val dark = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
+
+    init {
+        light.color = Neu.LIGHT
+        dark.color = Neu.DARK
+        fill.color = fillColor
+        light.setMaskFilter(BlurMaskFilter(depth * 1.4f, BlurMaskFilter.Blur.NORMAL))
+        dark.setMaskFilter(BlurMaskFilter(depth * 1.4f, BlurMaskFilter.Blur.NORMAL))
+        if (inset) {
+            light.style = Paint.Style.STROKE
+            dark.style = Paint.Style.STROKE
+            light.strokeWidth = depth * 1.6f
+            dark.strokeWidth = depth * 1.6f
+        }
+    }
+
+    override fun draw(c: Canvas) {
+        val b = bounds
+        val pad = if (inset) depth * 0.4f else depth * 2.2f
+        val r = RectF(b.left + pad, b.top + pad, b.right - pad, b.bottom - pad)
+        if (!inset) {
+            c.save(); c.translate(-depth * 0.7f, -depth * 0.7f); c.drawRoundRect(r, radius, radius, light); c.restore()
+            c.save(); c.translate(depth * 0.7f, depth * 0.7f); c.drawRoundRect(r, radius, radius, dark); c.restore()
+            c.drawRoundRect(r, radius, radius, fill)
+        } else {
+            c.drawRoundRect(r, radius, radius, fill)
+            val clip = Path()
+            clip.addRoundRect(r, radius, radius, Path.Direction.CW)
+            c.save()
+            c.clipPath(clip)
+            c.save(); c.translate(depth * 0.6f, depth * 0.6f); c.drawRoundRect(r, radius, radius, dark); c.restore()
+            c.save(); c.translate(-depth * 0.6f, -depth * 0.6f); c.drawRoundRect(r, radius, radius, light); c.restore()
+            c.restore()
+        }
+    }
+
+    override fun setAlpha(alpha: Int) {}
+    override fun setColorFilter(cf: android.graphics.ColorFilter?) {}
+    @Deprecated("Deprecated in Java")
+    override fun getOpacity(): Int = android.graphics.PixelFormat.TRANSLUCENT
+}
+
+object Neu {
+    val BG = 0xFFE6EBF2.toInt()
+    val LIGHT = 0xFFFFFFFF.toInt()
+    val DARK = 0xFFBEC8D6.toInt()
+    val TEXT = 0xFF2B3442.toInt()
+    val MUTED = 0xFF6B7686.toInt()
+    val ACCENT = 0xFF3A7BD5.toInt()
+    val RED = 0xFFE5534B.toInt()
+    val GREEN = 0xFF2E9B62.toInt()
+    val ORANGE = 0xFFD9822B.toInt()
+
+    /** Ko'rinishga neumorfik fon berish (blur uchun dasturiy qatlam kerak) */
+    fun apply(v: View, radiusPx: Float, inset: Boolean, depthPx: Float, fill: Int = BG) {
+        v.setLayerType(View.LAYER_TYPE_SOFTWARE, null)
+        v.background = NeuDrawable(radiusPx, inset, depthPx, fill)
+    }
+}

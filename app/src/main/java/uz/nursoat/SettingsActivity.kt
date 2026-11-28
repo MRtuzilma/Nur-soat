@@ -63,9 +63,9 @@ class SettingsActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         prefs = Prefs(this)
-        accent = Util.color(prefs.colorIndex)
+        accent = Neu.ACCENT
         val scroll = ScrollView(this)
-        scroll.setBackgroundColor(0xFF05070D.toInt())
+        scroll.setBackgroundColor(Neu.BG)
         list = LinearLayout(this)
         list.orientation = LinearLayout.VERTICAL
         list.setPadding(dp(16), dp(20), dp(16), dp(40))
@@ -108,28 +108,25 @@ class SettingsActivity : Activity() {
         } catch (e: Exception) { }
     }
 
-    // ---------------- Bloklar ----------------
+    // ---------------- Bloklar (neumorfik, oq fon) ----------------
 
     private fun section(title: String): LinearLayout {
-        val t = tv(13f, accent, "sans-serif-medium")
+        val t = tv(13f, Neu.ACCENT, "sans-serif-medium")
         t.text = title.uppercase(Locale.ROOT)
         t.letterSpacing = 0.1f
-        list.addView(t, lp(WRAP, WRAP).apply { topMargin = dp(22); bottomMargin = dp(8); leftMargin = dp(6) })
+        list.addView(t, lp(WRAP, WRAP).apply { topMargin = dp(26); bottomMargin = dp(4); leftMargin = dp(10) })
         val box = LinearLayout(this)
         box.orientation = LinearLayout.VERTICAL
-        box.setPadding(dp(16), dp(8), dp(16), dp(8))
-        box.background = GradientDrawable().apply {
-            cornerRadius = dp(18).toFloat()
-            setColor(0xFF101827.toInt())
-            setStroke(dp(1), 0x1FFFFFFF)
-        }
+        box.setPadding(dp(30), dp(22), dp(30), dp(24))
+        Neu.apply(box, dp(24).toFloat(), false, dp(8).toFloat())
         list.addView(box, lp(MATCH, WRAP))
         return box
     }
 
     private fun note(box: LinearLayout, text: String) {
-        val t = tv(13f, 0x88FFFFFF.toInt())
+        val t = tv(13f, Neu.MUTED)
         t.text = text
+        t.setLineSpacing(0f, 1.15f)
         box.addView(t, lp(MATCH, WRAP).apply { topMargin = dp(4); bottomMargin = dp(8) })
     }
 
@@ -137,8 +134,8 @@ class SettingsActivity : Activity() {
         val row = LinearLayout(this)
         row.orientation = LinearLayout.HORIZONTAL
         row.gravity = Gravity.CENTER_VERTICAL
-        row.minimumHeight = dp(52)
-        val t = tv(16f, 0xFFFFFFFF.toInt())
+        row.minimumHeight = dp(54)
+        val t = tv(16f, Neu.TEXT)
         t.text = label
         row.addView(t, LinearLayout.LayoutParams(0, WRAP, 1f))
         val s = Switch(this)
@@ -153,12 +150,14 @@ class SettingsActivity : Activity() {
         box: LinearLayout, label: String, min: Int, max: Int, value: Int, suffix: String,
         onChange: (Int) -> Unit
     ) {
-        val t = tv(16f, 0xFFFFFFFF.toInt())
+        val t = tv(16f, Neu.TEXT)
         t.text = "$label: $value$suffix"
         box.addView(t, lp(MATCH, WRAP).apply { topMargin = dp(10) })
         val sb = SeekBar(this)
         sb.max = max - min
         sb.progress = (value - min).coerceIn(0, max - min)
+        sb.setPadding(dp(18), dp(10), dp(18), dp(10))
+        Neu.apply(sb, dp(16).toFloat(), true, dp(4).toFloat())
         sb.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(s: SeekBar?, p: Int, fromUser: Boolean) {
                 t.text = "$label: ${p + min}$suffix"
@@ -167,19 +166,21 @@ class SettingsActivity : Activity() {
             override fun onStartTrackingTouch(s: SeekBar?) {}
             override fun onStopTrackingTouch(s: SeekBar?) {}
         })
-        box.addView(sb, lp(MATCH, dp(44)))
+        box.addView(sb, lp(MATCH, dp(40)).apply { topMargin = dp(8); bottomMargin = dp(6) })
     }
 
     private fun chips(box: LinearLayout, label: String?, options: List<String>, selected: Int, colors: IntArray? = null, onSelect: (Int) -> Unit) {
         if (label != null) {
-            val t = tv(16f, 0xFFFFFFFF.toInt())
+            val t = tv(16f, Neu.TEXT)
             t.text = label
             box.addView(t, lp(MATCH, WRAP).apply { topMargin = dp(10) })
         }
         val hs = HorizontalScrollView(this)
         hs.isHorizontalScrollBarEnabled = false
+        hs.clipToPadding = false
         val row = LinearLayout(this)
         row.orientation = LinearLayout.HORIZONTAL
+        row.setPadding(0, dp(4), 0, dp(4))
         hs.addView(row)
         val views = ArrayList<TextView>()
         var sel = selected
@@ -187,46 +188,42 @@ class SettingsActivity : Activity() {
             for (i in views.indices) {
                 val v = views[i]
                 val on = i == sel
-                val col = colors?.get(i) ?: accent
-                v.background = GradientDrawable().apply {
-                    cornerRadius = dp(20).toFloat()
-                    setColor(if (on) Util.withAlpha(col, 0x40) else 0x14FFFFFF)
-                    setStroke(dp(if (on) 2 else 1), if (on) col else 0x33FFFFFF)
-                }
-                v.setTextColor(if (colors != null) col else if (on) 0xFFFFFFFF.toInt() else 0xAAFFFFFF.toInt())
+                Neu.apply(v, dp(20).toFloat(), on, dp(5).toFloat())
+                val col = colors?.get(i)
+                v.setTextColor(
+                    if (col != null) (if (col == Util.colors[5]) Neu.TEXT else Util.mix(col, 0xFF000000.toInt(), 0.25f))
+                    else if (on) Neu.ACCENT else Neu.TEXT
+                )
             }
         }
         for (i in options.indices) {
-            val v = tv(15f, 0xFFFFFFFF.toInt())
-            v.text = options[i]
-            v.setPadding(dp(16), dp(9), dp(16), dp(9))
+            val v = tv(15f, Neu.TEXT, "sans-serif-medium")
+            v.text = (if (colors != null) "\u25CF  " else "") + options[i]
+            v.setPadding(dp(22), dp(14), dp(22), dp(14))
             v.setOnClickListener {
                 sel = i
                 paint()
                 onSelect(i)
             }
-            row.addView(v, lp(WRAP, WRAP).apply { rightMargin = dp(8) })
+            row.addView(v, lp(WRAP, WRAP).apply { rightMargin = dp(4) })
             views.add(v)
         }
         paint()
-        box.addView(hs, lp(MATCH, WRAP).apply { topMargin = dp(8); bottomMargin = dp(8) })
+        box.addView(hs, lp(MATCH, WRAP).apply { topMargin = dp(6); bottomMargin = dp(6) })
     }
 
     private fun timeRow(box: LinearLayout, label: String, value: Int, onChange: (Int) -> Unit) {
         val row = LinearLayout(this)
         row.orientation = LinearLayout.HORIZONTAL
         row.gravity = Gravity.CENTER_VERTICAL
-        row.minimumHeight = dp(52)
-        val t = tv(16f, 0xFFFFFFFF.toInt())
+        row.minimumHeight = dp(58)
+        val t = tv(16f, Neu.TEXT)
         t.text = label
         row.addView(t, LinearLayout.LayoutParams(0, WRAP, 1f))
-        val v = tv(18f, accent, "sans-serif-medium")
+        val v = tv(18f, Neu.ACCENT, "sans-serif-medium")
         v.text = Util.hm(value)
-        v.setPadding(dp(14), dp(8), dp(14), dp(8))
-        v.background = GradientDrawable().apply {
-            cornerRadius = dp(12).toFloat()
-            setColor(0x14FFFFFF)
-        }
+        v.setPadding(dp(18), dp(10), dp(18), dp(10))
+        Neu.apply(v, dp(14).toFloat(), true, dp(4).toFloat())
         var cur = value
         v.setOnClickListener {
             pickTime(cur) { m ->
@@ -242,7 +239,7 @@ class SettingsActivity : Activity() {
     @Suppress("DEPRECATION")
     private fun pickTime(value: Int, done: (Int) -> Unit) {
         TimePickerDialog(
-            this, android.R.style.Theme_Material_Dialog_Alert,
+            this, android.R.style.Theme_Material_Light_Dialog_Alert,
             { _, hh, mm -> done(hh * 60 + mm) },
             value / 60, value % 60, true
         ).show()
@@ -253,14 +250,23 @@ class SettingsActivity : Activity() {
         b.text = text
         b.isAllCaps = false
         b.textSize = 15f
-        b.setTextColor(0xFFFFFFFF.toInt())
-        b.background = GradientDrawable().apply {
-            cornerRadius = dp(14).toFloat()
-            setColor(Util.withAlpha(accent, 0x38))
-            setStroke(dp(1), Util.withAlpha(accent, 0x99))
+        b.setTextColor(Neu.TEXT)
+        b.typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        b.stateListAnimator = null
+        Neu.apply(b, dp(16).toFloat(), false, dp(6).toFloat())
+        b.setOnTouchListener { v, e ->
+            when (e.action) {
+                android.view.MotionEvent.ACTION_DOWN -> {
+                    Neu.apply(v, dp(16).toFloat(), true, dp(5).toFloat()); (v as Button).setTextColor(Neu.ACCENT)
+                }
+                android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> {
+                    Neu.apply(v, dp(16).toFloat(), false, dp(6).toFloat()); (v as Button).setTextColor(Neu.TEXT)
+                }
+            }
+            false
         }
         b.setOnClickListener { onClick() }
-        box.addView(b, lp(MATCH, dp(50)).apply { topMargin = dp(8); bottomMargin = dp(8) })
+        box.addView(b, lp(MATCH, dp(66)).apply { topMargin = dp(4); bottomMargin = dp(4) })
         return b
     }
 
@@ -269,10 +275,10 @@ class SettingsActivity : Activity() {
     // ---------------- Sahifa ----------------
 
     private fun build() {
-        val title = tv(28f, 0xFFFFFFFF.toInt(), "sans-serif-light")
+        val title = tv(30f, Neu.TEXT, "sans-serif-medium")
         title.text = "Sozlamalar"
         list.addView(title, lp(WRAP, WRAP).apply { leftMargin = dp(6) })
-        val sub = tv(14f, 0x88FFFFFF.toInt())
+        val sub = tv(14f, Neu.MUTED)
         sub.text = "Nur Soat 1.0 — o'zgarishlar darhol saqlanadi"
         list.addView(sub, lp(WRAP, WRAP).apply { leftMargin = dp(6); topMargin = dp(4) })
 
@@ -307,7 +313,7 @@ class SettingsActivity : Activity() {
             prefs.voice = voices[it]
             reload()
         }
-        voiceTv = tv(13f, 0x88FFFFFF.toInt())
+        voiceTv = tv(13f, Neu.MUTED)
         snd.addView(voiceTv, lp(MATCH, WRAP))
         note(
             snd,
@@ -341,7 +347,7 @@ class SettingsActivity : Activity() {
 
         // Namoz
         val pb = section("Namoz vaqtlari")
-        val ptv = tv(15f, 0xFFB8F5D6.toInt())
+        val ptv = tv(15f, Neu.GREEN)
         val pt = State.prayer
         ptv.text = if (pt != null) "Bugun: " + Prayer.summary(pt) + "\n(" + State.prayerSrc + ")" else "Hisoblanmoqda…"
         pb.addView(ptv, lp(MATCH, WRAP).apply { topMargin = dp(10) })
@@ -351,7 +357,7 @@ class SettingsActivity : Activity() {
         regBtn.setOnClickListener {
             val names = Prayer.REGIONS.map { Prayer.display(it) }.toTypedArray()
             @Suppress("DEPRECATION")
-            android.app.AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+            android.app.AlertDialog.Builder(this, android.R.style.Theme_Material_Light_Dialog_Alert)
                 .setTitle("Hududni tanlang")
                 .setItems(names) { _, which ->
                     prefs.prayerRegion = Prayer.REGIONS[which]
@@ -380,7 +386,7 @@ class SettingsActivity : Activity() {
 
         // Ob-havo
         val wb = section("Ob-havo")
-        val cityTv = tv(16f, 0xFFFFFFFF.toInt())
+        val cityTv = tv(16f, Neu.TEXT)
         cityTv.text = "Shahar: " + prefs.cityName
         wb.addView(cityTv, lp(MATCH, WRAP).apply { topMargin = dp(10) })
         val row = LinearLayout(this)
@@ -388,24 +394,19 @@ class SettingsActivity : Activity() {
         row.gravity = Gravity.CENTER_VERTICAL
         val et = EditText(this)
         et.setSingleLine(true)
-        et.hint = "Masalan: Jizzax"
-        et.setTextColor(0xFFFFFFFF.toInt())
-        et.setHintTextColor(0x66FFFFFF)
-        et.setPadding(dp(14), dp(10), dp(14), dp(10))
-        et.background = GradientDrawable().apply {
-            cornerRadius = dp(12).toFloat()
-            setColor(0x14FFFFFF)
-        }
+        et.hint = "Masalan: Xiva"
+        et.setTextColor(Neu.TEXT)
+        et.setHintTextColor(Neu.MUTED)
+        et.setPadding(dp(18), dp(14), dp(18), dp(14))
+        Neu.apply(et, dp(14).toFloat(), true, dp(4).toFloat())
         row.addView(et, LinearLayout.LayoutParams(0, WRAP, 1f))
         val find = Button(this)
         find.text = "Topish"
         find.isAllCaps = false
-        find.setTextColor(0xFFFFFFFF.toInt())
-        find.background = GradientDrawable().apply {
-            cornerRadius = dp(12).toFloat()
-            setColor(Util.withAlpha(accent, 0x50))
-        }
-        row.addView(find, lp(WRAP, dp(46)).apply { leftMargin = dp(8) })
+        find.setTextColor(Neu.ACCENT)
+        find.stateListAnimator = null
+        Neu.apply(find, dp(14).toFloat(), false, dp(5).toFloat())
+        row.addView(find, lp(WRAP, dp(60)).apply { leftMargin = dp(6) })
         wb.addView(row, lp(MATCH, WRAP).apply { topMargin = dp(8); bottomMargin = dp(6) })
         find.setOnClickListener {
             val q = et.text.toString().trim()
@@ -450,7 +451,7 @@ class SettingsActivity : Activity() {
 
         // Harorat
         val hb = section("Qizib ketishdan himoya")
-        tempNow = tv(16f, 0xFFFFC44D.toInt(), "sans-serif-medium")
+        tempNow = tv(16f, Neu.ORANGE, "sans-serif-medium")
         hb.addView(tempNow, lp(MATCH, WRAP).apply { topMargin = dp(10) })
         switchRow(hb, "Himoya yoqilgan", prefs.heatOn) { prefs.heatOn = it; reload() }
         seekRow(hb, "Yorug'likni kamaytirish", 33, 50, prefs.dimTemp, "°C") { prefs.dimTemp = it; reload() }
@@ -466,22 +467,22 @@ class SettingsActivity : Activity() {
         // Masofadan
         val rb = section("Boshqa telefondan sozlash")
         note(rb, "Shu Wi-Fi'ga ulangan istalgan telefon yoki kompyuter brauzerida (Chrome, Safari) quyidagi manzilni aynan shunday yozib oching (http:// va :8080 bilan) va PIN kiriting. Hech narsa o'rnatish shart emas.")
-        val addr = tv(22f, accent, "sans-serif-medium")
+        val addr = tv(22f, Neu.ACCENT, "sans-serif-medium")
         addr.text = RemoteServer.address()
-        val stTv = tv(14f, 0xAAFFFFFF.toInt())
+        val stTv = tv(14f, Neu.MUTED)
         stTv.text = "Server: tekshirilmoqda…"
         Thread {
             val ok = RemoteServer.selfTest()
             runOnUiThread {
                 stTv.text = if (ok) "Server: ishlayapti \u2713  (agar boshqa telefon ochmasa — ikkalasi bitta Wi-Fi'da ekanini tekshiring)"
                 else "Server: ishlamayapti (" + State.remoteStatus + ")"
-                stTv.setTextColor(if (ok) 0xFF7FE3B0.toInt() else 0xFFFF8A6B.toInt())
+                stTv.setTextColor(if (ok) Neu.GREEN else Neu.RED)
             }
         }.start()
         addr.setTextIsSelectable(true)
         rb.addView(addr, lp(MATCH, WRAP).apply { topMargin = dp(6) })
         rb.addView(stTv, lp(MATCH, WRAP).apply { topMargin = dp(4) })
-        val pinTv = tv(20f, 0xFFFFFFFF.toInt(), "sans-serif-medium")
+        val pinTv = tv(20f, Neu.TEXT, "sans-serif-medium")
         pinTv.text = "PIN: " + prefs.pin
         rb.addView(pinTv, lp(MATCH, WRAP).apply { topMargin = dp(6); bottomMargin = dp(4) })
         switchRow(rb, "Masofadan sozlashga ruxsat", prefs.remoteOn) {
@@ -527,7 +528,7 @@ class SettingsActivity : Activity() {
         bedBox.removeAllViews()
         val beds = prefs.bedtimes
         if (beds.isEmpty()) {
-            val t = tv(15f, 0x88FFFFFF.toInt())
+            val t = tv(15f, Neu.MUTED)
             t.text = "Hali vaqt qo'shilmagan"
             bedBox.addView(t, lp(MATCH, WRAP).apply { topMargin = dp(8); bottomMargin = dp(8) })
             return
@@ -537,10 +538,10 @@ class SettingsActivity : Activity() {
             row.orientation = LinearLayout.HORIZONTAL
             row.gravity = Gravity.CENTER_VERTICAL
             row.minimumHeight = dp(56)
-            val t = tv(26f, 0xFFFFE7A8.toInt(), "sans-serif-light")
+            val t = tv(26f, Neu.TEXT, "sans-serif-light")
             t.text = "🌙  " + Util.hm(m)
             row.addView(t, LinearLayout.LayoutParams(0, WRAP, 1f))
-            val del = tv(15f, 0xFFFF7A6B.toInt())
+            val del = tv(15f, Neu.RED)
             del.text = "O'chirish"
             del.setPadding(dp(12), dp(8), dp(12), dp(8))
             del.setOnClickListener {

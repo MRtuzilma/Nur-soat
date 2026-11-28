@@ -187,7 +187,7 @@ class ClockService : Service() {
             for (i in pt.indices) {
                 if (i == 1 || pt[i] != nowMin) continue
                 showEvent(R.drawable.w_mosque, Prayer.NAMES[i] + " vaqti",
-                    Uz.PRAYER_TEXT[i] + "\n" + Prayer.summary(pt), 0xFF7FE3B0.toInt(), 120000L)
+                    Uz.PRAYER_TEXT[i] + "\n" + Prayer.summary(pt), 0xFF7FE3B0.toInt(), 30000L)
                 if (prefs.prayerVoice && (!quiet || prefs.prayerInQuiet)) {
                     speaker?.announce(listOf(Uz.PRAYER_TEXT[i]), true)
                 }
@@ -297,7 +297,7 @@ class ClockService : Service() {
             sub += "\nHozir " + w.temp + "°C, " + Weather.desc(w.code, w.isDay).lowercase(Locale.ROOT)
             texts.addAll(Weather.phraseParts(w))
         }
-        showEvent(R.drawable.w_sunrise, "Xayrli tong!", sub, 0xFFFFB347.toInt(), 180000L)
+        showEvent(R.drawable.w_sunrise, "Xayrli tong!", sub, 0xFFFFB347.toInt(), 30000L)
         speaker?.announce(texts, true)
     }
 
@@ -309,7 +309,7 @@ class ClockService : Service() {
             Weather.image(w.tmrCode, true),
             "Ertaga: " + w.tmrMax + "° / " + w.tmrMin + "°",
             Weather.desc(w.tmrCode, true) + (if (tips.isNotEmpty()) "\n" + tips.joinToString(" ") else ""),
-            Weather.palette(w.tmrCode, true)[2], 60000L
+            Weather.palette(w.tmrCode, true)[2], 30000L
         )
         if (speak) speaker?.announce(Weather.tomorrowParts(w), true)
     }
@@ -318,7 +318,7 @@ class ClockService : Service() {
     private var lastCharging: Boolean? = null
     private val chargerCheck = Runnable {
         if (!State.charging && prefs.chargerOn) {
-            showEvent(R.drawable.w_plug, "Zaryadlovchi uzildi", "Iltimos, telefonni quvvatga ulang", 0xFFFFC44D.toInt(), 10 * 60000L)
+            showEvent(R.drawable.w_plug, "Zaryadlovchi uzildi", "Iltimos, telefonni quvvatga ulang", 0xFFFFC44D.toInt(), 30000L)
             if (!isQuietNow() || prefs.chargerInQuiet) speaker?.announce(listOf(Uz.CHARGER_OFF), true)
         }
     }
@@ -346,11 +346,11 @@ class ClockService : Service() {
     }
 
     private fun bedtime() {
-        State.bedtimeUntil = System.currentTimeMillis() + 3 * 60 * 1000L
+        State.bedtimeUntil = System.currentTimeMillis() + 30000L
         State.cardUntil = 0L
         State.eventUntil = 0L
         if (State.heat < 2) wakeScreen()
-        speaker?.announce(listOf(Uz.BED_TEXT, Uz.BED_TEXT, Uz.BED_TEXT), true, 1800L)
+        speaker?.announce(listOf(Uz.BED_TEXT, Uz.BED_TEXT), true, 2500L)
     }
 
     private fun testSpeak() {

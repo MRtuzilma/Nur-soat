@@ -47,6 +47,7 @@ class MainActivity : Activity() {
     private lateinit var root: FrameLayout
     private lateinit var glowBg: View
     private lateinit var clock: GlowClockView
+    private lateinit var dateTv: TextView
     private lateinit var gear: TextView
     private lateinit var ipTv: TextView
     private lateinit var pray: LinearLayout
@@ -189,7 +190,15 @@ class MainActivity : Activity() {
         // Faqat soat — butun ekran bo'ylab
         clock = GlowClockView(this)
         root.addView(clock, FrameLayout.LayoutParams(MATCH, MATCH).apply {
-            setMargins(dp(10), dp(10), dp(10), dp(10))
+            setMargins(dp(10), dp(10), dp(10), dp(44))
+        })
+
+        // Soat ostida kichik sana — soat rangida, nursiz
+        dateTv = tv(20f, Util.colors[0], "sans-serif-light")
+        dateTv.letterSpacing = 0.08f
+        dateTv.gravity = Gravity.CENTER
+        root.addView(dateTv, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply {
+            setMargins(dp(10), dp(4), dp(10), dp(14))
         })
 
         // Chap yuqori burchak: hozirgi namoz va u qachongacha
@@ -443,6 +452,10 @@ class MainActivity : Activity() {
         accent = Util.color(prefs.colorIndex)
         clock.glowColor = accent
         clock.showSeconds = prefs.showSeconds
+        dateTv.setTextColor(Util.mix(accent, 0xFFFFFFFF.toInt(), 0.25f))
+        val dmx = resources.displayMetrics
+        val shortSide = minOf(dmx.widthPixels, dmx.heightPixels).toFloat()
+        dateTv.setTextSize(TypedValue.COMPLEX_UNIT_PX, (shortSide * 0.055f).coerceIn(dp(16).toFloat(), dp(34).toFloat()))
         val dm = resources.displayMetrics
         val g = GradientDrawable()
         g.gradientType = GradientDrawable.RADIAL_GRADIENT
@@ -507,10 +520,14 @@ class MainActivity : Activity() {
         if (mm != lastMinute) {
             lastMinute = mm
             updatePrayerBadge(hh * 60 + mm)
+            dateTv.text = Uz.days[cal.get(Calendar.DAY_OF_WEEK) - 1] + ", " +
+                cal.get(Calendar.DAY_OF_MONTH) + "-" + Uz.months[cal.get(Calendar.MONTH)]
             if (prefs.shiftOn) {
                 // Ekran "kuyib" qolmasligi uchun har daqiqada ozgina siljitish
                 clock.translationX = (rnd.nextInt(dp(16) + 1) - dp(8)).toFloat()
                 clock.translationY = (rnd.nextInt(dp(12) + 1) - dp(6)).toFloat()
+                dateTv.translationX = clock.translationX
+                dateTv.translationY = clock.translationY
             } else {
                 clock.translationX = 0f
                 clock.translationY = 0f
@@ -632,6 +649,7 @@ class MainActivity : Activity() {
         }
         val a = if (night) 0.82f else 1f
         if (clock.alpha != a) clock.alpha = a
+        if (dateTv.alpha != a) dateTv.alpha = a
         val pa = if (night) 0.6f else 0.9f
         if (pray.alpha != pa) pray.alpha = pa
     }
