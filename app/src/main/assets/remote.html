@@ -116,6 +116,38 @@ select{color-scheme:dark}
     <button class="btn" onclick="act('bed')">🌙 Hozir sinab ko'rish</button>
   </div>
 
+  <div class="sec">Ertalabki uyg'otish</div>
+  <div class="box">
+    <div class="row">Uyg'otish <label class="sw"><input type="checkbox" data-k="wakeOn"><span></span></label></div>
+    <div class="row">Uyg'otish vaqti <input type="time" data-k="wakeT" data-t="1"></div>
+    <div class="note">«Xayrli tong, bolajonlar! Turish vaqti bo'ldi.» va bugungi ob-havo aytiladi.</div>
+    <button class="btn" onclick="act('morning')">🌅 Hozir sinab ko'rish</button>
+  </div>
+
+  <div class="sec">Namoz vaqtlari</div>
+  <div class="box">
+    <div class="note" id="prayer">—</div>
+    <div class="row">Namoz vaqtini ko'rsatish <label class="sw"><input type="checkbox" data-k="prayOn"><span></span></label></div>
+    <div class="row">Ovozda aytish <label class="sw"><input type="checkbox" data-k="prayVoice"><span></span></label></div>
+    <div class="row">Jimlik paytida ham aytish (Bomdod) <label class="sw"><input type="checkbox" data-k="prayQuiet"><span></span></label></div>
+    <div class="note">Vaqtlar shahar bo'yicha hisoblanadi (Bomdod/Xufton 15°, Asr — Hanafiy). Taqvimdan 1–3 daqiqa farq qilishi mumkin.</div>
+    <button class="btn" onclick="act('prayer')">🕌 Sinab ko'rish</button>
+  </div>
+
+  <div class="sec">Ertangi ob-havo</div>
+  <div class="box">
+    <div class="row">Kechqurun aytish <label class="sw"><input type="checkbox" data-k="tmrOn"><span></span></label></div>
+    <div class="row">Aytish vaqti <input type="time" data-k="tmrT" data-t="1"></div>
+    <button class="btn" onclick="act('tomorrow')">🌤 Hozir sinab ko'rish</button>
+  </div>
+
+  <div class="sec">Zaryadlovchi</div>
+  <div class="box">
+    <div class="row">Uzilganda ogohlantirish <label class="sw"><input type="checkbox" data-k="chgOn"><span></span></label></div>
+    <div class="row">Jimlik paytida ham aytish <label class="sw"><input type="checkbox" data-k="chgQuiet"><span></span></label></div>
+    <button class="btn" onclick="act('charger')">🔌 Sinab ko'rish</button>
+  </div>
+
   <div class="sec">Qizib ketishdan himoya</div>
   <div class="box">
     <div class="lab">Yorug'likni kamaytirish: <b id="v_tDim"></b>°C</div>
@@ -172,6 +204,7 @@ function renderInfo(){
 function render(){
   renderInfo();
   $("city").textContent = S.city;
+  if (S.prayer) $("prayer").textContent = "Bugun: " + S.prayer;
 
   var cs = $("colors"); cs.innerHTML = "";
   COLORS.forEach(function(c, i){

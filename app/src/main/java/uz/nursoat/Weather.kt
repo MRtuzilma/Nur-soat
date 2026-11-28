@@ -25,7 +25,10 @@ class WeatherData(
     val sunset: Int,
     val hours: List<Hour>,
     val fetched: Long,
-    val place: String
+    val place: String,
+    val tmrMax: Int = 0,
+    val tmrMin: Int = 0,
+    val tmrCode: Int = -1
 )
 
 /** Open-Meteo (kalitsiz, bepul) */
@@ -100,7 +103,7 @@ object Weather {
             "&longitude=" + String.format(Locale.US, "%.4f", lon) +
             "&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,is_day" +
             "&hourly=temperature_2m,weather_code" +
-            "&daily=temperature_2m_max,temperature_2m_min,sunrise,sunset" +
+            "&daily=temperature_2m_max,temperature_2m_min,sunrise,sunset,weather_code" +
             "&wind_speed_unit=ms&timezone=auto&forecast_days=2"
         return getAny(path)
     }
@@ -167,7 +170,10 @@ object Weather {
             sunset = sunset,
             hours = hours,
             fetched = fetched,
-            place = place
+            place = place,
+            tmrMax = d.getJSONArray("temperature_2m_max").optDouble(1, 0.0).roundToInt(),
+            tmrMin = d.getJSONArray("temperature_2m_min").optDouble(1, 0.0).roundToInt(),
+            tmrCode = d.optJSONArray("weather_code")?.optInt(1, -1) ?: -1
         )
     }
 
@@ -240,6 +246,37 @@ object Weather {
         }
         if (w.wind >= 10.0) parts.add("Kuchli shamol esmoqda.")
         return parts
+    }
+
+    /** Ertangi ob-havo haqida tavsiya gaplari */
+    fun tomorrowList(w: WeatherData): List<String> {
+        val parts = ArrayList<String>()
+        if (w.tmrCode >= 0) when (kind(w.tmrCode, true)) {
+            K_SUN -> parts.add("Ertaga havo ochiq va quyoshli bo'ladi.")
+            K_PARTLY_DAY -> parts.add("Ertaga havo qisman bulutli bo'ladi.")
+            K_CLOUD -> parts.add("Ertaga havo bulutli bo'ladi.")
+            K_FOG -> parts.add("Ertaga tuman tushishi mumkin, ehtiyot bo'ling.")
+            K_RAIN -> parts.add("Ertaga yomg'ir yog'ishi kutilmoqda, soyabonni unutmang.")
+            K_SNOW -> parts.add("Ertaga qor yog'ishi kutilmoqda.")
+            K_STORM -> parts.add("Ertaga momaqaldiroq bo'lishi mumkin.")
+            else -> { }
+        }
+        when {
+            w.tmrMax <= 0 -> parts.add("Havo juda sovuq bo'ladi, bolalarni qalin kiyintiring.")
+            w.tmrMax <= 10 -> parts.add("Havo sovuq bo'ladi, bolalarni issiq kiyintiring.")
+            w.tmrMax >= 35 -> parts.add("Havo juda issiq bo'ladi, ko'proq suv iching.")
+            else -> { }
+        }
+        return parts
+    }
+
+    /** Ertangi ob-havo — ovozda aytiladigan gaplar */
+    fun tomorrowParts(w: WeatherData): List<String> {
+        val list = ArrayList<String>()
+        list.add(Uz.TOMORROW_DAY + " " + Uz.num(w.tmrMax) + " daraja.")
+        list.add(Uz.TOMORROW_NIGHT + " " + Uz.num(w.tmrMin) + " daraja.")
+        list.addAll(tomorrowList(w))
+        return list
     }
 
     /** Ovozda aytiladigan gaplar (har biri ilova ichidagi yozuvga mos keladi) */

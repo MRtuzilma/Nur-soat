@@ -66,6 +66,7 @@ class ClockService : Service() {
         scheduleTick()
         refreshWeather(true)
         updateRemote()
+        try { prayerTimes(Calendar.getInstance()) } catch (e: Exception) { }
     }
 
     /** Boshqa telefondan boshqarish serverini yoqish/o'chirish */
@@ -86,6 +87,17 @@ class ClockService : Service() {
             "speak" -> { speaker?.applyLanguage(); testSpeak() }
             "weather" -> { speaker?.applyLanguage(); testWeather() }
             "bed" -> bedtime()
+            "morning" -> { speaker?.applyLanguage(); morning() }
+            "tomorrow" -> { speaker?.applyLanguage(); tomorrow(true) }
+            "prayer" -> {
+                val pt = prayerTimes(Calendar.getInstance())
+                showEvent(R.drawable.w_mosque, "Peshin vaqti", Uz.PRAYER_TEXT[2] + "\n" + Prayer.summary(pt), 0xFF7FE3B0.toInt(), 30000L)
+                speaker?.announce(listOf(Uz.PRAYER_TEXT[2]), true)
+            }
+            "charger" -> {
+                showEvent(R.drawable.w_plug, "Zaryadlovchi uzildi", "Iltimos, telefonni quvvatga ulang", 0xFFFFC44D.toInt(), 20000L)
+                speaker?.announce(listOf(Uz.CHARGER_OFF), true)
+            }
             "reload" -> {
                 speaker?.applyLanguage()
                 refreshWeather(true)
@@ -101,6 +113,7 @@ class ClockService : Service() {
                 testSpeak()
             }
             ACT_TEST_BED -> bedtime()
+            ACT_DO -> onRemote(intent?.getStringExtra("a") ?: "")
             ACT_TEST_WEATHER -> {
                 speaker?.applyLanguage()
                 testWeather()
@@ -152,6 +165,36 @@ class ClockService : Service() {
             return
         }
 
+        // Jimlik: bolalar uxlash vaqtidan ertalab soat 6:00 gacha (sozlasa bo'ladi)
+        val qStart = if (prefs.quietFromBed) (beds.minOrNull() ?: prefs.quietStart) else prefs.quietStart
+        val quiet = prefs.quietOn && Util.inRange(nowMin, qStart, prefs.quietEnd)
+
+        // Ertalabki uyg'otish
+        if (prefs.wakeOn && nowMin == prefs.wakeTime) {
+            morning()
+            return
+        }
+
+        // Namoz vaqtlari
+        val pt = prayerTimes(cal)
+        if (prefs.prayerOn) {
+            for (i in pt.indices) {
+                if (i == 1 || pt[i] != nowMin) continue
+                showEvent(R.drawable.w_mosque, Prayer.NAMES[i] + " vaqti",
+                    Uz.PRAYER_TEXT[i] + "\n" + Prayer.summary(pt), 0xFF7FE3B0.toInt(), 120000L)
+                if (prefs.prayerVoice && (!quiet || prefs.prayerInQuiet)) {
+                    speaker?.announce(listOf(Uz.PRAYER_TEXT[i]), true)
+                }
+                return
+            }
+        }
+
+        // Ertangi ob-havo
+        if (prefs.tomorrowOn && nowMin == prefs.tomorrowTime) {
+            tomorrow(!quiet)
+            return
+        }
+
         val texts = ArrayList<String>()
         if (mm == 0 && prefs.hourlyChime) {
             texts.add(Uz.hourPhrase(hh))
@@ -165,9 +208,6 @@ class ClockService : Service() {
                 if (prefs.weatherVoice) texts.addAll(Weather.phraseParts(w))
             }
         }
-        // Jimlik: bolalar uxlash vaqtidan ertalab soat 6:00 gacha (sozlasa bo'ladi)
-        val qStart = if (prefs.quietFromBed) (beds.minOrNull() ?: prefs.quietStart) else prefs.quietStart
-        val quiet = prefs.quietOn && Util.inRange(nowMin, qStart, prefs.quietEnd)
         if (texts.isNotEmpty() && !quiet) speaker?.announce(texts, true)
 
         // Ob-havo oynasi chiqishidan 5 daqiqa oldin yangilanadi
@@ -181,9 +221,94 @@ class ClockService : Service() {
         }
     }
 
+    private var prayerDay = ""
+    private var prayerCache = IntArray(6)
+
+    private fun prayerTimes(cal: Calendar): IntArray {
+        val day = SimpleDateFormat("yyyyMMdd", Locale.US).format(cal.time) + prefs.lat + prefs.lon
+        if (day != prayerDay) {
+            val loc = if (prefs.useGps) lastLocation() else null
+            val lat = loc?.latitude ?: prefs.lat.toDouble()
+            val lon = loc?.longitude ?: prefs.lon.toDouble()
+            prayerCache = Prayer.times(cal, lat, lon)
+            prayerDay = day
+        }
+        State.prayer = prayerCache
+        return prayerCache
+    }
+
+    private fun showEvent(icon: Int, title: String, sub: String, glow: Int, durMs: Long) {
+        State.eventIcon = icon
+        State.eventTitle = title
+        State.eventSub = sub
+        State.eventGlow = glow
+        State.eventUntil = System.currentTimeMillis() + durMs
+        State.eventSeq++
+        State.cardUntil = 0L
+        if (State.heat < 2) wakeScreen()
+    }
+
+    private fun morning() {
+        val w = State.weather
+        var sub = "Turish vaqti bo'ldi"
+        val texts = ArrayList<String>()
+        texts.add(Uz.MORNING)
+        if (w != null && System.currentTimeMillis() - w.fetched < 3 * 3600 * 1000L) {
+            sub += "\nHozir " + w.temp + "°C, " + Weather.desc(w.code, w.isDay).lowercase(Locale.ROOT)
+            texts.addAll(Weather.phraseParts(w))
+        }
+        showEvent(R.drawable.w_sunrise, "Xayrli tong!", sub, 0xFFFFB347.toInt(), 180000L)
+        speaker?.announce(texts, true)
+    }
+
+    private fun tomorrow(speak: Boolean) {
+        val w = State.weather ?: return
+        if (w.tmrCode < 0) return
+        val tips = Weather.tomorrowList(w)
+        showEvent(
+            Weather.image(w.tmrCode, true),
+            "Ertaga: " + w.tmrMax + "° / " + w.tmrMin + "°",
+            Weather.desc(w.tmrCode, true) + (if (tips.isNotEmpty()) "\n" + tips.joinToString(" ") else ""),
+            Weather.palette(w.tmrCode, true)[2], 60000L
+        )
+        if (speak) speaker?.announce(Weather.tomorrowParts(w), true)
+    }
+
+    // ---------------- Zaryadlovchi ----------------
+    private var lastCharging: Boolean? = null
+    private val chargerCheck = Runnable {
+        if (!State.charging && prefs.chargerOn) {
+            showEvent(R.drawable.w_plug, "Zaryadlovchi uzildi", "Iltimos, telefonni quvvatga ulang", 0xFFFFC44D.toInt(), 10 * 60000L)
+            if (!isQuietNow() || prefs.chargerInQuiet) speaker?.announce(listOf(Uz.CHARGER_OFF), true)
+        }
+    }
+
+    private fun onChargingChanged(now: Boolean) {
+        val prev = lastCharging
+        lastCharging = now
+        if (prev == null || prev == now) return
+        h.removeCallbacks(chargerCheck)
+        if (!now) {
+            // Qisqa uzilishlarga e'tibor bermaslik uchun 5 soniya kutamiz
+            h.postDelayed(chargerCheck, 5000L)
+        } else if (State.eventIcon == R.drawable.w_plug && State.eventUntil > System.currentTimeMillis()) {
+            State.eventUntil = 0L
+            if (prefs.chargerOn && (!isQuietNow() || prefs.chargerInQuiet)) speaker?.announce(listOf(Uz.CHARGER_ON), false)
+        }
+    }
+
+    private fun isQuietNow(): Boolean {
+        val cal = Calendar.getInstance()
+        val nowMin = cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE)
+        val beds = prefs.bedtimes
+        val qStart = if (prefs.quietFromBed) (beds.minOrNull() ?: prefs.quietStart) else prefs.quietStart
+        return prefs.quietOn && Util.inRange(nowMin, qStart, prefs.quietEnd)
+    }
+
     private fun bedtime() {
         State.bedtimeUntil = System.currentTimeMillis() + 3 * 60 * 1000L
         State.cardUntil = 0L
+        State.eventUntil = 0L
         if (State.heat < 2) wakeScreen()
         speaker?.announce(listOf(Uz.BED_TEXT, Uz.BED_TEXT, Uz.BED_TEXT), true, 1800L)
     }
@@ -265,8 +390,10 @@ class ClockService : Service() {
         val level = i.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
         val scale = i.getIntExtra(BatteryManager.EXTRA_SCALE, 100)
         val status = i.getIntExtra(BatteryManager.EXTRA_STATUS, -1)
-        State.charging = status == BatteryManager.BATTERY_STATUS_CHARGING ||
-            status == BatteryManager.BATTERY_STATUS_FULL
+        val plugged = i.getIntExtra(BatteryManager.EXTRA_PLUGGED, -1)
+        State.charging = if (plugged >= 0) plugged != 0 else
+            (status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL)
+        onChargingChanged(State.charging)
         if (level >= 0 && scale > 0) State.batteryLevel = level * 100 / scale
         val t = i.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE)
         if (t == Int.MIN_VALUE) return
@@ -362,6 +489,7 @@ class ClockService : Service() {
         const val ACT_TEST_SPEAK = "uz.nursoat.TEST_SPEAK"
         const val ACT_TEST_BED = "uz.nursoat.TEST_BED"
         const val ACT_TEST_WEATHER = "uz.nursoat.TEST_WEATHER"
+        const val ACT_DO = "uz.nursoat.DO"
         const val ACT_RELOAD = "uz.nursoat.RELOAD"
         private const val NOTIF_ID = 7
         private const val CHANNEL = "nursoat"

@@ -65,6 +65,16 @@ class MainActivity : Activity() {
     private var cardGlow = 0xFFFFB347.toInt()
     private val cardAnims = ArrayList<Animator>()
 
+    // Umumiy xabar oynasi
+    private lateinit var ev: LinearLayout
+    private lateinit var evGlow: View
+    private lateinit var evIcon: ImageView
+    private lateinit var evBox: FrameLayout
+    private lateinit var evTitle: TextView
+    private lateinit var evSub: TextView
+    private var evShown = false
+    private var evSeq = -1
+
     private lateinit var bedLayer: FrameLayout
     private lateinit var heatLayer: FrameLayout
     private lateinit var heatTv: TextView
@@ -181,6 +191,9 @@ class MainActivity : Activity() {
         card = buildCard()
         root.addView(card, FrameLayout.LayoutParams(MATCH, MATCH))
 
+        ev = buildEvent()
+        root.addView(ev, FrameLayout.LayoutParams(MATCH, MATCH))
+
         bedLayer = buildBed()
         root.addView(bedLayer, FrameLayout.LayoutParams(MATCH, MATCH))
 
@@ -271,6 +284,66 @@ class MainActivity : Activity() {
         l.visibility = View.GONE
         l.setOnClickListener { State.cardUntil = 0L }
         return l
+    }
+
+    private fun buildEvent(): LinearLayout {
+        val l = LinearLayout(this)
+        l.orientation = LinearLayout.VERTICAL
+        l.gravity = Gravity.CENTER
+        l.setPadding(dp(20), dp(12), dp(20), dp(12))
+        evBox = FrameLayout(this)
+        evGlow = View(this)
+        evBox.addView(evGlow, FrameLayout.LayoutParams(MATCH, MATCH))
+        evIcon = ImageView(this)
+        evIcon.scaleType = ImageView.ScaleType.FIT_CENTER
+        evBox.addView(evIcon, FrameLayout.LayoutParams(MATCH, MATCH))
+        l.addView(evBox, lp(dp(150), dp(150)))
+        evTitle = tv(56f, 0xFFFFFFFF.toInt(), "sans-serif-light")
+        evTitle.gravity = Gravity.CENTER
+        l.addView(evTitle, lp(WRAP, WRAP).apply { topMargin = dp(6) })
+        evSub = tv(22f, 0xFFFFFFFF.toInt(), "sans-serif")
+        evSub.gravity = Gravity.CENTER
+        evSub.setLineSpacing(0f, 1.2f)
+        evSub.setPadding(dp(18), dp(10), dp(18), dp(10))
+        l.addView(evSub, lp(WRAP, WRAP).apply { topMargin = dp(10) })
+        l.alpha = 0f
+        l.visibility = View.GONE
+        l.setOnClickListener { State.eventUntil = 0L }
+        return l
+    }
+
+    private fun fillEvent() {
+        val glow = State.eventGlow
+        val dm = resources.displayMetrics
+        val w = (if (root.width > 0) root.width else dm.widthPixels).toFloat()
+        val h = (if (root.height > 0) root.height else dm.heightPixels).toFloat()
+        val land = w >= h
+        ev.background = GradientDrawable(
+            GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(Util.mix(0xFF0A1226.toInt(), glow, 0.18f), 0xFF05070D.toInt())
+        )
+        val icon = (if (land) h * 0.34f else w * 0.42f).toInt()
+        val ilp = evBox.layoutParams as LinearLayout.LayoutParams
+        ilp.width = icon
+        ilp.height = icon
+        evBox.layoutParams = ilp
+        val g = GradientDrawable()
+        g.gradientType = GradientDrawable.RADIAL_GRADIENT
+        g.colors = intArrayOf(Util.withAlpha(glow, 0x66), Util.withAlpha(glow, 0))
+        g.gradientRadius = icon * 0.6f
+        evGlow.background = g
+        if (State.eventIcon != 0) evIcon.setImageResource(State.eventIcon)
+        evTitle.text = State.eventTitle
+        evTitle.setTextSize(TypedValue.COMPLEX_UNIT_PX, if (land) h * 0.15f else w * 0.11f)
+        evTitle.setShadowLayer(dp(14).toFloat(), 0f, 0f, Util.withAlpha(glow, 0x99))
+        evSub.text = State.eventSub
+        evSub.setTextSize(TypedValue.COMPLEX_UNIT_PX, if (land) h * 0.055f else w * 0.048f)
+        evSub.setTextColor(Util.mix(glow, 0xFFFFFFFF.toInt(), 0.6f))
+        evSub.background = GradientDrawable().apply {
+            cornerRadius = dp(18).toFloat()
+            setColor(0x14FFFFFF)
+            setStroke(dp(1), Util.withAlpha(glow, 0x40))
+        }
     }
 
     private fun buildBed(): FrameLayout {
@@ -419,7 +492,24 @@ class MainActivity : Activity() {
         val bv = if (bed) View.VISIBLE else View.GONE
         if (bedLayer.visibility != bv) bedLayer.visibility = bv
 
-        val wantCard = State.cardUntil > now && State.weather != null && heat == 0 && !bed
+        val wantEv = State.eventUntil > now && heat == 0 && !bed
+        if (wantEv && (!evShown || evSeq != State.eventSeq)) {
+            evSeq = State.eventSeq
+            evShown = true
+            fillEvent()
+            ev.animate().cancel()
+            ev.visibility = View.VISIBLE
+            ev.animate().alpha(1f).setDuration(700L).start()
+            evIcon.scaleX = 0.6f
+            evIcon.scaleY = 0.6f
+            evIcon.animate().scaleX(1f).scaleY(1f).setDuration(900L).setInterpolator(OvershootInterpolator(1.6f)).start()
+        } else if (!wantEv && evShown) {
+            evShown = false
+            ev.animate().cancel()
+            ev.animate().alpha(0f).setDuration(700L).withEndAction { ev.visibility = View.GONE }.start()
+        }
+
+        val wantCard = State.cardUntil > now && State.weather != null && heat == 0 && !bed && !wantEv
         if (wantCard && !cardShown) showCard() else if (!wantCard && cardShown) hideCard()
 
         applyBrightness(hh * 60 + mm, heat)

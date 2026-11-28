@@ -114,6 +114,35 @@ class Prefs(ctx: Context) {
         get() = gi("tResume", 37)
         set(v) = pi("tResume", v)
 
+    // Kundalik
+    var wakeOn: Boolean
+        get() = gb("wakeOn", true)
+        set(v) = pb("wakeOn", v)
+    var wakeTime: Int
+        get() = gi("wakeT", 7 * 60)
+        set(v) = pi("wakeT", v)
+    var prayerOn: Boolean
+        get() = gb("prayOn", true)
+        set(v) = pb("prayOn", v)
+    var prayerVoice: Boolean
+        get() = gb("prayVoice", true)
+        set(v) = pb("prayVoice", v)
+    var prayerInQuiet: Boolean
+        get() = gb("prayQuiet", false)
+        set(v) = pb("prayQuiet", v)
+    var tomorrowOn: Boolean
+        get() = gb("tmrOn", true)
+        set(v) = pb("tmrOn", v)
+    var tomorrowTime: Int
+        get() = gi("tmrT", 20 * 60)
+        set(v) = pi("tmrT", v)
+    var chargerOn: Boolean
+        get() = gb("chgOn", true)
+        set(v) = pb("chgOn", v)
+    var chargerInQuiet: Boolean
+        get() = gb("chgQuiet", false)
+        set(v) = pb("chgQuiet", v)
+
     // Masofadan boshqarish
     var remoteOn: Boolean
         get() = gb("remote", true)

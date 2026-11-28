@@ -98,6 +98,15 @@ class SettingsActivity : Activity() {
 
     private fun reload() = ClockService.start(this, ClockService.ACT_RELOAD)
 
+    private fun remoteAct(a: String) {
+        val i = Intent(this, ClockService::class.java)
+        i.setAction(ClockService.ACT_DO)
+        i.putExtra("a", a)
+        try {
+            if (Build.VERSION.SDK_INT >= 26) startForegroundService(i) else startService(i)
+        } catch (e: Exception) { }
+    }
+
     // ---------------- Bloklar ----------------
 
     private fun section(title: String): LinearLayout {
@@ -321,6 +330,37 @@ class SettingsActivity : Activity() {
             }
         }
         button(kids, "🌙  Hozir sinab ko'rish") { ClockService.start(this, ClockService.ACT_TEST_BED) }
+
+        // Ertalab
+        val mb = section("Ertalabki uyg'otish")
+        switchRow(mb, "Uyg'otish", prefs.wakeOn) { prefs.wakeOn = it }
+        timeRow(mb, "Uyg'otish vaqti", prefs.wakeTime) { prefs.wakeTime = it }
+        note(mb, "«Xayrli tong, bolajonlar! Turish vaqti bo'ldi.» va bugungi ob-havo aytiladi.")
+        button(mb, "\uD83C\uDF05  Hozir sinab ko'rish") { remoteAct("morning") }
+
+        // Namoz
+        val pb = section("Namoz vaqtlari")
+        val ptv = tv(15f, 0xFFB8F5D6.toInt())
+        val pt = State.prayer
+        ptv.text = if (pt != null) "Bugun: " + Prayer.summary(pt) else "Hisoblanmoqda…"
+        pb.addView(ptv, lp(MATCH, WRAP).apply { topMargin = dp(10) })
+        switchRow(pb, "Namoz vaqtini ko'rsatish", prefs.prayerOn) { prefs.prayerOn = it }
+        switchRow(pb, "Ovozda aytish", prefs.prayerVoice) { prefs.prayerVoice = it }
+        switchRow(pb, "Jimlik paytida ham aytish (Bomdod)", prefs.prayerInQuiet) { prefs.prayerInQuiet = it }
+        note(pb, "Vaqtlar shahar bo'yicha hisoblanadi (Bomdod/Xufton 15°, Asr — Hanafiy). Taqvimdan 1–3 daqiqa farq qilishi mumkin.")
+        button(pb, "\uD83D\uDD4C  Sinab ko'rish") { remoteAct("prayer") }
+
+        // Ertangi ob-havo
+        val tb = section("Ertangi ob-havo")
+        switchRow(tb, "Kechqurun aytish", prefs.tomorrowOn) { prefs.tomorrowOn = it }
+        timeRow(tb, "Aytish vaqti", prefs.tomorrowTime) { prefs.tomorrowTime = it }
+        button(tb, "\uD83C\uDF24  Hozir sinab ko'rish") { remoteAct("tomorrow") }
+
+        // Zaryadlovchi
+        val cb = section("Zaryadlovchi")
+        switchRow(cb, "Uzilganda ogohlantirish", prefs.chargerOn) { prefs.chargerOn = it }
+        switchRow(cb, "Jimlik paytida ham aytish", prefs.chargerInQuiet) { prefs.chargerInQuiet = it }
+        button(cb, "\uD83D\uDD0C  Sinab ko'rish") { remoteAct("charger") }
 
         // Ob-havo
         val wb = section("Ob-havo")

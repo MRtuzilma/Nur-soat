@@ -16,6 +16,14 @@ object State {
     @Volatile var bedtimeUntil = 0L
     /** Ob-havo oynasi shu vaqtgacha ko'rinadi */
     @Volatile var cardUntil = 0L
+    // Umumiy xabar oynasi (tong, namoz, ertangi ob-havo, zaryadlovchi)
+    @Volatile var eventUntil = 0L
+    @Volatile var eventIcon = 0
+    @Volatile var eventTitle = ""
+    @Volatile var eventSub = ""
+    @Volatile var eventGlow = 0
+    @Volatile var eventSeq = 0
+    @Volatile var prayer: IntArray? = null
     /** Sozlamalar masofadan o'zgarganda oshadi */
     @Volatile var prefsVersion = 0
     @Volatile var voiceName = ""
@@ -87,5 +95,14 @@ object Uz {
     }
 
     const val VALUE_TIME = "Iltimos, vaqtni qadrlang."
+    const val MORNING = "Xayrli tong, bolajonlar! Turish vaqti bo'ldi."
+    const val CHARGER_OFF = "Zaryadlovchi uzildi. Iltimos, telefonni quvvatga ulang."
+    const val CHARGER_ON = "Zaryadlovchi ulandi. Rahmat!"
+    const val TOMORROW_DAY = "Ertaga kunduzi havo harorati"
+    const val TOMORROW_NIGHT = "Kechasi"
+    val PRAYER_TEXT = arrayOf(
+        "Bomdod namozi vaqti kirdi.", "Quyosh chiqdi.", "Peshin namozi vaqti kirdi.",
+        "Asr namozi vaqti kirdi.", "Shom namozi vaqti kirdi.", "Xufton namozi vaqti kirdi."
+    )
     const val BED_TEXT = "Bolalar, uxlash vaqti bo'ldi. Endi uxlang!"
 }

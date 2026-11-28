@@ -37,6 +37,23 @@ for s in re.findall(r'"([^"]+)"', desc):
 adv = re.search(r'fun adviceList\(.*?\n(.*?)\n    }', W, re.S).group(1)
 for s in re.findall(r'"([^"]+)"', adv):
     add(s)
+# Kundalik: tong, zaryadlovchi, namoz
+for name in ("MORNING", "CHARGER_OFF", "CHARGER_ON"):
+    add(re.search(name + r' = "([^"]+)"', U).group(1))
+pr = re.search(r'PRAYER_TEXT = arrayOf\((.*?)\)', U, re.S).group(1)
+for s_ in re.findall(r'"([^"]+)"', pr):
+    add(s_)
+# Ertangi ob-havo
+td = re.search(r'TOMORROW_DAY = "([^"]+)"', U).group(1)
+tn = re.search(r'TOMORROW_NIGHT = "([^"]+)"', U).group(1)
+for t in range(-40, 51):
+    add(td + " " + num(t) + " daraja.")
+for t in range(-40, 51):
+    add(tn + " " + num(t) + " daraja.")
+tm = re.search(r'fun tomorrowList\(.*?\n(.*?)\n    }', W, re.S).group(1)
+for s_ in re.findall(r'"([^"]+)"', tm):
+    add(s_)
+
 # Xizmat xabarlari
 for s in re.findall(r'listOf\("([^"]+)"\)', C):
     add(s)
