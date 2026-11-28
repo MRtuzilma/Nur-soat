@@ -1,0 +1,153 @@
+v001.ogg	3.34	Yarim tun. Soat o'n ikki bo'ldi.
+v002.ogg	1.46	Soat bir bo'ldi.
+v003.ogg	1.86	Soat ikki bo'ldi.
+v004.ogg	1.38	Soat uch bo'ldi.
+v005.ogg	1.57	Soat to'rt bo'ldi.
+v006.ogg	1.41	Soat besh bo'ldi.
+v007.ogg	1.54	Soat olti bo'ldi.
+v008.ogg	1.76	Soat yetti bo'ldi.
+v009.ogg	1.70	Soat sakkiz bo'ldi.
+v010.ogg	1.68	Soat to'qqiz bo'ldi.
+v011.ogg	1.38	Soat o'n bo'ldi.
+v012.ogg	1.71	Soat o'n bir bo'ldi.
+v013.ogg	3.53	Soat o'n ikki bo'ldi. Tush vaqti.
+v014.ogg	1.94	Soat o'n uch bo'ldi.
+v015.ogg	1.86	Soat o'n to'rt bo'ldi.
+v016.ogg	1.76	Soat o'n besh bo'ldi.
+v017.ogg	2.11	Soat o'n olti bo'ldi.
+v018.ogg	1.92	Soat o'n yetti bo'ldi.
+v019.ogg	2.11	Soat o'n sakkiz bo'ldi.
+v020.ogg	1.90	Soat o'n to'qqiz bo'ldi.
+v021.ogg	2.05	Soat yigirma bo'ldi.
+v022.ogg	2.43	Soat yigirma bir bo'ldi.
+v023.ogg	2.51	Soat yigirma ikki bo'ldi.
+v024.ogg	2.11	Soat yigirma uch bo'ldi.
+v025.ogg	1.73	Iltimos, vaqtni qadrlang.
+v026.ogg	3.37	Bolalar, uxlash vaqti bo'ldi. Endi uxlang!
+v027.ogg	3.87	Hozir havo harorati minus qirq daraja.
+v028.ogg	5.17	Hozir havo harorati minus o'ttiz to'qqiz daraja.
+v029.ogg	5.65	Hozir havo harorati minus o'ttiz sakkiz daraja.
+v030.ogg	5.28	Hozir havo harorati minus o'ttiz yetti daraja.
+v031.ogg	4.82	Hozir havo harorati minus o'ttiz olti daraja.
+v032.ogg	4.54	Hozir havo harorati minus o'ttiz besh daraja.
+v033.ogg	4.96	Hozir havo harorati minus o'ttiz to'rt daraja.
+v034.ogg	4.54	Hozir havo harorati minus o'ttiz uch daraja.
+v035.ogg	4.98	Hozir havo harorati minus o'ttiz ikki daraja.
+v036.ogg	4.88	Hozir havo harorati minus o'ttiz bir daraja.
+v037.ogg	4.14	Hozir havo harorati minus o'ttiz daraja.
+v038.ogg	5.01	Hozir havo harorati minus yigirma to'qqiz daraja.
+v039.ogg	4.62	Hozir havo harorati minus yigirma sakkiz daraja.
+v040.ogg	4.13	Hozir havo harorati minus yigirma yetti daraja.
+v041.ogg	4.54	Hozir havo harorati minus yigirma olti daraja.
+v042.ogg	4.06	Hozir havo harorati minus yigirma besh daraja.
+v043.ogg	5.23	Hozir havo harorati minus yigirma to'rt daraja.
+v044.ogg	4.67	Hozir havo harorati minus yigirma uch daraja.
+v045.ogg	4.34	Hozir havo harorati minus yigirma ikki daraja.
+v046.ogg	4.72	Hozir havo harorati minus yigirma bir daraja.
+v047.ogg	4.03	Hozir havo harorati minus yigirma daraja.
+v048.ogg	4.54	Hozir havo harorati minus o'n to'qqiz daraja.
+v049.ogg	4.74	Hozir havo harorati minus o'n sakkiz daraja.
+v050.ogg	4.48	Hozir havo harorati minus o'n yetti daraja.
+v051.ogg	4.50	Hozir havo harorati minus o'n olti daraja.
+v052.ogg	3.95	Hozir havo harorati minus o'n besh daraja.
+v053.ogg	4.56	Hozir havo harorati minus o'n to'rt daraja.
+v054.ogg	4.32	Hozir havo harorati minus o'n uch daraja.
+v055.ogg	4.54	Hozir havo harorati minus o'n ikki daraja.
+v056.ogg	4.24	Hozir havo harorati minus o'n bir daraja.
+v057.ogg	4.21	Hozir havo harorati minus o'n daraja.
+v058.ogg	4.06	Hozir havo harorati minus to'qqiz daraja.
+v059.ogg	3.94	Hozir havo harorati minus sakkiz daraja.
+v060.ogg	4.37	Hozir havo harorati minus yetti daraja.
+v061.ogg	4.03	Hozir havo harorati minus olti daraja.
+v062.ogg	3.50	Hozir havo harorati minus besh daraja.
+v063.ogg	3.90	Hozir havo harorati minus to'rt daraja.
+v064.ogg	3.82	Hozir havo harorati minus uch daraja.
+v065.ogg	4.27	Hozir havo harorati minus ikki daraja.
+v066.ogg	4.26	Hozir havo harorati minus bir daraja.
+v067.ogg	3.36	Hozir havo harorati nol daraja.
+v068.ogg	3.38	Hozir havo harorati bir daraja.
+v069.ogg	3.28	Hozir havo harorati ikki daraja.
+v070.ogg	3.28	Hozir havo harorati uch daraja.
+v071.ogg	3.30	Hozir havo harorati to'rt daraja.
+v072.ogg	3.34	Hozir havo harorati besh daraja.
+v073.ogg	3.34	Hozir havo harorati olti daraja.
+v074.ogg	3.34	Hozir havo harorati yetti daraja.
+v075.ogg	3.70	Hozir havo harorati sakkiz daraja.
+v076.ogg	3.15	Hozir havo harorati to'qqiz daraja.
+v077.ogg	3.26	Hozir havo harorati o'n daraja.
+v078.ogg	3.54	Hozir havo harorati o'n bir daraja.
+v079.ogg	3.58	Hozir havo harorati o'n ikki daraja.
+v080.ogg	3.70	Hozir havo harorati o'n uch daraja.
+v081.ogg	3.90	Hozir havo harorati o'n to'rt daraja.
+v082.ogg	3.57	Hozir havo harorati o'n besh daraja.
+v083.ogg	3.74	Hozir havo harorati o'n olti daraja.
+v084.ogg	3.70	Hozir havo harorati o'n yetti daraja.
+v085.ogg	3.76	Hozir havo harorati o'n sakkiz daraja.
+v086.ogg	3.98	Hozir havo harorati o'n to'qqiz daraja.
+v087.ogg	3.07	Hozir havo harorati yigirma daraja.
+v088.ogg	3.65	Hozir havo harorati yigirma bir daraja.
+v089.ogg	3.38	Hozir havo harorati yigirma ikki daraja.
+v090.ogg	3.57	Hozir havo harorati yigirma uch daraja.
+v091.ogg	3.71	Hozir havo harorati yigirma to'rt daraja.
+v092.ogg	3.47	Hozir havo harorati yigirma besh daraja.
+v093.ogg	3.62	Hozir havo harorati yigirma olti daraja.
+v094.ogg	3.54	Hozir havo harorati yigirma yetti daraja.
+v095.ogg	3.15	Hozir havo harorati yigirma sakkiz daraja.
+v096.ogg	3.71	Hozir havo harorati yigirma to'qqiz daraja.
+v097.ogg	3.74	Hozir havo harorati o'ttiz daraja.
+v098.ogg	4.35	Hozir havo harorati o'ttiz bir daraja.
+v099.ogg	4.24	Hozir havo harorati o'ttiz ikki daraja.
+v100.ogg	4.00	Hozir havo harorati o'ttiz uch daraja.
+v101.ogg	4.29	Hozir havo harorati o'ttiz to'rt daraja.
+v102.ogg	3.94	Hozir havo harorati o'ttiz besh daraja.
+v103.ogg	4.29	Hozir havo harorati o'ttiz olti daraja.
+v104.ogg	3.98	Hozir havo harorati o'ttiz yetti daraja.
+v105.ogg	4.50	Hozir havo harorati o'ttiz sakkiz daraja.
+v106.ogg	3.97	Hozir havo harorati o'ttiz to'qqiz daraja.
+v107.ogg	2.99	Hozir havo harorati qirq daraja.
+v108.ogg	3.54	Hozir havo harorati qirq bir daraja.
+v109.ogg	3.65	Hozir havo harorati qirq ikki daraja.
+v110.ogg	3.47	Hozir havo harorati qirq uch daraja.
+v111.ogg	3.71	Hozir havo harorati qirq to'rt daraja.
+v112.ogg	3.54	Hozir havo harorati qirq besh daraja.
+v113.ogg	3.47	Hozir havo harorati qirq olti daraja.
+v114.ogg	3.57	Hozir havo harorati qirq yetti daraja.
+v115.ogg	3.70	Hozir havo harorati qirq sakkiz daraja.
+v116.ogg	3.49	Hozir havo harorati qirq to'qqiz daraja.
+v117.ogg	3.31	Hozir havo harorati ellik daraja.
+v118.ogg	1.73	Quyoshli, ochiq osmon.
+v119.ogg	1.12	Ochiq osmon.
+v120.ogg	1.31	Asosan ochiq.
+v121.ogg	1.52	Qisman bulutli.
+v122.ogg	0.94	Bulutli.
+v123.ogg	0.69	Tuman.
+v124.ogg	1.04	Mayda yomg'ir.
+v125.ogg	1.14	Muzli yomg'ir.
+v126.ogg	1.09	Yengil yomg'ir.
+v127.ogg	0.74	Yomg'ir.
+v128.ogg	0.96	Kuchli yomg'ir.
+v129.ogg	0.93	Yengil qor.
+v130.ogg	1.10	Qor yog'moqda.
+v131.ogg	0.88	Kuchli qor.
+v132.ogg	0.83	Mayda qor.
+v133.ogg	0.72	Jala.
+v134.ogg	0.98	Kuchli jala.
+v135.ogg	1.02	Qorli jala.
+v136.ogg	1.07	Momaqaldiroq.
+v137.ogg	2.38	Do'l va momaqaldiroq.
+v138.ogg	0.72	Ob-havo.
+v139.ogg	4.99	Bugun havo juda sovuq. Qalin kiyining, shapka va qo'lqopni unutmang.
+v140.ogg	4.22	Bugun havo sovuq. Issiq kiyinishni unutmang.
+v141.ogg	4.89	Bugun havo biroz sovuq. Issiq kiyinishni unutmang.
+v142.ogg	3.69	Havo salqin. Ustingizga yengil kurtka oling.
+v143.ogg	2.10	Havo iliq va yoqimli.
+v144.ogg	5.37	Havo issiq. Yengil kiyining va suv ichishni unutmang.
+v145.ogg	6.40	Havo juda issiq. Quyosh ostida uzoq turmang, ko'proq suv iching.
+v146.ogg	3.71	Yomg'ir yog'moqda, soyabon olishni unutmang.
+v147.ogg	5.38	Qor yog'moqda, yo'llar sirpanchiq bo'lishi mumkin, ehtiyot bo'ling.
+v148.ogg	4.46	Momaqaldiroq bor, iloji bo'lsa uyda qoling.
+v149.ogg	2.67	Tuman tushgan, yo'lda ehtiyot bo'ling.
+v150.ogg	3.15	Keyinroq yomg'ir yog'ishi mumkin, soyabon olib chiqing.
+v151.ogg	2.05	Keyinroq qor yog'ishi mumkin.
+v152.ogg	1.79	Kuchli shamol esmoqda.
+v153.ogg	5.09	Ob-havo ma'lumoti hali yuklanmadi. Internetni tekshiring.
