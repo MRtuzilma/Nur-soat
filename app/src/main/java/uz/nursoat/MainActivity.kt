@@ -49,6 +49,10 @@ class MainActivity : Activity() {
     private lateinit var clock: GlowClockView
     private lateinit var gear: TextView
     private lateinit var ipTv: TextView
+    private lateinit var pray: LinearLayout
+    private lateinit var prayIcon: ImageView
+    private lateinit var prayName: TextView
+    private lateinit var prayUntil: TextView
     private var seenVersion = -1
 
     // Ob-havo oynasi
@@ -186,6 +190,30 @@ class MainActivity : Activity() {
         clock = GlowClockView(this)
         root.addView(clock, FrameLayout.LayoutParams(MATCH, MATCH).apply {
             setMargins(dp(10), dp(10), dp(10), dp(10))
+        })
+
+        // Chap yuqori burchak: hozirgi namoz va u qachongacha
+        pray = LinearLayout(this)
+        pray.orientation = LinearLayout.HORIZONTAL
+        pray.gravity = Gravity.CENTER_VERTICAL
+        pray.setPadding(dp(10), dp(8), dp(14), dp(8))
+        pray.background = GradientDrawable().apply {
+            cornerRadius = dp(16).toFloat()
+            setColor(0x1AFFFFFF)
+        }
+        prayIcon = ImageView(this)
+        prayIcon.scaleType = ImageView.ScaleType.FIT_CENTER
+        pray.addView(prayIcon, lp(dp(34), dp(34)))
+        val pcol = LinearLayout(this)
+        pcol.orientation = LinearLayout.VERTICAL
+        prayName = tv(16f, 0xEEFFFFFF.toInt(), "sans-serif-medium")
+        prayUntil = tv(13f, 0x99FFFFFF.toInt())
+        pcol.addView(prayName, lp(WRAP, WRAP))
+        pcol.addView(prayUntil, lp(WRAP, WRAP).apply { topMargin = dp(2) })
+        pray.addView(pcol, lp(WRAP, WRAP).apply { leftMargin = dp(8) })
+        pray.visibility = View.GONE
+        root.addView(pray, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.TOP or Gravity.START).apply {
+            setMargins(dp(14), dp(14), dp(14), dp(14))
         })
 
         card = buildCard()
@@ -478,6 +506,7 @@ class MainActivity : Activity() {
 
         if (mm != lastMinute) {
             lastMinute = mm
+            updatePrayerBadge(hh * 60 + mm)
             if (prefs.shiftOn) {
                 // Ekran "kuyib" qolmasligi uchun har daqiqada ozgina siljitish
                 clock.translationX = (rnd.nextInt(dp(16) + 1) - dp(8)).toFloat()
@@ -530,6 +559,45 @@ class MainActivity : Activity() {
         applyBrightness(hh * 60 + mm, heat)
     }
 
+    /** Hozirgi namoz: belgisi, nomi va qachongacha o'qish mumkin */
+    private fun updatePrayerBadge(nowMin: Int) {
+        val t = State.prayer
+        if (!prefs.prayerOn || t == null) {
+            pray.visibility = View.GONE
+            return
+        }
+        // t: [Bomdod, Quyosh, Peshin, Asr, Shom, Xufton]
+        val icons = intArrayOf(R.drawable.w_sunrise, R.drawable.w_sun, R.drawable.w_sun, R.drawable.w_sun_small_cloud,
+            R.drawable.w_sunset, R.drawable.w_moon)
+        var icon: Int
+        var name: String
+        var until: String
+        when {
+            nowMin >= t[0] && nowMin < t[1] -> {
+                icon = icons[0]; name = "Bomdod namozi"; until = "Quyosh chiqishigacha " + Util.hm(t[1])
+            }
+            nowMin >= t[1] && nowMin < t[2] -> {
+                icon = icons[2]; name = "Keyingi: Peshin"; until = "Peshin vaqti " + Util.hm(t[2])
+            }
+            nowMin >= t[2] && nowMin < t[3] -> {
+                icon = icons[2]; name = "Peshin namozi"; until = "Asrgacha " + Util.hm(t[3])
+            }
+            nowMin >= t[3] && nowMin < t[4] -> {
+                icon = icons[3]; name = "Asr namozi"; until = "Shomgacha " + Util.hm(t[4])
+            }
+            nowMin >= t[4] && nowMin < t[5] -> {
+                icon = icons[4]; name = "Shom namozi"; until = "Xuftongacha " + Util.hm(t[5])
+            }
+            else -> {
+                icon = icons[5]; name = "Xufton namozi"; until = "Bomdodgacha " + Util.hm(t[0])
+            }
+        }
+        prayIcon.setImageResource(icon)
+        prayName.text = name
+        prayUntil.text = until
+        pray.visibility = View.VISIBLE
+    }
+
     private fun setKeepOn(on: Boolean) {
         if (on == keepOn) return
         keepOn = on
@@ -564,6 +632,8 @@ class MainActivity : Activity() {
         }
         val a = if (night) 0.82f else 1f
         if (clock.alpha != a) clock.alpha = a
+        val pa = if (night) 0.6f else 0.9f
+        if (pray.alpha != pa) pray.alpha = pa
     }
 
     // ---------------- Ob-havo oynasi ----------------

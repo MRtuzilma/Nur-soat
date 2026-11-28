@@ -465,11 +465,22 @@ class SettingsActivity : Activity() {
 
         // Masofadan
         val rb = section("Boshqa telefondan sozlash")
-        note(rb, "Shu Wi-Fi'ga ulangan istalgan telefon yoki kompyuter brauzerida quyidagi manzilni oching va PIN kiriting. Hech narsa o'rnatish shart emas.")
+        note(rb, "Shu Wi-Fi'ga ulangan istalgan telefon yoki kompyuter brauzerida (Chrome, Safari) quyidagi manzilni aynan shunday yozib oching (http:// va :8080 bilan) va PIN kiriting. Hech narsa o'rnatish shart emas.")
         val addr = tv(22f, accent, "sans-serif-medium")
         addr.text = RemoteServer.address()
+        val stTv = tv(14f, 0xAAFFFFFF.toInt())
+        stTv.text = "Server: tekshirilmoqda…"
+        Thread {
+            val ok = RemoteServer.selfTest()
+            runOnUiThread {
+                stTv.text = if (ok) "Server: ishlayapti \u2713  (agar boshqa telefon ochmasa — ikkalasi bitta Wi-Fi'da ekanini tekshiring)"
+                else "Server: ishlamayapti (" + State.remoteStatus + ")"
+                stTv.setTextColor(if (ok) 0xFF7FE3B0.toInt() else 0xFFFF8A6B.toInt())
+            }
+        }.start()
         addr.setTextIsSelectable(true)
         rb.addView(addr, lp(MATCH, WRAP).apply { topMargin = dp(6) })
+        rb.addView(stTv, lp(MATCH, WRAP).apply { topMargin = dp(4) })
         val pinTv = tv(20f, 0xFFFFFFFF.toInt(), "sans-serif-medium")
         pinTv.text = "PIN: " + prefs.pin
         rb.addView(pinTv, lp(MATCH, WRAP).apply { topMargin = dp(6); bottomMargin = dp(4) })

@@ -36,6 +36,7 @@ class RemoteServer(ctx: Context, private val onAction: (String) -> Unit) {
 
     fun stop() {
         running = false
+        State.remoteStatus = "o'chirilgan"
         try { server?.close() } catch (e: Exception) { }
         server = null
     }
@@ -47,11 +48,13 @@ class RemoteServer(ctx: Context, private val onAction: (String) -> Unit) {
                 ss.reuseAddress = true
                 ss.bind(InetSocketAddress(PORT))
                 server = ss
+                State.remoteStatus = "ishlayapti"
                 while (running) {
                     val s = ss.accept()
                     Thread { handle(s) }.start()
                 }
             } catch (e: Exception) {
+                if (running) State.remoteStatus = "xato: " + (e.message ?: e.javaClass.simpleName)
                 try { server?.close() } catch (x: Exception) { }
                 server = null
                 if (running) try { Thread.sleep(5000) } catch (x: Exception) { }
@@ -135,6 +138,10 @@ class RemoteServer(ctx: Context, private val onAction: (String) -> Unit) {
             val q = query(target.substringAfter('?', ""))
             val out = sock.getOutputStream()
 
+            if (path == "/ping") {
+                send(out, 200, "text/plain", "ok".toByteArray())
+                return
+            }
             if (path == "/" || path == "/index.html") {
                 val html = app.assets.open("remote.html").use { it.readBytes() }
                 send(out, 200, "text/html", html)
@@ -304,6 +311,18 @@ class RemoteServer(ctx: Context, private val onAction: (String) -> Unit) {
             } catch (e: Exception) {
                 return null
             }
+        }
+
+        /** Server haqiqatan javob beryaptimi — telefonning o'zidan tekshirish */
+        fun selfTest(): Boolean = try {
+            val c = java.net.URL("http://127.0.0.1:$PORT/ping").openConnection() as java.net.HttpURLConnection
+            c.connectTimeout = 3000
+            c.readTimeout = 3000
+            val ok = c.responseCode == 200
+            c.disconnect()
+            ok
+        } catch (e: Exception) {
+            false
         }
 
         fun address(): String {

@@ -282,7 +282,7 @@ object Weather {
     /** Ovozda aytiladigan gaplar (har biri ilova ichidagi yozuvga mos keladi) */
     fun phraseParts(w: WeatherData): List<String> {
         val list = ArrayList<String>()
-        list.add("Hozir havo harorati " + Uz.num(w.temp) + " daraja.")
+        list.add("Bugun havo " + Uz.num(w.temp) + " daraja.")
         list.add(desc(w.code, w.isDay) + ".")
         list.addAll(adviceList(w))
         return list
