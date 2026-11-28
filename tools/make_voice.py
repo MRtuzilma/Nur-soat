@@ -1,6 +1,6 @@
 """
 O'zbek ovoz yozuvlarini yaratadi (GitHub Actions'da ishlaydi).
-Model: facebook/mms-tts-uzb-script_latin (Meta MMS, CC-BY-NC 4.0).
+Model: facebook/mms-tts-uzb-script_cyrillic (Meta MMS, CC-BY-NC 4.0).
 Natija: app/src/main/assets/voice/*.ogg va index.json
 """
 import json, os, re, subprocess, sys, unicodedata
@@ -27,26 +27,40 @@ def key(s):
             sp = True
     return "".join(r)
 
-MODEL = "facebook/mms-tts-uzb-script_latin"
+MODEL = "facebook/mms-tts-uzb-script_cyrillic"
 tok = AutoTokenizer.from_pretrained(MODEL)
 model = VitsModel.from_pretrained(MODEL).eval()
 vocab = tok.get_vocab()
 print("Lug'at:", "".join(sorted(k for k in vocab if len(k) == 1)))
 
-# O' va G' uchun model qaysi belgini biladi?
-apos = None
-for cand in ["ʻ", "‘", "'", "’", "`"]:
-    if cand in vocab: apos = cand; break
-print("Apostrof belgisi:", repr(apos))
+VOW = set("aeiou")
+SINGLE = dict(zip("abdfghijklmnopqrstuvxyz", "абдфгҳижклмнопқрстувхйз"))
+
+def to_cyr(s):
+    """O'zbek lotin -> o'zbek kirill (MMS modeli kirillcha o'qiydi)"""
+    s = s.lower()
+    for a in "\u2018\u2019\u02bb\u02bc`": s = s.replace(a, "'")
+    for a, b in (("o'", "ў"), ("g'", "ғ"), ("sh", "ш"), ("ch", "ч"),
+                 ("yo", "ё"), ("yu", "ю"), ("ya", "я"), ("ye", "е")):
+        s = s.replace(a, b)
+    r = []
+    for i, c in enumerate(s):
+        prev = s[i - 1] if i > 0 else " "
+        if c == "e":
+            r.append("э" if (not prev.isalpha() or prev in "aeiouаэиоуўёюяе") else "е")
+        elif c == "'":
+            r.append("ъ")
+        else:
+            r.append(SINGLE.get(c, c))
+    return "".join(r)
 
 def prep(s):
-    s = s.lower()
-    for a in "‘’ʻʼ`'": s = s.replace(a, "\u0001")
-    s = s.replace("\u0001", apos if apos else "")
-    s = s.replace("-", " ")
-    # model bilmaydigan belgilarni olib tashlash (tinish belgilari pauza bo'lib qoladi)
+    s = to_cyr(s).replace("-", " ")
     s = "".join(c if (c in vocab or c == " ") else ("" if c.isalnum() else " ") for c in s)
     return re.sub(r"\s+", " ", s).strip()
+
+for t in ["To'qqiz", "Yo'l ehtiyot", "Ma'lumoti yog'moqda", "Quyoshli, ellik yetti", "Yengil kiyining"]:
+    print(t, "->", to_cyr(t), "->", prep(t))
 
 rate = model.config.sampling_rate
 index, report = {}, []
