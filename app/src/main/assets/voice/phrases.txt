@@ -24,97 +24,97 @@ v023.ogg	2.51	Soat yigirma ikki bo'ldi.
 v024.ogg	2.11	Soat yigirma uch bo'ldi.
 v025.ogg	1.73	Iltimos, vaqtni qadrlang.
 v026.ogg	3.37	Bolalar, uxlash vaqti bo'ldi. Endi uxlang!
-v027.ogg	3.87	Hozir havo harorati minus qirq daraja.
-v028.ogg	5.17	Hozir havo harorati minus o'ttiz to'qqiz daraja.
-v029.ogg	5.65	Hozir havo harorati minus o'ttiz sakkiz daraja.
-v030.ogg	5.28	Hozir havo harorati minus o'ttiz yetti daraja.
-v031.ogg	4.82	Hozir havo harorati minus o'ttiz olti daraja.
-v032.ogg	4.54	Hozir havo harorati minus o'ttiz besh daraja.
-v033.ogg	4.96	Hozir havo harorati minus o'ttiz to'rt daraja.
-v034.ogg	4.54	Hozir havo harorati minus o'ttiz uch daraja.
-v035.ogg	4.98	Hozir havo harorati minus o'ttiz ikki daraja.
-v036.ogg	4.88	Hozir havo harorati minus o'ttiz bir daraja.
-v037.ogg	4.14	Hozir havo harorati minus o'ttiz daraja.
-v038.ogg	5.01	Hozir havo harorati minus yigirma to'qqiz daraja.
-v039.ogg	4.62	Hozir havo harorati minus yigirma sakkiz daraja.
-v040.ogg	4.13	Hozir havo harorati minus yigirma yetti daraja.
-v041.ogg	4.54	Hozir havo harorati minus yigirma olti daraja.
-v042.ogg	4.06	Hozir havo harorati minus yigirma besh daraja.
-v043.ogg	5.23	Hozir havo harorati minus yigirma to'rt daraja.
-v044.ogg	4.67	Hozir havo harorati minus yigirma uch daraja.
-v045.ogg	4.34	Hozir havo harorati minus yigirma ikki daraja.
-v046.ogg	4.72	Hozir havo harorati minus yigirma bir daraja.
-v047.ogg	4.03	Hozir havo harorati minus yigirma daraja.
-v048.ogg	4.54	Hozir havo harorati minus o'n to'qqiz daraja.
-v049.ogg	4.74	Hozir havo harorati minus o'n sakkiz daraja.
-v050.ogg	4.48	Hozir havo harorati minus o'n yetti daraja.
-v051.ogg	4.50	Hozir havo harorati minus o'n olti daraja.
-v052.ogg	3.95	Hozir havo harorati minus o'n besh daraja.
-v053.ogg	4.56	Hozir havo harorati minus o'n to'rt daraja.
-v054.ogg	4.32	Hozir havo harorati minus o'n uch daraja.
-v055.ogg	4.54	Hozir havo harorati minus o'n ikki daraja.
-v056.ogg	4.24	Hozir havo harorati minus o'n bir daraja.
-v057.ogg	4.21	Hozir havo harorati minus o'n daraja.
-v058.ogg	4.06	Hozir havo harorati minus to'qqiz daraja.
-v059.ogg	3.94	Hozir havo harorati minus sakkiz daraja.
-v060.ogg	4.37	Hozir havo harorati minus yetti daraja.
-v061.ogg	4.03	Hozir havo harorati minus olti daraja.
-v062.ogg	3.50	Hozir havo harorati minus besh daraja.
-v063.ogg	3.90	Hozir havo harorati minus to'rt daraja.
-v064.ogg	3.82	Hozir havo harorati minus uch daraja.
-v065.ogg	4.27	Hozir havo harorati minus ikki daraja.
-v066.ogg	4.26	Hozir havo harorati minus bir daraja.
-v067.ogg	3.36	Hozir havo harorati nol daraja.
-v068.ogg	3.38	Hozir havo harorati bir daraja.
-v069.ogg	3.28	Hozir havo harorati ikki daraja.
-v070.ogg	3.28	Hozir havo harorati uch daraja.
-v071.ogg	3.30	Hozir havo harorati to'rt daraja.
-v072.ogg	3.34	Hozir havo harorati besh daraja.
-v073.ogg	3.34	Hozir havo harorati olti daraja.
-v074.ogg	3.34	Hozir havo harorati yetti daraja.
-v075.ogg	3.70	Hozir havo harorati sakkiz daraja.
-v076.ogg	3.15	Hozir havo harorati to'qqiz daraja.
-v077.ogg	3.26	Hozir havo harorati o'n daraja.
-v078.ogg	3.54	Hozir havo harorati o'n bir daraja.
-v079.ogg	3.58	Hozir havo harorati o'n ikki daraja.
-v080.ogg	3.70	Hozir havo harorati o'n uch daraja.
-v081.ogg	3.90	Hozir havo harorati o'n to'rt daraja.
-v082.ogg	3.57	Hozir havo harorati o'n besh daraja.
-v083.ogg	3.74	Hozir havo harorati o'n olti daraja.
-v084.ogg	3.70	Hozir havo harorati o'n yetti daraja.
-v085.ogg	3.76	Hozir havo harorati o'n sakkiz daraja.
-v086.ogg	3.98	Hozir havo harorati o'n to'qqiz daraja.
-v087.ogg	3.07	Hozir havo harorati yigirma daraja.
-v088.ogg	3.65	Hozir havo harorati yigirma bir daraja.
-v089.ogg	3.38	Hozir havo harorati yigirma ikki daraja.
-v090.ogg	3.57	Hozir havo harorati yigirma uch daraja.
-v091.ogg	3.71	Hozir havo harorati yigirma to'rt daraja.
-v092.ogg	3.47	Hozir havo harorati yigirma besh daraja.
-v093.ogg	3.62	Hozir havo harorati yigirma olti daraja.
-v094.ogg	3.54	Hozir havo harorati yigirma yetti daraja.
-v095.ogg	3.15	Hozir havo harorati yigirma sakkiz daraja.
-v096.ogg	3.71	Hozir havo harorati yigirma to'qqiz daraja.
-v097.ogg	3.74	Hozir havo harorati o'ttiz daraja.
-v098.ogg	4.35	Hozir havo harorati o'ttiz bir daraja.
-v099.ogg	4.24	Hozir havo harorati o'ttiz ikki daraja.
-v100.ogg	4.00	Hozir havo harorati o'ttiz uch daraja.
-v101.ogg	4.29	Hozir havo harorati o'ttiz to'rt daraja.
-v102.ogg	3.94	Hozir havo harorati o'ttiz besh daraja.
-v103.ogg	4.29	Hozir havo harorati o'ttiz olti daraja.
-v104.ogg	3.98	Hozir havo harorati o'ttiz yetti daraja.
-v105.ogg	4.50	Hozir havo harorati o'ttiz sakkiz daraja.
-v106.ogg	3.97	Hozir havo harorati o'ttiz to'qqiz daraja.
-v107.ogg	2.99	Hozir havo harorati qirq daraja.
-v108.ogg	3.54	Hozir havo harorati qirq bir daraja.
-v109.ogg	3.65	Hozir havo harorati qirq ikki daraja.
-v110.ogg	3.47	Hozir havo harorati qirq uch daraja.
-v111.ogg	3.71	Hozir havo harorati qirq to'rt daraja.
-v112.ogg	3.54	Hozir havo harorati qirq besh daraja.
-v113.ogg	3.47	Hozir havo harorati qirq olti daraja.
-v114.ogg	3.57	Hozir havo harorati qirq yetti daraja.
-v115.ogg	3.70	Hozir havo harorati qirq sakkiz daraja.
-v116.ogg	3.49	Hozir havo harorati qirq to'qqiz daraja.
-v117.ogg	3.31	Hozir havo harorati ellik daraja.
+v027.ogg	2.67	Bugun havo minus qirq daraja.
+v028.ogg	3.38	Bugun havo minus o'ttiz to'qqiz daraja.
+v029.ogg	3.47	Bugun havo minus o'ttiz sakkiz daraja.
+v030.ogg	4.00	Bugun havo minus o'ttiz yetti daraja.
+v031.ogg	3.60	Bugun havo minus o'ttiz olti daraja.
+v032.ogg	2.99	Bugun havo minus o'ttiz besh daraja.
+v033.ogg	3.38	Bugun havo minus o'ttiz to'rt daraja.
+v034.ogg	3.26	Bugun havo minus o'ttiz uch daraja.
+v035.ogg	3.41	Bugun havo minus o'ttiz ikki daraja.
+v036.ogg	3.01	Bugun havo minus o'ttiz bir daraja.
+v037.ogg	2.78	Bugun havo minus o'ttiz daraja.
+v038.ogg	3.20	Bugun havo minus yigirma to'qqiz daraja.
+v039.ogg	3.76	Bugun havo minus yigirma sakkiz daraja.
+v040.ogg	3.25	Bugun havo minus yigirma yetti daraja.
+v041.ogg	3.55	Bugun havo minus yigirma olti daraja.
+v042.ogg	3.12	Bugun havo minus yigirma besh daraja.
+v043.ogg	3.46	Bugun havo minus yigirma to'rt daraja.
+v044.ogg	3.36	Bugun havo minus yigirma uch daraja.
+v045.ogg	2.91	Bugun havo minus yigirma ikki daraja.
+v046.ogg	2.78	Bugun havo minus yigirma bir daraja.
+v047.ogg	2.38	Bugun havo minus yigirma daraja.
+v048.ogg	3.20	Bugun havo minus o'n to'qqiz daraja.
+v049.ogg	3.23	Bugun havo minus o'n sakkiz daraja.
+v050.ogg	3.26	Bugun havo minus o'n yetti daraja.
+v051.ogg	2.98	Bugun havo minus o'n olti daraja.
+v052.ogg	2.82	Bugun havo minus o'n besh daraja.
+v053.ogg	3.20	Bugun havo minus o'n to'rt daraja.
+v054.ogg	3.17	Bugun havo minus o'n uch daraja.
+v055.ogg	3.25	Bugun havo minus o'n ikki daraja.
+v056.ogg	2.80	Bugun havo minus o'n bir daraja.
+v057.ogg	2.43	Bugun havo minus o'n daraja.
+v058.ogg	2.62	Bugun havo minus to'qqiz daraja.
+v059.ogg	3.15	Bugun havo minus sakkiz daraja.
+v060.ogg	3.12	Bugun havo minus yetti daraja.
+v061.ogg	2.54	Bugun havo minus olti daraja.
+v062.ogg	2.14	Bugun havo minus besh daraja.
+v063.ogg	3.31	Bugun havo minus to'rt daraja.
+v064.ogg	2.38	Bugun havo minus uch daraja.
+v065.ogg	3.09	Bugun havo minus ikki daraja.
+v066.ogg	2.32	Bugun havo minus bir daraja.
+v067.ogg	2.19	Bugun havo nol daraja.
+v068.ogg	2.24	Bugun havo bir daraja.
+v069.ogg	2.26	Bugun havo ikki daraja.
+v070.ogg	1.98	Bugun havo uch daraja.
+v071.ogg	2.61	Bugun havo to'rt daraja.
+v072.ogg	1.73	Bugun havo besh daraja.
+v073.ogg	2.26	Bugun havo olti daraja.
+v074.ogg	2.14	Bugun havo yetti daraja.
+v075.ogg	2.03	Bugun havo sakkiz daraja.
+v076.ogg	2.14	Bugun havo to'qqiz daraja.
+v077.ogg	2.43	Bugun havo o'n daraja.
+v078.ogg	2.51	Bugun havo o'n bir daraja.
+v079.ogg	2.83	Bugun havo o'n ikki daraja.
+v080.ogg	2.70	Bugun havo o'n uch daraja.
+v081.ogg	2.82	Bugun havo o'n to'rt daraja.
+v082.ogg	2.11	Bugun havo o'n besh daraja.
+v083.ogg	2.56	Bugun havo o'n olti daraja.
+v084.ogg	3.12	Bugun havo o'n yetti daraja.
+v085.ogg	2.83	Bugun havo o'n sakkiz daraja.
+v086.ogg	2.64	Bugun havo o'n to'qqiz daraja.
+v087.ogg	2.11	Bugun havo yigirma daraja.
+v088.ogg	2.26	Bugun havo yigirma bir daraja.
+v089.ogg	2.51	Bugun havo yigirma ikki daraja.
+v090.ogg	3.04	Bugun havo yigirma uch daraja.
+v091.ogg	3.01	Bugun havo yigirma to'rt daraja.
+v092.ogg	2.83	Bugun havo yigirma besh daraja.
+v093.ogg	2.46	Bugun havo yigirma olti daraja.
+v094.ogg	2.54	Bugun havo yigirma yetti daraja.
+v095.ogg	3.09	Bugun havo yigirma sakkiz daraja.
+v096.ogg	2.59	Bugun havo yigirma to'qqiz daraja.
+v097.ogg	2.62	Bugun havo o'ttiz daraja.
+v098.ogg	2.86	Bugun havo o'ttiz bir daraja.
+v099.ogg	2.78	Bugun havo o'ttiz ikki daraja.
+v100.ogg	2.74	Bugun havo o'ttiz uch daraja.
+v101.ogg	3.76	Bugun havo o'ttiz to'rt daraja.
+v102.ogg	2.40	Bugun havo o'ttiz besh daraja.
+v103.ogg	3.12	Bugun havo o'ttiz olti daraja.
+v104.ogg	3.79	Bugun havo o'ttiz yetti daraja.
+v105.ogg	2.72	Bugun havo o'ttiz sakkiz daraja.
+v106.ogg	2.69	Bugun havo o'ttiz to'qqiz daraja.
+v107.ogg	2.67	Bugun havo qirq daraja.
+v108.ogg	2.42	Bugun havo qirq bir daraja.
+v109.ogg	2.88	Bugun havo qirq ikki daraja.
+v110.ogg	2.42	Bugun havo qirq uch daraja.
+v111.ogg	2.53	Bugun havo qirq to'rt daraja.
+v112.ogg	2.29	Bugun havo qirq besh daraja.
+v113.ogg	2.58	Bugun havo qirq olti daraja.
+v114.ogg	2.88	Bugun havo qirq yetti daraja.
+v115.ogg	2.62	Bugun havo qirq sakkiz daraja.
+v116.ogg	2.91	Bugun havo qirq to'qqiz daraja.
+v117.ogg	2.30	Bugun havo ellik daraja.
 v118.ogg	1.73	Quyoshli, ochiq osmon.
 v119.ogg	1.12	Ochiq osmon.
 v120.ogg	1.31	Asosan ochiq.
