@@ -1,21 +1,34 @@
 package uz.nursoat
 
 import android.Manifest
+import android.animation.Animator
+import android.animation.ObjectAnimator
+import android.animation.ValueAnimator
 import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
+import android.graphics.Paint
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
+import android.text.style.RelativeSizeSpan
+import android.text.style.SuperscriptSpan
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
+import android.view.animation.AccelerateDecelerateInterpolator
+import android.view.animation.OvershootInterpolator
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import java.util.Calendar
@@ -41,10 +54,16 @@ class MainActivity : Activity() {
     // Ob-havo oynasi
     private lateinit var card: LinearLayout
     private lateinit var cTop: LinearLayout
-    private lateinit var cEmoji: TextView
+    private lateinit var cIconBox: FrameLayout
+    private lateinit var cGlow: View
+    private lateinit var cIcon: ImageView
+    private lateinit var cRight: LinearLayout
     private lateinit var cTemp: TextView
     private lateinit var cDesc: TextView
     private lateinit var cAdvice: TextView
+    private var cardNum = "0"
+    private var cardGlow = 0xFFFFB347.toInt()
+    private val cardAnims = ArrayList<Animator>()
 
     private lateinit var bedLayer: FrameLayout
     private lateinit var heatLayer: FrameLayout
@@ -216,30 +235,37 @@ class MainActivity : Activity() {
         val l = LinearLayout(this)
         l.orientation = LinearLayout.VERTICAL
         l.gravity = Gravity.CENTER
-        l.setPadding(dp(24), dp(16), dp(24), dp(16))
-        l.background = GradientDrawable(
-            GradientDrawable.Orientation.TOP_BOTTOM,
-            intArrayOf(0xFF0A1730.toInt(), 0xFF03060C.toInt())
-        )
+        l.setPadding(dp(20), dp(12), dp(20), dp(12))
+
         cTop = LinearLayout(this)
         cTop.gravity = Gravity.CENTER
-        cEmoji = TextView(this)
-        cEmoji.includeFontPadding = false
-        cEmoji.gravity = Gravity.CENTER
-        cTop.addView(cEmoji, lp(WRAP, WRAP))
-        cTemp = tv(120f, 0xFFFFFFFF.toInt(), "sans-serif-thin")
+
+        // 3D belgi va uning orqasidagi nur
+        cIconBox = FrameLayout(this)
+        cGlow = View(this)
+        cIconBox.addView(cGlow, FrameLayout.LayoutParams(MATCH, MATCH))
+        cIcon = ImageView(this)
+        cIcon.scaleType = ImageView.ScaleType.FIT_CENTER
+        cIconBox.addView(cIcon, FrameLayout.LayoutParams(MATCH, MATCH))
+        cTop.addView(cIconBox, lp(dp(160), dp(160)))
+
+        cRight = LinearLayout(this)
+        cRight.orientation = LinearLayout.VERTICAL
+        cRight.gravity = Gravity.CENTER
+        cTemp = tv(120f, 0xFFFFFFFF.toInt(), "sans-serif-light")
         cTemp.gravity = Gravity.CENTER
-        cTop.addView(cTemp, lp(WRAP, WRAP))
+        cRight.addView(cTemp, lp(WRAP, WRAP))
+        cDesc = tv(28f, 0xF2FFFFFF.toInt(), "sans-serif")
+        cDesc.gravity = Gravity.CENTER
+        cRight.addView(cDesc, lp(WRAP, WRAP))
+        cTop.addView(cRight, lp(WRAP, WRAP))
         l.addView(cTop, lp(WRAP, WRAP))
 
-        cDesc = tv(26f, 0xEEFFFFFF.toInt())
-        cDesc.gravity = Gravity.CENTER
-        l.addView(cDesc, lp(WRAP, WRAP).apply { topMargin = dp(8) })
-
-        cAdvice = tv(21f, 0xFFFFFFFF.toInt(), "sans-serif")
+        cAdvice = tv(22f, 0xFFFFFFFF.toInt(), "sans-serif")
         cAdvice.gravity = Gravity.CENTER
-        cAdvice.setLineSpacing(dp(4).toFloat(), 1f)
-        l.addView(cAdvice, lp(WRAP, WRAP).apply { topMargin = dp(12) })
+        cAdvice.setLineSpacing(0f, 1.15f)
+        cAdvice.setPadding(dp(18), dp(10), dp(18), dp(10))
+        l.addView(cAdvice, lp(WRAP, WRAP))
 
         l.alpha = 0f
         l.visibility = View.GONE
@@ -258,8 +284,8 @@ class MainActivity : Activity() {
         l.orientation = LinearLayout.VERTICAL
         l.gravity = Gravity.CENTER
         l.setPadding(dp(20), dp(20), dp(20), dp(20))
-        val moon = WeatherIconView(this)
-        moon.kind = Weather.K_MOON
+        val moon = ImageView(this)
+        moon.setImageResource(R.drawable.w_moon)
         l.addView(moon, lp(dp(150), dp(150)))
         val t1 = tv(36f, 0xFFFFE7A8.toInt(), "sans-serif-medium")
         t1.text = "BOLALAR,\nUXLASH VAQTI BO'LDI!"
@@ -307,30 +333,47 @@ class MainActivity : Activity() {
         g.colors = intArrayOf(Util.withAlpha(accent, 0x2A), Util.withAlpha(accent, 0))
         g.gradientRadius = max(dm.widthPixels, dm.heightPixels) * 0.5f
         glowBg.background = g
-        cTemp.setShadowLayer(dp(18).toFloat(), 0f, 0f, accent)
-        cAdvice.setTextColor(Util.mix(accent, 0xFFFFFFFF.toInt(), 0.55f))
         layoutCard()
         lastMinute = -1
     }
 
-    /** Ob-havo oynasidagi emoji va gradusni ekranga moslab kattalashtirish */
+    /** Ob-havo oynasini ekranga moslab: raqam va belgi iloji boricha katta */
     private fun layoutCard() {
         val dm = resources.displayMetrics
-        val wDp = dm.widthPixels / dm.density
-        val hDp = dm.heightPixels / dm.density
-        val land = wDp >= hDp
+        val w = (if (root.width > 0) root.width else dm.widthPixels).toFloat()
+        val h = (if (root.height > 0) root.height else dm.heightPixels).toFloat()
+        val land = w >= h
         cTop.orientation = if (land) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
-        val big = if (land) min(hDp * 0.40f, wDp * 0.20f) else min(wDp * 0.30f, hDp * 0.16f)
-        cTemp.textSize = big
-        cEmoji.textSize = big * 0.72f
-        val elp = cEmoji.layoutParams as LinearLayout.LayoutParams
-        if (land) {
-            elp.rightMargin = dp(28); elp.bottomMargin = 0
-        } else {
-            elp.rightMargin = 0; elp.bottomMargin = dp(10)
+
+        var icon = if (land) h * 0.56f else w * 0.56f
+        var tSize = if (land) h * 0.50f else w * 0.40f
+        val p = Paint()
+        p.setTypeface(cTemp.typeface)
+        p.textSize = tSize
+        val tw = p.measureText(cardNum) + p.measureText("°C") * 0.40f
+        val gap = dp(18).toFloat()
+        val need = if (land) icon + gap + tw else max(icon, tw)
+        val maxW = w * 0.92f
+        if (need > maxW) {
+            val k = maxW / need
+            icon *= k
+            tSize *= k
         }
-        cEmoji.layoutParams = elp
-        cAdvice.textSize = if (land) min(22f, hDp * 0.055f) else 22f
+        cTemp.setTextSize(TypedValue.COMPLEX_UNIT_PX, tSize)
+        cTemp.setShadowLayer(tSize * 0.06f, 0f, 0f, Util.withAlpha(cardGlow, 0x88))
+
+        val ilp = cIconBox.layoutParams as LinearLayout.LayoutParams
+        ilp.width = icon.toInt()
+        ilp.height = icon.toInt()
+        ilp.rightMargin = if (land) gap.toInt() else 0
+        ilp.bottomMargin = if (land) 0 else dp(6)
+        cIconBox.layoutParams = ilp
+
+        cDesc.setTextSize(TypedValue.COMPLEX_UNIT_PX, if (land) h * 0.072f else w * 0.068f)
+        cAdvice.setTextSize(TypedValue.COMPLEX_UNIT_PX, if (land) h * 0.054f else w * 0.05f)
+        val alp = cAdvice.layoutParams as LinearLayout.LayoutParams
+        alp.topMargin = if (land) dp(2) else dp(16)
+        cAdvice.layoutParams = alp
     }
 
     // ---------------- Har soniya ----------------
@@ -424,25 +467,78 @@ class MainActivity : Activity() {
         val cal = Calendar.getInstance()
         val nowMin = cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE)
         val day = if (w.sunrise > 0 && w.sunset > w.sunrise) nowMin >= w.sunrise && nowMin < w.sunset else w.isDay
-        cEmoji.text = Weather.emoji(w.code, day)
-        cTemp.text = w.temp.toString() + "°C"
-        cDesc.text = Weather.desc(w.code, day) + "   ·   " + w.place
+        val pal = Weather.palette(w.code, day)
+        cardGlow = pal[2]
+
+        // Ob-havoga mos fon
+        card.background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(pal[0], pal[1]))
+        val g = GradientDrawable()
+        g.gradientType = GradientDrawable.RADIAL_GRADIENT
+        g.colors = intArrayOf(Util.withAlpha(pal[2], 0x66), Util.withAlpha(pal[2], 0x00))
+        g.gradientRadius = max(dp(160), cIconBox.layoutParams.width) * 0.55f
+        cGlow.background = g
+
+        cIcon.setImageResource(Weather.image(w.code, day))
+
+        // Katta raqam, kichikroq «°C»
+        cardNum = w.temp.toString()
+        val sp = SpannableString(cardNum + "°C")
+        val n = cardNum.length
+        sp.setSpan(RelativeSizeSpan(0.40f), n, n + 2, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        sp.setSpan(SuperscriptSpan(), n, n + 2, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        sp.setSpan(ForegroundColorSpan(Util.mix(pal[2], 0xFFFFFFFF.toInt(), 0.35f)), n, n + 2, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        cTemp.text = sp
+
+        cDesc.text = Weather.desc(w.code, day) + "  ·  " + w.place
         cAdvice.text = Weather.advice(w)
+        cAdvice.setTextColor(Util.mix(pal[2], 0xFFFFFFFF.toInt(), 0.55f))
+        cAdvice.background = GradientDrawable().apply {
+            cornerRadius = dp(18).toFloat()
+            setColor(0x14FFFFFF)
+            setStroke(dp(1), Util.withAlpha(pal[2], 0x40))
+        }
     }
 
     private fun showCard() {
         val w = State.weather ?: return
         cardShown = true
-        layoutCard()
         fillCard(w)
+        layoutCard()
+        stopCardAnims()
         card.animate().cancel()
         card.visibility = View.VISIBLE
         card.animate().alpha(1f).setDuration(800L).start()
+
+        // Belgi «sakrab» chiqadi, so'ng sekin suzib turadi, nur esa nafas oladi
+        cIcon.scaleX = 0.6f
+        cIcon.scaleY = 0.6f
+        cIcon.animate().scaleX(1f).scaleY(1f).setDuration(900L).setInterpolator(OvershootInterpolator(1.6f)).start()
+        val f = ObjectAnimator.ofFloat(cIcon, "translationY", -dp(7).toFloat(), dp(7).toFloat())
+        f.setDuration(2600L)
+        f.repeatCount = ValueAnimator.INFINITE
+        f.repeatMode = ValueAnimator.REVERSE
+        f.interpolator = AccelerateDecelerateInterpolator()
+        f.start()
+        val gl = ObjectAnimator.ofFloat(cGlow, "alpha", 0.55f, 1f)
+        gl.setDuration(2000L)
+        gl.repeatCount = ValueAnimator.INFINITE
+        gl.repeatMode = ValueAnimator.REVERSE
+        gl.start()
+        cardAnims.add(f)
+        cardAnims.add(gl)
+    }
+
+    private fun stopCardAnims() {
+        for (a in cardAnims) a.cancel()
+        cardAnims.clear()
     }
 
     private fun hideCard() {
         cardShown = false
         card.animate().cancel()
-        card.animate().alpha(0f).setDuration(800L).withEndAction { card.visibility = View.GONE }.start()
+        card.animate().alpha(0f).setDuration(800L).withEndAction {
+            card.visibility = View.GONE
+            stopCardAnims()
+        }.start()
     }
 }

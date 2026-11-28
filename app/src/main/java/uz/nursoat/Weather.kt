@@ -183,6 +183,30 @@ object Weather {
         else -> "\u2601\uFE0F"
     }
 
+    /** Zamonaviy 3D belgi (Fluent Emoji, MIT litsenziya) */
+    fun image(code: Int, day: Boolean): Int = when (code) {
+        0 -> if (day) R.drawable.w_sun else R.drawable.w_moon
+        1 -> if (day) R.drawable.w_sun_small_cloud else R.drawable.w_moon
+        2 -> if (day) R.drawable.w_sun_cloud else R.drawable.w_cloud
+        3 -> R.drawable.w_cloud
+        45, 48 -> R.drawable.w_fog
+        80, 81, 82 -> if (day) R.drawable.w_sun_rain else R.drawable.w_rain
+        in 51..67 -> R.drawable.w_rain
+        in 71..77, 85, 86 -> R.drawable.w_snow
+        in 95..99 -> R.drawable.w_storm
+        else -> R.drawable.w_cloud
+    }
+
+    /** Ob-havoga mos fon: (yuqori rang, pastki rang, nur rangi) */
+    fun palette(code: Int, day: Boolean): IntArray = when (kind(code, day)) {
+        K_SUN, K_PARTLY_DAY -> intArrayOf(0xFF0E2A55.toInt(), 0xFF06101F.toInt(), 0xFFFFB347.toInt())
+        K_MOON, K_PARTLY_NIGHT -> intArrayOf(0xFF111A42.toInt(), 0xFF05070F.toInt(), 0xFFFFE08A.toInt())
+        K_RAIN -> intArrayOf(0xFF15253A.toInt(), 0xFF070C14.toInt(), 0xFF4FC3F7.toInt())
+        K_SNOW -> intArrayOf(0xFF1C2C44.toInt(), 0xFF0A111D.toInt(), 0xFFCFE8FF.toInt())
+        K_STORM -> intArrayOf(0xFF1E1638.toInt(), 0xFF09070F.toInt(), 0xFFB18CFF.toInt())
+        else -> intArrayOf(0xFF1A2232.toInt(), 0xFF090D14.toInt(), 0xFF9FB4D0.toInt())
+    }
+
     /** Ko'chaga chiqish uchun tavsiya */
     fun advice(w: WeatherData): String {
         val t = w.feels
