@@ -47,7 +47,8 @@ class SettingsActivity : Activity() {
 
     private val live = object : Runnable {
         override fun run() {
-            tempNow.text = "Hozirgi harorat: " +
+            tempNow.text = (if (!State.tempValid) "Bu qurilma haroratni to'g'ri bermayapti — himoya o'chiq.\n" else "") +
+                "Hozirgi harorat: " +
                 (if (State.batteryTemp > 0f) String.format(Locale.US, "%.1f", State.batteryTemp) + "°C" else "—") +
                 when (State.heat) {
                     2 -> "  (bloklangan)"
@@ -451,6 +452,7 @@ class SettingsActivity : Activity() {
         val hb = section("Qizib ketishdan himoya")
         tempNow = tv(16f, 0xFFFFC44D.toInt(), "sans-serif-medium")
         hb.addView(tempNow, lp(MATCH, WRAP).apply { topMargin = dp(10) })
+        switchRow(hb, "Himoya yoqilgan", prefs.heatOn) { prefs.heatOn = it; reload() }
         seekRow(hb, "Yorug'likni kamaytirish", 33, 50, prefs.dimTemp, "°C") { prefs.dimTemp = it; reload() }
         seekRow(hb, "Ekranni bloklash", 36, 55, prefs.blockTemp, "°C") { prefs.blockTemp = it; reload() }
         seekRow(hb, "Blokdan qaytarish", 28, 45, prefs.resumeTemp, "°C") { prefs.resumeTemp = it; reload() }

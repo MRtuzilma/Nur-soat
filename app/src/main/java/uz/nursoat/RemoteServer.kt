@@ -226,6 +226,8 @@ class RemoteServer(ctx: Context, private val onAction: (String) -> Unit) {
         o.put("regions", regs)
         val pt = State.prayer
         if (pt != null) o.put("prayer", Prayer.summary(pt) + "  (" + State.prayerSrc + ")")
+        o.put("heatOn", prefs.heatOn)
+        o.put("tempValid", State.tempValid)
         o.put("tDim", prefs.dimTemp)
         o.put("tBlock", prefs.blockTemp)
         o.put("tResume", prefs.resumeTemp)
@@ -276,6 +278,7 @@ class RemoteServer(ctx: Context, private val onAction: (String) -> Unit) {
         if (o.has("tmrT")) prefs.tomorrowTime = o.getInt("tmrT").coerceIn(0, 1439)
         if (o.has("chgOn")) prefs.chargerOn = o.getBoolean("chgOn")
         if (o.has("chgQuiet")) prefs.chargerInQuiet = o.getBoolean("chgQuiet")
+        if (o.has("heatOn")) prefs.heatOn = o.getBoolean("heatOn")
         if (o.has("tDim")) prefs.dimTemp = o.getInt("tDim").coerceIn(30, 60)
         if (o.has("tBlock")) prefs.blockTemp = o.getInt("tBlock").coerceIn(30, 60)
         if (o.has("tResume")) prefs.resumeTemp = o.getInt("tResume").coerceIn(25, 55)

@@ -436,13 +436,39 @@ class ClockService : Service() {
         onChargingChanged(State.charging)
         if (level >= 0 && scale > 0) State.batteryLevel = level * 100 / scale
         val t = i.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE)
-        if (t == Int.MIN_VALUE) return
+        val present = i.getBooleanExtra(BatteryManager.EXTRA_PRESENT, true)
+        if (t == Int.MIN_VALUE) {
+            State.tempValid = false
+            resetHeat()
+            return
+        }
         val temp = t / 10f
         State.batteryTemp = temp
+        // Ba'zi planshet va mashina qurilmalari haroratni noto'g'ri beradi — bunday holda himoya ishlamaydi
+        State.tempValid = present && temp > -20f && temp < 70f && t != 0
+        if (!State.tempValid) {
+            resetHeat()
+            return
+        }
         evaluateHeat(temp)
     }
 
+    private val startedAt = System.currentTimeMillis()
+
+    private fun resetHeat() {
+        if (State.heat != 0) {
+            val was = State.heat
+            State.heat = 0
+            if (was == 2) wakeScreen()
+            updateNotif()
+        }
+    }
+
     private fun evaluateHeat(temp: Float) {
+        if (!prefs.heatOn || !State.tempValid) {
+            resetHeat()
+            return
+        }
         val dim = prefs.dimTemp
         val block = prefs.blockTemp
         val resume = prefs.resumeTemp
@@ -451,6 +477,9 @@ class ClockService : Service() {
             2 -> if (temp <= resume) (if (temp >= dim) 1 else 0) else 2
             1 -> if (temp >= block) 2 else if (temp <= dim - 2) 0 else 1
             else -> if (temp >= block) 2 else if (temp >= dim) 1 else 0
+        }.let {
+            // Ilova ochilgandan keyingi 3 daqiqada ekran bloklanmaydi (sozlashga ulgurish uchun)
+            if (it == 2 && System.currentTimeMillis() - startedAt < 3 * 60 * 1000L) 1 else it
         }
         if (nw == old) return
         State.heat = nw

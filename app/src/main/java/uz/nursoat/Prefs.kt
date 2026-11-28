@@ -104,6 +104,9 @@ class Prefs(ctx: Context) {
         set(v) = ps("bed", v.distinct().sorted().joinToString(","))
 
     // Harorat himoyasi (°C)
+    var heatOn: Boolean
+        get() = gb("heatOn", true)
+        set(v) = pb("heatOn", v)
     var dimTemp: Int
         get() = gi("tDim", 40)
         set(v) = pi("tDim", v)

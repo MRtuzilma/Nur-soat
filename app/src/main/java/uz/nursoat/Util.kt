@@ -11,6 +11,8 @@ object State {
     /** 0 = normal, 1 = qizigan (yorug'lik kamaytirilgan), 2 = juda qizigan (ekran bloklangan) */
     @Volatile var heat = 0
     @Volatile var batteryTemp = 0f
+    /** Harorat ma'lumoti ishonchlimi (planshet/mashina qurilmalarida ko'pincha noto'g'ri) */
+    @Volatile var tempValid = true
     @Volatile var batteryLevel = -1
     @Volatile var charging = false
     @Volatile var bedtimeUntil = 0L

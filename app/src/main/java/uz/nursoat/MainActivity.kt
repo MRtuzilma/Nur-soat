@@ -386,9 +386,24 @@ class MainActivity : Activity() {
     private fun buildHeat(): FrameLayout {
         val f = FrameLayout(this)
         f.setBackgroundColor(0xFF000000.toInt())
-        heatTv = tv(16f, 0x77FF7A5C.toInt())
+        val l = LinearLayout(this)
+        l.orientation = LinearLayout.VERTICAL
+        l.gravity = Gravity.CENTER
+        heatTv = tv(20f, 0xFFFF8A6B.toInt(), "sans-serif")
         heatTv.gravity = Gravity.CENTER
-        f.addView(heatTv, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.CENTER))
+        heatTv.setLineSpacing(0f, 1.2f)
+        l.addView(heatTv, lp(WRAP, WRAP))
+        val b = tv(17f, 0xFFFFFFFF.toInt(), "sans-serif")
+        b.text = "\u2699  Sozlamalar"
+        b.setPadding(dp(20), dp(12), dp(20), dp(12))
+        b.background = GradientDrawable().apply {
+            cornerRadius = dp(22).toFloat()
+            setColor(0x33FFFFFF)
+            setStroke(dp(1), 0x55FFFFFF)
+        }
+        b.setOnClickListener { openSettings() }
+        l.addView(b, lp(WRAP, WRAP).apply { topMargin = dp(22) })
+        f.addView(l, FrameLayout.LayoutParams(MATCH, MATCH))
         f.isClickable = true
         f.visibility = View.GONE
         return f
@@ -482,7 +497,7 @@ class MainActivity : Activity() {
         val heat = State.heat
         if (heat == 2) {
             heatTv.text = "Telefon qizib ketdi (" + String.format(Locale.US, "%.0f", State.batteryTemp) +
-                "°C)\nSovushi uchun ekran o'chirildi.\nHarorat tushgach soat o'zi qaytadi."
+                "°C)\nSovushi uchun ekran xiralashtirildi.\nHarorat tushgach soat o'zi qaytadi.\n\nHarorat noto'g'ri ko'rsatilayotgan bo'lsa,\nSozlamalarda himoyani o'chiring."
         }
         val hv = if (heat == 2) View.VISIBLE else View.GONE
         if (heatLayer.visibility != hv) heatLayer.visibility = hv
@@ -533,9 +548,9 @@ class MainActivity : Activity() {
     private fun applyBrightness(nowMin: Int, heat: Int) {
         val night = isNight(nowMin)
         var target = (if (night) prefs.nightBright else prefs.dayBright) / 100f
-        if (heat == 1) target = minOf(target, 0.03f)
-        target = target.coerceIn(0.01f, 1f)
-        if (heat == 2) target = 0f
+        if (heat == 1) target = minOf(target, 0.15f)
+        target = target.coerceIn(0.03f, 1f)
+        if (heat == 2) target = 0.06f
         if (brightness < 0f || heat > 0) {
             brightness = target
         } else {
