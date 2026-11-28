@@ -27,8 +27,8 @@ jobs:
         with:
           python-version: "3.11"
 
-      # 1) Yandex kaliti bo'lsa — Zamira ovozi
-      - name: Yandex SpeechKit (Zamira)
+      # 1) Yandex kaliti bo'lsa — Yulduz ovozi
+      - name: Yandex SpeechKit (Yulduz, do'stona)
         if: env.YANDEX_API_KEY != ''
         run: python tools/make_voice_yandex.py
 

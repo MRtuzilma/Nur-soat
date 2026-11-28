@@ -1,7 +1,7 @@
 """
-O'zbek ovoz yozuvlarini Yandex SpeechKit (Zamira ovozi) bilan yaratadi.
+O'zbek ovoz yozuvlarini Yandex SpeechKit (Yulduz ovozi) bilan yaratadi.
 GitHub Secrets: YANDEX_API_KEY (majburiy), YANDEX_FOLDER_ID (ixtiyoriy),
-YANDEX_VOICE (ixtiyoriy, standart: zamira), YANDEX_ROLE (ixtiyoriy, standart: friendly).
+YANDEX_VOICE (ixtiyoriy, standart: yulduz), YANDEX_ROLE (ixtiyoriy, standart: friendly).
 Natija: app/src/main/assets/voice/*.ogg va index.json
 """
 import base64, json, os, sys, time, urllib.request, urllib.error
@@ -11,7 +11,7 @@ from phrases import out as PHRASES
 
 KEY = os.environ["YANDEX_API_KEY"].strip()
 FOLDER = os.environ.get("YANDEX_FOLDER_ID", "").strip()
-VOICE = os.environ.get("YANDEX_VOICE", "").strip() or "zamira"
+VOICE = os.environ.get("YANDEX_VOICE", "").strip() or "yulduz"
 ROLE = os.environ.get("YANDEX_ROLE", "").strip() or "friendly"
 URL = "https://tts.api.cloud.yandex.net/tts/v3/utteranceSynthesis"
 
