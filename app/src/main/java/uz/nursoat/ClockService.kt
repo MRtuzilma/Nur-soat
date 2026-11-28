@@ -37,6 +37,9 @@ class ClockService : Service() {
     private lateinit var prefs: Prefs
     private var speaker: Speaker? = null
     private var remote: RemoteServer? = null
+    private var tg: TgBot? = null
+    private var tgTokenUsed = ""
+    private var cam: Cam? = null
     private var lastAttempt = 0L
     private var lastNotifText = ""
 
@@ -67,6 +70,7 @@ class ClockService : Service() {
         refreshWeather(true)
         updateRemote()
         try { prayerTimes(Calendar.getInstance()) } catch (e: Exception) { }
+        updateTelegram()
     }
 
     /** Boshqa telefondan boshqarish serverini yoqish/o'chirish */
@@ -99,6 +103,7 @@ class ClockService : Service() {
                 speaker?.announce(listOf(Uz.CHARGER_OFF), true)
             }
             "reload" -> {
+                updateTelegram()
                 prayFetchAt = 0L
                 prayerDay = ""
                 try { prayerTimes(Calendar.getInstance()) } catch (e: Exception) { }
@@ -123,6 +128,7 @@ class ClockService : Service() {
             }
             ACT_RELOAD -> {
                 updateRemote()
+                updateTelegram()
                 prayFetchAt = 0L
                 prayerDay = ""
                 try { prayerTimes(Calendar.getInstance()) } catch (e: Exception) { }
@@ -139,6 +145,8 @@ class ClockService : Service() {
         try { unregisterReceiver(batteryRx) } catch (e: Exception) { }
         speaker?.shutdown()
         remote?.stop()
+        tg?.stop()
+        cam?.shutdown()
         super.onDestroy()
     }
 
@@ -320,6 +328,7 @@ class ClockService : Service() {
         if (!State.charging && prefs.chargerOn) {
             showEvent(R.drawable.w_plug, "Zaryadlovchi uzildi", "Iltimos, telefonni quvvatga ulang", 0xFFFFC44D.toInt(), 30000L)
             if (!isQuietNow() || prefs.chargerInQuiet) speaker?.announce(listOf(Uz.CHARGER_OFF), true)
+            notifyOwner("\uD83D\uDD0C Soat telefoni zaryadlovchidan uzildi (" + nowHm() + "). Elektr o'chgan bo'lishi mumkin.")
         }
     }
 
@@ -343,6 +352,182 @@ class ClockService : Service() {
         val beds = prefs.bedtimes
         val qStart = if (prefs.quietFromBed) (beds.minOrNull() ?: prefs.quietStart) else prefs.quietStart
         return prefs.quietOn && Util.inRange(nowMin, qStart, prefs.quietEnd)
+    }
+
+    // ---------------- Telegram va kamera ----------------
+
+    private fun camera(): Cam {
+        var c = cam
+        if (c == null) {
+            c = Cam(this)
+            c.onMotion = { jpg -> onMotion(jpg) }
+            cam = c
+        }
+        return c
+    }
+
+    private fun updateTelegram() {
+        val token = prefs.tgToken
+        if (token.isEmpty()) {
+            tg?.stop()
+            tg = null
+            tgTokenUsed = ""
+            State.tgStatus = "sozlanmagan"
+        } else if (tg == null || token != tgTokenUsed) {
+            tg?.stop()
+            State.tgStatus = "Ulanmoqda…"
+            val b = TgBot(token) { chat, text -> onTg(chat, text) }
+            tg = b
+            tgTokenUsed = token
+            b.start()
+        }
+        camera().setMonitoring(prefs.motionOn)
+    }
+
+    private fun notifyOwner(text: String) {
+        val owner = prefs.tgOwner
+        if (owner != 0L) tg?.send(owner, text)
+    }
+
+    private fun onMotion(jpg: ByteArray) {
+        val owner = prefs.tgOwner
+        if (!prefs.motionOn || owner == 0L) return
+        tg?.sendFile(owner, "sendPhoto", "photo", "harakat.jpg", "image/jpeg", jpg,
+            "\uD83D\uDEB6 Uyda harakat sezildi · " + nowHm())
+    }
+
+    private fun nowHm(): String {
+        val c = Calendar.getInstance()
+        return Util.hm(c.get(Calendar.HOUR_OF_DAY) * 60 + c.get(Calendar.MINUTE))
+    }
+
+    private fun parseHm(s: String): Int? {
+        val m = Regex("(\\d{1,2})[:.](\\d{2})").find(s) ?: return null
+        val hh = m.groupValues[1].toInt()
+        val mm = m.groupValues[2].toInt()
+        if (hh > 23 || mm > 59) return null
+        return hh * 60 + mm
+    }
+
+    private fun statusText(): String {
+        val sb = StringBuilder()
+        sb.append("\uD83D\uDD70 Soat: ").append(nowHm()).append("\n")
+        val w = State.weather
+        if (w != null) sb.append("\uD83C\uDF24 Ob-havo: ").append(w.temp).append("°C, ")
+            .append(Weather.desc(w.code, w.isDay)).append(" (").append(w.place).append(")\n")
+        if (State.batteryLevel >= 0) sb.append("\uD83D\uDD0B Zaryad: ").append(State.batteryLevel).append("%")
+            .append(if (State.charging) " (quvvatga ulangan)" else " (quvvatga ulanmagan!)").append("\n")
+        if (State.tempValid && State.batteryTemp > 0f) sb.append("\uD83C\uDF21 Telefon harorati: ")
+            .append(String.format(Locale.US, "%.0f", State.batteryTemp)).append("°C\n")
+        val pt = State.prayer
+        if (pt != null) sb.append("\uD83D\uDD4C ").append(Prayer.summary(pt)).append("\n")
+        val beds = prefs.bedtimes
+        if (beds.isNotEmpty()) sb.append("\uD83C\uDF19 Uxlash vaqti: ").append(beds.joinToString(", ") { Util.hm(it) }).append("\n")
+        if (prefs.wakeOn) sb.append("\uD83C\uDF05 Uyg'otish: ").append(Util.hm(prefs.wakeTime)).append("\n")
+        sb.append("\uD83D\uDC41 Harakat sezgich: ").append(if (prefs.motionOn) "yoqilgan" else "o'chiq").append("\n")
+        sb.append("\uD83D\uDD0A Ovoz: ").append(prefs.volume).append("%")
+        return sb.toString()
+    }
+
+    private val helpText = "Buyruqlar:\n" +
+        "\uD83D\uDCF7 /rasm — uydan surat\n" +
+        "\uD83C\uDFA5 /video — 10 soniyalik video\n" +
+        "\uD83D\uDCCA /holat — soat, ob-havo, zaryad, namoz\n" +
+        "\uD83D\uDC41 /kuzatuv — harakat sezgichni yoqish/o'chirish\n" +
+        "\uD83D\uDDE3 /ayt Matn — soat shu gapni ovoz chiqarib aytadi\n" +
+        "\uD83D\uDD0A /ovoz 70 — ovoz balandligi (0–100)\n" +
+        "\uD83C\uDF19 /uxlash 21:00 — bolalar uxlash vaqti\n" +
+        "\uD83C\uDF05 /uygotish 07:00 — ertalabki uyg'otish\n" +
+        "\u2600\uFE0F /obhavo — ob-havoni soatda ko'rsatib aytish"
+
+    private fun onTg(chat: Long, raw: String) {
+        val bot = tg ?: return
+        val text = raw.trim()
+        val owner = prefs.tgOwner
+        if (text.startsWith("/start")) {
+            val code = text.removePrefix("/start").trim()
+            if (code == prefs.pin || (owner != 0L && chat == owner)) {
+                prefs.tgOwner = chat
+                bot.send(chat, "Assalomu alaykum! \uD83D\uDC4B\nNur Soat sizga ulandi. Endi uyni shu yerdan boshqarasiz.\n\n" + helpText, true)
+            } else {
+                bot.send(chat, "Salom! Ulash uchun soat ekranidagi PIN kodni shunday yuboring:\n/start 1234\n(PIN soat ekraniga bir marta bosganda pastda ko'rinadi)")
+            }
+            return
+        }
+        if (owner == 0L || chat != owner) {
+            bot.send(chat, "Ruxsat yo'q. Ulash uchun: /start PIN")
+            return
+        }
+        val low = text.lowercase(Locale.ROOT)
+        when {
+            low.startsWith("/ayt") -> {
+                val msg = text.removePrefix("/ayt").trim()
+                if (msg.isEmpty()) bot.send(chat, "Masalan: /ayt Bolalar, ovqat tayyor!")
+                else {
+                    speaker?.applyLanguage()
+                    speaker?.announce(listOf(msg), true)
+                    showEvent(R.drawable.w_sunrise, "Xabar", msg, 0xFF7FB8FF.toInt(), 30000L)
+                    bot.send(chat, "\uD83D\uDDE3 Aytildi: " + msg)
+                }
+            }
+            low.startsWith("/rasm") || low.contains("rasm") -> {
+                bot.send(chat, "\uD83D\uDCF7 Rasm olinmoqda…")
+                camera().takePhoto { jpg, err ->
+                    if (jpg != null) bot.sendFile(chat, "sendPhoto", "photo", "uy.jpg", "image/jpeg", jpg, "\uD83C\uDFE0 Uy · " + nowHm())
+                    else bot.send(chat, "\u26A0\uFE0F Kamera: " + err)
+                }
+            }
+            low.startsWith("/video") || low.contains("video") -> {
+                bot.send(chat, "\uD83C\uDFA5 10 soniyalik video yozilmoqda…")
+                camera().recordVideo(10) { f, err ->
+                    if (f != null) bot.sendFile(chat, "sendVideo", "video", "uy.mp4", "video/mp4", f.readBytes(), "\uD83C\uDFE0 Uy · " + nowHm())
+                    else bot.send(chat, "\u26A0\uFE0F Video: " + err)
+                }
+            }
+            low.startsWith("/holat") || low.contains("holat") -> bot.send(chat, statusText(), true)
+            low.startsWith("/kuzatuv") || low.contains("kuzatuv") -> {
+                prefs.motionOn = !prefs.motionOn
+                camera().setMonitoring(prefs.motionOn)
+                State.prefsVersion++
+                bot.send(chat, if (prefs.motionOn) "\uD83D\uDC41 Harakat sezgich YOQILDI. Uyda harakat bo'lsa, surat yuboraman." else "Harakat sezgich o'chirildi.", true)
+                if (prefs.motionOn) h.postDelayed({
+                    if (State.camError.isNotEmpty()) bot.send(chat, "\u26A0\uFE0F Kamera: " + State.camError)
+                }, 3000L)
+            }
+            low.startsWith("/ovoz") -> {
+                val n = Regex("\\d+").find(text)?.value?.toIntOrNull()
+                if (n == null) bot.send(chat, "Hozirgi ovoz: " + prefs.volume + "%. O'zgartirish: /ovoz 70")
+                else {
+                    prefs.volume = n.coerceIn(0, 100)
+                    State.prefsVersion++
+                    bot.send(chat, "\uD83D\uDD0A Ovoz: " + prefs.volume + "%")
+                }
+            }
+            low.startsWith("/uxlash") -> {
+                val m = parseHm(text)
+                if (m == null) bot.send(chat, "Masalan: /uxlash 21:00")
+                else {
+                    prefs.bedtimes = listOf(m)
+                    State.prefsVersion++
+                    bot.send(chat, "\uD83C\uDF19 Bolalar uxlash vaqti: " + Util.hm(m))
+                }
+            }
+            low.startsWith("/uygotish") || low.startsWith("/uyg") -> {
+                val m = parseHm(text)
+                if (m == null) bot.send(chat, "Masalan: /uygotish 07:00")
+                else {
+                    prefs.wakeTime = m
+                    prefs.wakeOn = true
+                    State.prefsVersion++
+                    bot.send(chat, "\uD83C\uDF05 Uyg'otish vaqti: " + Util.hm(m))
+                }
+            }
+            low.startsWith("/obhavo") -> {
+                testWeather()
+                bot.send(chat, statusText())
+            }
+            else -> bot.send(chat, helpText, true)
+        }
     }
 
     private fun bedtime() {
@@ -483,6 +668,7 @@ class ClockService : Service() {
         }
         if (nw == old) return
         State.heat = nw
+        if (nw == 2) notifyOwner("\uD83D\uDD25 Soat telefoni qizib ketdi (" + String.format(Locale.US, "%.0f", temp) + "°C), ekran xiralashtirildi.")
         if (nw == 2) {
             // Ekran avval qorayadi, so'ng (ruxsat bo'lsa) qulflanadi
             h.postDelayed({ if (State.heat == 2) lockNow() }, 1500L)

@@ -158,6 +158,24 @@ class Prefs(ctx: Context) {
         get() = gb("chgQuiet", false)
         set(v) = pb("chgQuiet", v)
 
+    // Telegram va kamera
+    var tgToken: String
+        get() = gs("tgToken", "")
+        set(v) = ps("tgToken", v.trim())
+    var tgOwner: Long
+        get() = p.getLong("tgOwner", 0L)
+        set(v) { p.edit().putLong("tgOwner", v).apply() }
+    var camFront: Boolean
+        get() = gb("camFront", true)
+        set(v) = pb("camFront", v)
+    var motionOn: Boolean
+        get() = gb("motionOn", false)
+        set(v) = pb("motionOn", v)
+    /** 0 = past, 1 = o'rta, 2 = yuqori */
+    var motionSens: Int
+        get() = gi("motionSens", 1)
+        set(v) = pi("motionSens", v)
+
     // Masofadan boshqarish
     var remoteOn: Boolean
         get() = gb("remote", true)

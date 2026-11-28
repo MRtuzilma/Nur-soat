@@ -233,6 +233,14 @@ class RemoteServer(ctx: Context, private val onAction: (String) -> Unit) {
         o.put("regions", regs)
         val pt = State.prayer
         if (pt != null) o.put("prayer", Prayer.summary(pt) + "  (" + State.prayerSrc + ")")
+        o.put("tgHas", prefs.tgToken.isNotEmpty())
+        o.put("tgStatus", State.tgStatus)
+        o.put("tgOwner", prefs.tgOwner != 0L)
+        o.put("pinHint", prefs.pin)
+        o.put("camFront", prefs.camFront)
+        o.put("motionOn", prefs.motionOn)
+        o.put("motionSens", prefs.motionSens)
+        o.put("camError", State.camError)
         o.put("heatOn", prefs.heatOn)
         o.put("tempValid", State.tempValid)
         o.put("tDim", prefs.dimTemp)
@@ -285,6 +293,14 @@ class RemoteServer(ctx: Context, private val onAction: (String) -> Unit) {
         if (o.has("tmrT")) prefs.tomorrowTime = o.getInt("tmrT").coerceIn(0, 1439)
         if (o.has("chgOn")) prefs.chargerOn = o.getBoolean("chgOn")
         if (o.has("chgQuiet")) prefs.chargerInQuiet = o.getBoolean("chgQuiet")
+        if (o.has("tgToken")) {
+            val t = o.getString("tgToken").trim()
+            if (Regex("^\\d+:[A-Za-z0-9_-]{30,}$").matches(t)) prefs.tgToken = t
+        }
+        if (o.has("tgUnlink") && o.getBoolean("tgUnlink")) prefs.tgOwner = 0L
+        if (o.has("camFront")) prefs.camFront = o.getBoolean("camFront")
+        if (o.has("motionOn")) prefs.motionOn = o.getBoolean("motionOn")
+        if (o.has("motionSens")) prefs.motionSens = o.getInt("motionSens").coerceIn(0, 2)
         if (o.has("heatOn")) prefs.heatOn = o.getBoolean("heatOn")
         if (o.has("tDim")) prefs.dimTemp = o.getInt("tDim").coerceIn(30, 60)
         if (o.has("tBlock")) prefs.blockTemp = o.getInt("tBlock").coerceIn(30, 60)

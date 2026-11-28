@@ -39,6 +39,7 @@ class SettingsActivity : Activity() {
     private lateinit var tempNow: TextView
     private lateinit var voiceTv: TextView
     private lateinit var adminBtn: Button
+    private var tgStatusTv: TextView? = null
     private var gpsSwitch: Switch? = null
     private var accent = Util.colors[0]
 
@@ -55,6 +56,9 @@ class SettingsActivity : Activity() {
                     1 -> "  (qizigan)"
                     else -> "  (me'yorda)"
                 }
+            tgStatusTv?.text = "Holat: " + State.tgStatus +
+                (if (prefs.tgOwner != 0L) " · egasi bog'langan ✓" else if (prefs.tgToken.isNotEmpty()) " · botga /start " + prefs.pin + " yozing" else "") +
+                (if (State.camError.isNotEmpty()) "\nKamera: " + State.camError else "")
             voiceTv.text = "Ishlatilayotgan ovoz: " + (if (State.voiceName.isEmpty()) "aniqlanmoqda…" else State.voiceName)
             h.postDelayed(this, 2000L)
         }
@@ -463,6 +467,61 @@ class SettingsActivity : Activity() {
                 "Ruxsatsiz ham ekran butunlay qorayadi. Harorat tushgach soat o'zi qaytadi."
         )
         adminBtn = button(hb, "Ekranni qulflash ruxsatini berish") { askAdmin() }
+
+        // Telegram
+        val tgb = section("Internet orqali boshqarish (Telegram)")
+        tgStatusTv = tv(15f, Neu.ACCENT, "sans-serif-medium")
+        tgb.addView(tgStatusTv, lp(MATCH, WRAP).apply { topMargin = dp(4) })
+        note(tgb, "1) Telegram'da @BotFather ga /newbot yozing va botga nom bering.\n" +
+            "2) BotFather bergan tokenni shu yerga qo'ying va «Saqlash» ni bosing.\n" +
+            "3) O'z botingizni oching va unga /start " + prefs.pin + " deb yozing.")
+        val trow = LinearLayout(this)
+        trow.orientation = LinearLayout.HORIZONTAL
+        trow.gravity = Gravity.CENTER_VERTICAL
+        val tok = EditText(this)
+        tok.setSingleLine(true)
+        tok.hint = if (prefs.tgToken.isEmpty()) "Bot token" else "Token saqlangan ✓"
+        tok.setTextColor(Neu.TEXT)
+        tok.setHintTextColor(Neu.MUTED)
+        tok.textSize = 14f
+        tok.setPadding(dp(18), dp(14), dp(18), dp(14))
+        Neu.apply(tok, dp(14).toFloat(), true, dp(4).toFloat())
+        trow.addView(tok, LinearLayout.LayoutParams(0, WRAP, 1f))
+        val save = Button(this)
+        save.text = "Saqlash"
+        save.isAllCaps = false
+        save.setTextColor(Neu.ACCENT)
+        save.stateListAnimator = null
+        Neu.apply(save, dp(14).toFloat(), false, dp(5).toFloat())
+        save.setOnClickListener {
+            val t = tok.text.toString().trim()
+            if (!Regex("^\\d+:[A-Za-z0-9_-]{30,}$").matches(t)) {
+                toast("Token noto'g'ri ko'rinadi. BotFather bergan tokenni to'liq nusxalang.")
+            } else {
+                prefs.tgToken = t
+                tok.setText("")
+                tok.hint = "Token saqlangan ✓"
+                reload()
+                toast("Saqlandi. Endi botga /start " + prefs.pin + " deb yozing.")
+                if (Build.VERSION.SDK_INT >= 23 && checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(arrayOf(Manifest.permission.CAMERA), 8)
+                }
+            }
+        }
+        trow.addView(save, lp(WRAP, dp(60)).apply { leftMargin = dp(6) })
+        tgb.addView(trow, lp(MATCH, WRAP).apply { topMargin = dp(8); bottomMargin = dp(6) })
+        switchRow(tgb, "Old kamera (ekran tomondagi)", prefs.camFront) { prefs.camFront = it; reload() }
+        switchRow(tgb, "Harakat sezgich", prefs.motionOn) { prefs.motionOn = it; reload() }
+        chips(tgb, "Sezgirlik", listOf("Past", "O'rta", "Yuqori"), prefs.motionSens.coerceIn(0, 2)) { prefs.motionSens = it }
+        note(tgb, "Harakat sezilsa, surat Telegram'ga yuboriladi (eng ko'pi bilan daqiqasiga bir marta). Kamera ishlaganda ekranda «● Kamera» belgisi chiqadi.")
+        button(tgb, "Kamera ruxsatini berish") {
+            if (Build.VERSION.SDK_INT >= 23) requestPermissions(arrayOf(Manifest.permission.CAMERA), 8)
+            else toast("Ruxsat bor")
+        }
+        button(tgb, "Telegram bog'lanishini uzish") {
+            prefs.tgOwner = 0L
+            toast("Uzildi. Qayta ulash: botga /start " + prefs.pin)
+        }
 
         // Masofadan
         val rb = section("Boshqa telefondan sozlash")

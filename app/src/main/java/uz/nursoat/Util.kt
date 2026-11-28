@@ -27,6 +27,9 @@ object State {
     @Volatile var eventSeq = 0
     @Volatile var prayer: IntArray? = null
     @Volatile var prayerSrc = ""
+    @Volatile var tgStatus = "sozlanmagan"
+    @Volatile var camActive = false
+    @Volatile var camError = ""
     /** Masofadan boshqarish serveri holati */
     @Volatile var remoteStatus = "ishga tushmagan"
     /** Sozlamalar masofadan o'zgarganda oshadi */

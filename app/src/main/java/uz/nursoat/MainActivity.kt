@@ -48,6 +48,8 @@ class MainActivity : Activity() {
     private lateinit var glowBg: View
     private lateinit var clock: GlowClockView
     private lateinit var dateTv: TextView
+    private lateinit var camTv: TextView
+    private var camAsked = false
     private lateinit var gear: TextView
     private lateinit var ipTv: TextView
     private lateinit var pray: LinearLayout
@@ -133,6 +135,13 @@ class MainActivity : Activity() {
         applyPrefs()
         ClockService.start(this, null)
         hideBars()
+        // Telegram sozlangan bo'lsa — kamera ruxsatini so'rash
+        if (!camAsked && prefs.tgToken.isNotEmpty() && Build.VERSION.SDK_INT >= 23 &&
+            checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED
+        ) {
+            camAsked = true
+            requestPermissions(arrayOf(Manifest.permission.CAMERA), 2)
+        }
         h.removeCallbacks(tick)
         h.post(tick)
     }
@@ -261,6 +270,14 @@ class MainActivity : Activity() {
         ipTv.visibility = View.GONE
         root.addView(ipTv, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply {
             setMargins(dp(12), dp(12), dp(12), dp(14))
+        })
+
+        // Kamera ishlayotganini ko'rsatuvchi belgi (uydagilar bilib tursin)
+        camTv = tv(13f, 0xFFFF6B6B.toInt(), "sans-serif-medium")
+        camTv.text = "\u25CF Kamera"
+        camTv.visibility = View.GONE
+        root.addView(camTv, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.BOTTOM or Gravity.END).apply {
+            setMargins(dp(12), dp(12), dp(16), dp(14))
         })
 
         root.setOnClickListener { showGear() }
@@ -574,6 +591,9 @@ class MainActivity : Activity() {
         if (wantCard && !cardShown) showCard() else if (!wantCard && cardShown) hideCard()
 
         applyBrightness(hh * 60 + mm, heat)
+
+        val cv = if (State.camActive) View.VISIBLE else View.GONE
+        if (camTv.visibility != cv) camTv.visibility = cv
     }
 
     /** Hozirgi namoz: belgisi, nomi va qachongacha o'qish mumkin */
