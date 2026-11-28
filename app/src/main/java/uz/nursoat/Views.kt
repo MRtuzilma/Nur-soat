@@ -1,0 +1,338 @@
+package uz.nursoat
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BlurMaskFilter
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.Rect
+import android.graphics.RectF
+import android.graphics.Typeface
+import android.view.View
+import java.util.Random
+import kotlin.math.cos
+import kotlin.math.min
+import kotlin.math.sin
+
+/**
+ * Katta, o'zidan nur taratayotgandek soat.
+ * Nur (blur) har daqiqada bir marta rasmga chiziladi — telefonni qizdirmaydi.
+ */
+class GlowClockView(ctx: Context) : View(ctx) {
+
+    var glowColor: Int = Util.colors[0]
+        set(v) {
+            if (field != v) { field = v; cacheKey = ""; invalidate() }
+        }
+    var showSeconds = true
+        set(v) {
+            if (field != v) { field = v; cacheKey = ""; invalidate() }
+        }
+
+    private var hh = "00"
+    private var mm = "00"
+    private var ss = "00"
+    private var colon = true
+
+    private val face: Typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
+    private val measure = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val secPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+
+    private var bmpOn: Bitmap? = null
+    private var bmpOff: Bitmap? = null
+    private var cacheKey = ""
+
+    private var stacked = false
+    private var size = 0f
+    private var x0 = 0f
+    private var base = 0f
+    private var base2 = 0f
+    private var slot = 0f
+    private var colonW = 0f
+    private var secX = 0f
+
+    init {
+        measure.setTypeface(face)
+        measure.fontFeatureSettings = "tnum"
+        secPaint.setTypeface(face)
+        secPaint.fontFeatureSettings = "tnum"
+    }
+
+    fun setTime(h: String, m: String, s: String, c: Boolean) {
+        hh = h; mm = m; ss = s; colon = c
+        invalidate()
+    }
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        cacheKey = ""
+    }
+
+    private fun computeLayout() {
+        val w = width.toFloat()
+        val hgt = height.toFloat()
+        measure.textSize = 100f
+        val slot100 = measure.measureText("88")
+        val colon100 = measure.measureText(":")
+        val r = Rect()
+        measure.getTextBounds("8", 0, 1, r)
+        val digitH100 = r.height().toFloat().coerceAtLeast(1f)
+        val sec100 = if (showSeconds) slot100 * 0.34f + 6f else 0f
+
+        stacked = hgt > w * 1.15f
+        if (!stacked) {
+            val total100 = slot100 * 2 + colon100 + sec100
+            size = min(100f * w * 0.95f / total100, 100f * hgt * 0.84f / digitH100)
+            val k = size / 100f
+            slot = slot100 * k
+            colonW = colon100 * k
+            x0 = (w - total100 * k) / 2f
+            base = hgt / 2f + digitH100 * k / 2f
+            base2 = base
+            secX = x0 + slot * 2 + colonW + 6f * k
+        } else {
+            val need100 = slot100 + sec100
+            val gap100 = digitH100 * 0.30f
+            size = min(100f * w * 0.94f / need100, 100f * hgt * 0.90f / (digitH100 * 2 + gap100))
+            val k = size / 100f
+            slot = slot100 * k
+            colonW = 0f
+            x0 = (w - need100 * k) / 2f
+            val blockH = (digitH100 * 2 + gap100) * k
+            base = (hgt - blockH) / 2f + digitH100 * k
+            base2 = base + (gap100 + digitH100) * k
+            secX = x0 + slot + 6f * k
+        }
+    }
+
+    private fun build() {
+        if (width <= 0 || height <= 0) return
+        computeLayout()
+        if (size < 4f) return
+        bmpOn = render(bmpOn, true)
+        bmpOff = if (stacked) bmpOn else render(if (bmpOff === bmpOn) null else bmpOff, false)
+        cacheKey = "$hh:$mm:$width:$height"
+    }
+
+    private fun paint(alpha: Int, blur: Float, color: Int): Paint {
+        val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        p.setTypeface(face)
+        p.fontFeatureSettings = "tnum"
+        p.textSize = size
+        p.color = color
+        p.alpha = alpha
+        if (blur > 0f) p.setMaskFilter(BlurMaskFilter(blur, BlurMaskFilter.Blur.NORMAL))
+        return p
+    }
+
+    private fun render(old: Bitmap?, colonOn: Boolean): Bitmap {
+        val b: Bitmap
+        if (old != null && !old.isRecycled && old.width == width && old.height == height) {
+            old.eraseColor(Color.TRANSPARENT)
+            b = old
+        } else {
+            b = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        }
+        val c = Canvas(b)
+        val passes = arrayOf(
+            paint(120, size * 0.12f, glowColor),
+            paint(210, size * 0.035f, glowColor),
+            paint(255, 0f, Util.mix(glowColor, Color.WHITE, 0.62f))
+        )
+        for (p in passes) drawDigits(c, p, colonOn)
+        return b
+    }
+
+    private fun drawDigits(c: Canvas, p: Paint, colonOn: Boolean) {
+        val a = p.alpha
+        if (stacked) {
+            c.drawText(hh, x0 + (slot - p.measureText(hh)) / 2f, base, p)
+            c.drawText(mm, x0 + (slot - p.measureText(mm)) / 2f, base2, p)
+            return
+        }
+        c.drawText(hh, x0 + (slot - p.measureText(hh)) / 2f, base, p)
+        p.alpha = if (colonOn) a else (a * 0.18f).toInt()
+        c.drawText(":", x0 + slot + (colonW - p.measureText(":")) / 2f, base - size * 0.05f, p)
+        p.alpha = a
+        c.drawText(mm, x0 + slot + colonW + (slot - p.measureText(mm)) / 2f, base, p)
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        super.onDraw(canvas)
+        if (cacheKey != "$hh:$mm:$width:$height" || bmpOn == null) build()
+        val b = if (colon) bmpOn else bmpOff
+        if (b != null && !b.isRecycled) canvas.drawBitmap(b, 0f, 0f, null)
+        if (showSeconds && size > 4f) {
+            secPaint.textSize = size * 0.30f
+            secPaint.color = Util.mix(glowColor, Color.WHITE, 0.45f)
+            secPaint.setShadowLayer(size * 0.05f, 0f, 0f, glowColor)
+            canvas.drawText(ss, secX, if (stacked) base2 else base, secPaint)
+        }
+    }
+}
+
+/** Chizilgan ob-havo belgilari (har qanday telefonda bir xil chiroyli ko'rinadi). */
+class WeatherIconView(ctx: Context) : View(ctx) {
+    var kind = Weather.K_SUN
+        set(v) { if (field != v) { field = v; invalidate() } }
+
+    private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+
+    init {
+        setLayerType(LAYER_TYPE_SOFTWARE, null)
+    }
+
+    override fun onDraw(c: Canvas) {
+        super.onDraw(c)
+        val s = min(width, height).toFloat()
+        if (s <= 0f) return
+        val cx = width / 2f
+        val cy = height / 2f
+        when (kind) {
+            Weather.K_SUN -> sun(c, cx, cy, s * 0.48f)
+            Weather.K_MOON -> moon(c, cx, cy, s * 0.48f)
+            Weather.K_PARTLY_DAY -> {
+                sun(c, cx - s * 0.13f, cy - s * 0.13f, s * 0.34f)
+                cloud(c, cx + s * 0.07f, cy + s * 0.08f, s * 0.68f, LIGHT)
+            }
+            Weather.K_PARTLY_NIGHT -> {
+                moon(c, cx - s * 0.12f, cy - s * 0.14f, s * 0.34f)
+                cloud(c, cx + s * 0.07f, cy + s * 0.08f, s * 0.68f, LIGHT)
+            }
+            Weather.K_CLOUD -> {
+                cloud(c, cx - s * 0.12f, cy - s * 0.10f, s * 0.56f, DARK)
+                cloud(c, cx + s * 0.05f, cy + s * 0.05f, s * 0.80f, LIGHT)
+            }
+            Weather.K_FOG -> fog(c, cx, cy, s)
+            Weather.K_RAIN -> {
+                cloud(c, cx, cy - s * 0.14f, s * 0.84f, LIGHT)
+                p.reset(); p.isAntiAlias = true
+                p.style = Paint.Style.STROKE; p.strokeCap = Paint.Cap.ROUND
+                p.strokeWidth = s * 0.055f; p.color = 0xFF4FC3F7.toInt()
+                for (i in 0..2) {
+                    val x = cx - s * 0.18f + i * s * 0.18f
+                    c.drawLine(x, cy + s * 0.18f, x - s * 0.06f, cy + s * 0.36f, p)
+                }
+            }
+            Weather.K_SNOW -> {
+                cloud(c, cx, cy - s * 0.14f, s * 0.84f, LIGHT)
+                p.reset(); p.isAntiAlias = true; p.color = Color.WHITE
+                p.setShadowLayer(s * 0.04f, 0f, 0f, 0xFF9FD8FF.toInt())
+                for (i in 0..2) c.drawCircle(cx - s * 0.18f + i * s * 0.18f, cy + s * 0.22f, s * 0.045f, p)
+                for (i in 0..1) c.drawCircle(cx - s * 0.09f + i * s * 0.18f, cy + s * 0.36f, s * 0.045f, p)
+            }
+            Weather.K_STORM -> {
+                cloud(c, cx, cy - s * 0.16f, s * 0.84f, DARK)
+                val path = Path()
+                path.moveTo(cx + s * 0.03f, cy + s * 0.04f)
+                path.lineTo(cx - s * 0.11f, cy + s * 0.25f)
+                path.lineTo(cx - s * 0.01f, cy + s * 0.25f)
+                path.lineTo(cx - s * 0.07f, cy + s * 0.45f)
+                path.lineTo(cx + s * 0.13f, cy + s * 0.18f)
+                path.lineTo(cx + s * 0.03f, cy + s * 0.18f)
+                path.lineTo(cx + s * 0.10f, cy + s * 0.04f)
+                path.close()
+                p.reset(); p.isAntiAlias = true; p.color = 0xFFFFD54F.toInt()
+                p.setShadowLayer(s * 0.06f, 0f, 0f, 0xFFFFB300.toInt())
+                c.drawPath(path, p)
+            }
+            else -> cloud(c, cx, cy, s * 0.8f, LIGHT)
+        }
+    }
+
+    private fun sun(c: Canvas, cx: Float, cy: Float, r: Float) {
+        p.reset(); p.isAntiAlias = true
+        p.color = 0xFFFFC93C.toInt()
+        p.style = Paint.Style.STROKE
+        p.strokeCap = Paint.Cap.ROUND
+        p.strokeWidth = r * 0.10f
+        for (i in 0 until 8) {
+            val a = Math.PI * i / 4
+            val r1 = r * 0.70f
+            val r2 = r * 0.95f
+            c.drawLine(
+                cx + (r1 * cos(a)).toFloat(), cy + (r1 * sin(a)).toFloat(),
+                cx + (r2 * cos(a)).toFloat(), cy + (r2 * sin(a)).toFloat(), p
+            )
+        }
+        p.style = Paint.Style.FILL
+        p.setShadowLayer(r * 0.35f, 0f, 0f, 0xFFFFA000.toInt())
+        c.drawCircle(cx, cy, r * 0.50f, p)
+        p.clearShadowLayer()
+    }
+
+    private fun moon(c: Canvas, cx: Float, cy: Float, r: Float) {
+        val a = Path()
+        a.addCircle(cx, cy, r * 0.66f, Path.Direction.CW)
+        val b = Path()
+        b.addCircle(cx + r * 0.38f, cy - r * 0.26f, r * 0.56f, Path.Direction.CW)
+        a.op(b, Path.Op.DIFFERENCE)
+        p.reset(); p.isAntiAlias = true
+        p.color = 0xFFFFE7A8.toInt()
+        p.setShadowLayer(r * 0.30f, 0f, 0f, 0xFFFFD27A.toInt())
+        c.drawPath(a, p)
+        p.clearShadowLayer()
+    }
+
+    private fun cloud(c: Canvas, cx: Float, cy: Float, w: Float, color: Int) {
+        val path = Path()
+        path.addCircle(cx - w * 0.20f, cy + w * 0.02f, w * 0.20f, Path.Direction.CW)
+        path.addCircle(cx + w * 0.05f, cy - w * 0.08f, w * 0.27f, Path.Direction.CW)
+        path.addCircle(cx + w * 0.27f, cy + w * 0.04f, w * 0.18f, Path.Direction.CW)
+        path.addRoundRect(
+            RectF(cx - w * 0.40f, cy + w * 0.02f, cx + w * 0.45f, cy + w * 0.22f),
+            w * 0.10f, w * 0.10f, Path.Direction.CW
+        )
+        p.reset(); p.isAntiAlias = true
+        p.color = color
+        p.setShadowLayer(w * 0.07f, 0f, w * 0.02f, 0x66000000)
+        c.drawPath(path, p)
+        p.clearShadowLayer()
+    }
+
+    private fun fog(c: Canvas, cx: Float, cy: Float, s: Float) {
+        p.reset(); p.isAntiAlias = true
+        p.style = Paint.Style.STROKE
+        p.strokeCap = Paint.Cap.ROUND
+        p.strokeWidth = s * 0.07f
+        p.color = 0xFFB0BEC5.toInt()
+        for (i in 0..3) {
+            val y = cy - s * 0.24f + i * s * 0.16f
+            val off = if (i % 2 == 0) -s * 0.05f else s * 0.05f
+            c.drawLine(cx - s * 0.32f + off, y, cx + s * 0.32f + off, y, p)
+        }
+    }
+
+    companion object {
+        private val LIGHT = 0xFFEAF2FF.toInt()
+        private val DARK = 0xFF8C9BB3.toInt()
+    }
+}
+
+/** Uxlash vaqti ekrani uchun yulduzli osmon */
+class StarsView(ctx: Context) : View(ctx) {
+    private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val rnd = Random(7)
+    private val n = 140
+    private val pts = FloatArray(n * 3)
+
+    init {
+        p.color = Color.WHITE
+        for (i in 0 until n) {
+            pts[i * 3] = rnd.nextFloat()
+            pts[i * 3 + 1] = rnd.nextFloat()
+            pts[i * 3 + 2] = rnd.nextFloat()
+        }
+    }
+
+    override fun onDraw(c: Canvas) {
+        super.onDraw(c)
+        for (i in 0 until n) {
+            val k = pts[i * 3 + 2]
+            p.alpha = (50 + k * 190).toInt()
+            c.drawCircle(pts[i * 3] * width, pts[i * 3 + 1] * height, 1f + k * 2.6f, p)
+        }
+    }
+}

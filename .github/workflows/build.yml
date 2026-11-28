@@ -1,0 +1,32 @@
+name: APK yig'ish
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: APK yig'ish
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk NurSoat.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NurSoat-apk
+          path: NurSoat.apk
+      - name: Release (yuklab olish havolasi)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "nursoat-v1.0.${{ github.run_number }}" NurSoat.apk --title "Nur Soat v1.0.${{ github.run_number }}" --notes "Telefonga o'rnatish uchun NurSoat.apk faylini yuklab oling." --latest

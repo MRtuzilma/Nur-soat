@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nur Soat — sozlamalar</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#05070D;color:#fff;font-family:Roboto,-apple-system,"Segoe UI",sans-serif;padding:18px 14px 60px;max-width:560px;margin:0 auto}
+h1{font-weight:300;font-size:28px;margin:4px 6px 2px}
+.sub{opacity:.55;font-size:14px;margin:0 6px 6px}
+.info{background:linear-gradient(135deg,rgba(57,213,255,.18),rgba(57,213,255,.04));border:1px solid rgba(57,213,255,.35);border-radius:18px;padding:14px 16px;margin-top:12px;font-size:15px;line-height:1.7}
+.sec{color:#39D5FF;font-weight:500;font-size:13px;letter-spacing:.1em;text-transform:uppercase;margin:24px 6px 8px}
+.box{background:#101827;border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:6px 16px}
+.row{display:flex;align-items:center;justify-content:space-between;min-height:52px;gap:12px;font-size:16px;border-bottom:1px solid rgba(255,255,255,.06)}
+.row:last-child{border-bottom:none}
+.lab{font-size:16px;padding-top:12px}
+input[type=range]{width:100%;accent-color:#39D5FF;margin:10px 0 12px}
+input[type=time],input[type=text],input[type=password],select{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:9px 12px;font-size:17px}
+input[type=time]{color-scheme:dark;color:#39D5FF;font-weight:500}
+select{color-scheme:dark}
+.sw{position:relative;width:52px;height:30px;flex:none}
+.sw input{opacity:0;width:0;height:0}
+.sw span{position:absolute;inset:0;background:rgba(255,255,255,.18);border-radius:15px;transition:.2s}
+.sw span:before{content:"";position:absolute;width:24px;height:24px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.sw input:checked+span{background:#39D5FF}
+.sw input:checked+span:before{transform:translateX(22px)}
+.colors{display:flex;flex-wrap:wrap;gap:10px;padding:12px 0}
+.c{width:44px;height:44px;border-radius:50%;border:3px solid transparent;cursor:pointer;box-shadow:0 0 12px currentColor}
+.c.on{border-color:#fff}
+.btn{display:block;width:100%;height:50px;border-radius:14px;background:rgba(57,213,255,.2);border:1px solid rgba(57,213,255,.6);color:#fff;font-size:16px;margin:10px 0;cursor:pointer}
+.btn:active{background:rgba(57,213,255,.4)}
+.bed{display:flex;align-items:center;justify-content:space-between;min-height:54px;font-size:26px;font-weight:300;color:#FFE7A8;border-bottom:1px solid rgba(255,255,255,.06)}
+.del{color:#FF7A6B;font-size:15px;background:none;border:none;cursor:pointer}
+.flex{display:flex;gap:8px;align-items:center;padding:10px 0}
+.flex input{flex:1;min-width:0}
+.note{opacity:.55;font-size:13px;padding:8px 0}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1e293b;border:1px solid rgba(57,213,255,.5);padding:11px 20px;border-radius:24px;font-size:15px;opacity:0;transition:.3s;pointer-events:none}
+#toast.show{opacity:1}
+#login{display:none;text-align:center;padding-top:60px}
+#login input{font-size:32px;width:170px;text-align:center;letter-spacing:.3em;margin:18px 0}
+#app{display:none}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <h1>Nur Soat</h1>
+  <div class="sub">Soat telefonidagi PIN kodni kiriting</div>
+  <div class="sub">(soat ekraniga bir marta bossangiz, pastda ko'rinadi)</div>
+  <input id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="••••"><br>
+  <button class="btn" style="max-width:260px;margin:0 auto" onclick="login()">Kirish</button>
+</div>
+
+<div id="app">
+  <h1>Nur Soat</h1>
+  <div class="sub">O'zgarishlar darhol soatga yuboriladi</div>
+  <div class="info" id="info">Yuklanmoqda…</div>
+
+  <div class="sec">Ko'rinish</div>
+  <div class="box">
+    <div class="lab">Soat rangi</div>
+    <div class="colors" id="colors"></div>
+    <div class="row">Soniyalarni ko'rsatish <label class="sw"><input type="checkbox" data-k="secs"><span></span></label></div>
+    <div class="row">24 soatlik format <label class="sw"><input type="checkbox" data-k="h24"><span></span></label></div>
+    <div class="row">Ekranni asrash (soat ozgina siljiydi) <label class="sw"><input type="checkbox" data-k="shift"><span></span></label></div>
+  </div>
+
+  <div class="sec">Ekran yorqinligi</div>
+  <div class="box">
+    <div class="lab">Kunduzi: <b id="v_dayB"></b>%</div>
+    <input type="range" min="5" max="100" data-k="dayB">
+    <div class="lab">Kechasi: <b id="v_nightB"></b>%</div>
+    <input type="range" min="1" max="60" data-k="nightB">
+    <div class="row">Quyosh botishi bo'yicha <label class="sw"><input type="checkbox" data-k="sun"><span></span></label></div>
+    <div class="row">Kechki rejim boshlanishi <input type="time" data-k="nS" data-t="1"></div>
+    <div class="row">Kunduzgi rejim boshlanishi <input type="time" data-k="nE" data-t="1"></div>
+  </div>
+
+  <div class="sec">Ovoz</div>
+  <div class="box">
+    <div class="row">Har soatni aytish <label class="sw"><input type="checkbox" data-k="chime"><span></span></label></div>
+    <div class="row">Ob-havo va tavsiyani aytish <label class="sw"><input type="checkbox" data-k="wVoice"><span></span></label></div>
+    <div class="row">Tunda jim turish <label class="sw"><input type="checkbox" data-k="quiet"><span></span></label></div>
+    <div class="row">Jimlik boshlanishi <input type="time" data-k="qS" data-t="1"></div>
+    <div class="row">Jimlik tugashi <input type="time" data-k="qE" data-t="1"></div>
+    <div class="lab">Ovoz balandligi: <b id="v_vol"></b>%</div>
+    <input type="range" min="0" max="100" data-k="vol">
+    <div class="row">Ovoz tili
+      <select data-k="voice">
+        <option value="auto">Avto</option><option value="uz">O'zbek</option>
+        <option value="tr">Turk</option><option value="ru">Rus</option>
+      </select>
+    </div>
+    <button class="btn" onclick="act('speak')">🔊 Soatni aytib ko'rish</button>
+  </div>
+
+  <div class="sec">Ob-havo</div>
+  <div class="box">
+    <div class="row">Ob-havo oynasi
+      <select data-k="card" data-n="1">
+        <option value="0">O'chiq</option><option value="15">Har 15 daqiqa</option>
+        <option value="30">Har 30 daqiqa</option><option value="60">Har soat</option>
+      </select>
+    </div>
+    <div class="lab">Shahar: <b id="city"></b></div>
+    <div class="flex"><input type="text" id="cityIn" placeholder="Masalan: Jizzax"><button class="btn" style="width:auto;padding:0 18px;margin:0" onclick="findCity()">Topish</button></div>
+    <button class="btn" onclick="act('weather')">☀️ Ob-havoni hozir ko'rsatish</button>
+  </div>
+
+  <div class="sec">Bolalar uxlash vaqti</div>
+  <div class="box">
+    <div id="beds"></div>
+    <div class="flex"><input type="time" id="bedIn" value="21:00"><button class="btn" style="width:auto;padding:0 18px;margin:0" onclick="addBed()">+ Qo'shish</button></div>
+    <button class="btn" onclick="act('bed')">🌙 Hozir sinab ko'rish</button>
+  </div>
+
+  <div class="sec">Qizib ketishdan himoya</div>
+  <div class="box">
+    <div class="lab">Yorug'likni kamaytirish: <b id="v_tDim"></b>°C</div>
+    <input type="range" min="33" max="50" data-k="tDim">
+    <div class="lab">Ekranni bloklash: <b id="v_tBlock"></b>°C</div>
+    <input type="range" min="36" max="55" data-k="tBlock">
+    <div class="lab">Blokdan qaytarish: <b id="v_tResume"></b>°C</div>
+    <input type="range" min="28" max="45" data-k="tResume">
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+var COLORS = ["#39D5FF","#3DFFA8","#FFC44D","#FF6FB5","#B18CFF","#E8F1FF","#FF6A4D"];
+var NAMES = ["Moviy","Yashil","Oltin","Pushti","Binafsha","Oq","Qizil"];
+var PIN = localStorage.getItem("nursoat_pin") || "";
+var S = {};
+
+function $(id){ return document.getElementById(id); }
+function two(n){ return (n < 10 ? "0" : "") + n; }
+function toTime(m){ return two(Math.floor(m/60)) + ":" + two(m%60); }
+function fromTime(t){ var p = t.split(":"); return parseInt(p[0],10)*60 + parseInt(p[1],10); }
+function toast(t){ var e = $("toast"); e.textContent = t; e.className = "show"; clearTimeout(e._t); e._t = setTimeout(function(){ e.className = ""; }, 1800); }
+
+function api(path, body, cb){
+  var x = new XMLHttpRequest();
+  x.open(body ? "POST" : "GET", path + "?pin=" + encodeURIComponent(PIN));
+  x.onload = function(){
+    if (x.status == 403){ localStorage.removeItem("nursoat_pin"); showLogin("PIN noto'g'ri"); return; }
+    try { cb && cb(JSON.parse(x.responseText)); } catch(e) {}
+  };
+  x.onerror = function(){ toast("Soat telefoni bilan aloqa yo'q"); };
+  x.send(body ? JSON.stringify(body) : null);
+}
+
+function showLogin(msg){ $("app").style.display = "none"; $("login").style.display = "block"; if (msg) toast(msg); }
+function login(){ PIN = $("pin").value.trim(); localStorage.setItem("nursoat_pin", PIN); load(); }
+
+function load(){
+  api("/api/get", null, function(d){
+    S = d; $("login").style.display = "none"; $("app").style.display = "block"; render();
+  });
+}
+
+function renderInfo(){
+  var info = "🌡 Telefon harorati: " + (S.temp > 0 ? S.temp.toFixed(1) + "°C" : "—");
+  if (S.heat == 1) info += " (qizigan)"; else if (S.heat == 2) info += " (bloklangan)";
+  if (S.weather) info += "<br>🌤 " + S.weather + " · " + S.city;
+  if (S.voiceName) info += "<br>🔊 " + S.voiceName;
+  $("info").innerHTML = info;
+}
+
+function render(){
+  renderInfo();
+  $("city").textContent = S.city;
+
+  var cs = $("colors"); cs.innerHTML = "";
+  COLORS.forEach(function(c, i){
+    var d = document.createElement("div");
+    d.className = "c" + (S.color == i ? " on" : "");
+    d.style.background = c; d.style.color = c; d.title = NAMES[i];
+    d.onclick = function(){ save({color: i}); };
+    cs.appendChild(d);
+  });
+
+  document.querySelectorAll("[data-k]").forEach(function(el){
+    var k = el.getAttribute("data-k"), v = S[k];
+    if (el.type == "checkbox") el.checked = !!v;
+    else if (el.getAttribute("data-t")) el.value = toTime(v);
+    else el.value = v;
+    var lab = $("v_" + k); if (lab) lab.textContent = v;
+  });
+
+  var b = $("beds"); b.innerHTML = "";
+  if (!S.bed || !S.bed.length) b.innerHTML = '<div class="note">Hali vaqt qo\'shilmagan</div>';
+  (S.bed || []).forEach(function(m){
+    var r = document.createElement("div"); r.className = "bed";
+    r.innerHTML = "🌙 " + toTime(m) + ' <button class="del">O\'chirish</button>';
+    r.querySelector("button").onclick = function(){ save({bed: S.bed.filter(function(x){ return x != m; })}); };
+    b.appendChild(r);
+  });
+}
+
+function save(obj){ api("/api/set", obj, function(d){ S = d; render(); toast("Saqlandi ✓"); }); }
+function act(a){ api("/api/do", {a: a}, function(){ toast("Soat telefoniga yuborildi"); }); }
+
+function findCity(){
+  var n = $("cityIn").value.trim(); if (!n) return;
+  toast("Qidirilmoqda…");
+  api("/api/city", {name: n}, function(d){
+    if (d.ok){ toast("Topildi: " + d.found); $("cityIn").value = ""; setTimeout(load, 2500); }
+    else toast("Topilmadi");
+  });
+}
+
+function addBed(){
+  var t = $("bedIn").value; if (!t) return;
+  var m = fromTime(t), list = (S.bed || []).slice();
+  if (list.indexOf(m) < 0) list.push(m);
+  save({bed: list});
+}
+
+document.querySelectorAll("[data-k]").forEach(function(el){
+  var k = el.getAttribute("data-k");
+  if (el.type == "range") el.oninput = function(){ var l = $("v_" + k); if (l) l.textContent = el.value; };
+  el.onchange = function(){
+    var o = {};
+    if (el.type == "checkbox") o[k] = el.checked;
+    else if (el.getAttribute("data-t")) o[k] = fromTime(el.value);
+    else if (el.type == "range" || el.getAttribute("data-n")) o[k] = parseInt(el.value, 10);
+    else o[k] = el.value;
+    save(o);
+  };
+});
+
+$("pin").addEventListener("keydown", function(e){ if (e.key == "Enter") login(); });
+if (PIN) load(); else showLogin();
+setInterval(function(){ if ($("app").style.display == "block") api("/api/get", null, function(d){ S.temp = d.temp; S.heat = d.heat; S.weather = d.weather; S.voiceName = d.voiceName; renderInfo(); }); }, 15000);
+</script>
+</body>
+</html>

@@ -1,0 +1,282 @@
+package uz.nursoat
+
+import android.content.Context
+import android.os.Handler
+import android.os.Looper
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.ByteArrayOutputStream
+import java.io.InputStream
+import java.io.OutputStream
+import java.net.Inet4Address
+import java.net.InetSocketAddress
+import java.net.NetworkInterface
+import java.net.ServerSocket
+import java.net.Socket
+import java.net.URLDecoder
+import java.util.Collections
+import kotlin.math.min
+
+/**
+ * Shu Wi-Fi'dagi boshqa telefon brauzeridan sozlash uchun kichik veb-server.
+ * Manzil: http://<telefon IP>:8080  (PIN bilan himoyalangan)
+ */
+class RemoteServer(ctx: Context, private val onAction: (String) -> Unit) {
+    private val app = ctx.applicationContext
+    private val prefs = Prefs(app)
+    private val main = Handler(Looper.getMainLooper())
+    @Volatile private var running = false
+    @Volatile private var server: ServerSocket? = null
+
+    fun start() {
+        if (running) return
+        running = true
+        Thread { loop() }.start()
+    }
+
+    fun stop() {
+        running = false
+        try { server?.close() } catch (e: Exception) { }
+        server = null
+    }
+
+    private fun loop() {
+        while (running) {
+            try {
+                val ss = ServerSocket()
+                ss.reuseAddress = true
+                ss.bind(InetSocketAddress(PORT))
+                server = ss
+                while (running) {
+                    val s = ss.accept()
+                    Thread { handle(s) }.start()
+                }
+            } catch (e: Exception) {
+                try { server?.close() } catch (x: Exception) { }
+                server = null
+                if (running) try { Thread.sleep(5000) } catch (x: Exception) { }
+            }
+        }
+    }
+
+    private fun readLine(inp: InputStream): String? {
+        val buf = ByteArrayOutputStream()
+        while (true) {
+            val c = inp.read()
+            if (c < 0) return if (buf.size() == 0) null else buf.toString("UTF-8")
+            if (c == '\n'.code) break
+            if (c != '\r'.code) buf.write(c)
+            if (buf.size() > 8192) break
+        }
+        return buf.toString("UTF-8")
+    }
+
+    private fun query(q: String): Map<String, String> {
+        val m = HashMap<String, String>()
+        if (q.isEmpty()) return m
+        for (part in q.split("&")) {
+            val i = part.indexOf('=')
+            if (i <= 0) continue
+            try {
+                m[URLDecoder.decode(part.substring(0, i), "UTF-8")] = URLDecoder.decode(part.substring(i + 1), "UTF-8")
+            } catch (e: Exception) { }
+        }
+        return m
+    }
+
+    private fun send(out: OutputStream, code: Int, type: String, body: ByteArray) {
+        val status = when (code) {
+            200 -> "OK"
+            403 -> "Forbidden"
+            404 -> "Not Found"
+            else -> "Error"
+        }
+        val head = "HTTP/1.1 " + code + " " + status + "\r\n" +
+            "Content-Type: " + type + "; charset=utf-8\r\n" +
+            "Content-Length: " + body.size + "\r\n" +
+            "Cache-Control: no-store\r\n" +
+            "Connection: close\r\n\r\n"
+        out.write(head.toByteArray(Charsets.UTF_8))
+        out.write(body)
+        out.flush()
+    }
+
+    private fun json(out: OutputStream, code: Int, o: JSONObject) =
+        send(out, code, "application/json", o.toString().toByteArray(Charsets.UTF_8))
+
+    private fun handle(sock: Socket) {
+        try {
+            sock.soTimeout = 15000
+            val inp = sock.getInputStream()
+            val req = readLine(inp) ?: return
+            var len = 0
+            while (true) {
+                val l = readLine(inp) ?: break
+                if (l.isEmpty()) break
+                val i = l.indexOf(':')
+                if (i > 0 && l.substring(0, i).trim().equals("Content-Length", true)) {
+                    len = l.substring(i + 1).trim().toIntOrNull() ?: 0
+                }
+            }
+            var body = ""
+            if (len > 0) {
+                val b = ByteArray(min(len, 65536))
+                var r = 0
+                while (r < b.size) {
+                    val n = inp.read(b, r, b.size - r)
+                    if (n < 0) break
+                    r += n
+                }
+                body = String(b, 0, r, Charsets.UTF_8)
+            }
+            val parts = req.split(" ")
+            val target = if (parts.size > 1) parts[1] else "/"
+            val path = target.substringBefore('?')
+            val q = query(target.substringAfter('?', ""))
+            val out = sock.getOutputStream()
+
+            if (path == "/" || path == "/index.html") {
+                val html = app.assets.open("remote.html").use { it.readBytes() }
+                send(out, 200, "text/html", html)
+                return
+            }
+            if (!path.startsWith("/api/")) {
+                send(out, 404, "text/plain", "404".toByteArray())
+                return
+            }
+            if (q["pin"] != prefs.pin) {
+                Thread.sleep(800)
+                json(out, 403, JSONObject().put("error", "pin"))
+                return
+            }
+            when (path) {
+                "/api/get" -> json(out, 200, current())
+                "/api/set" -> {
+                    applyJson(JSONObject(if (body.isEmpty()) "{}" else body))
+                    State.prefsVersion++
+                    main.post { onAction("reload") }
+                    json(out, 200, current())
+                }
+                "/api/city" -> {
+                    val name = JSONObject(if (body.isEmpty()) "{}" else body).optString("name", "").trim()
+                    val r = if (name.isEmpty()) null else try { Weather.geocode(name) } catch (e: Exception) { null }
+                    if (r == null) {
+                        json(out, 200, JSONObject().put("ok", false))
+                    } else {
+                        prefs.cityName = name.replaceFirstChar { it.uppercaseChar() }
+                        prefs.lat = r.second.toFloat()
+                        prefs.lon = r.third.toFloat()
+                        prefs.useGps = false
+                        State.prefsVersion++
+                        main.post { onAction("reload") }
+                        json(out, 200, JSONObject().put("ok", true).put("found", r.first))
+                    }
+                }
+                "/api/do" -> {
+                    val a = JSONObject(if (body.isEmpty()) "{}" else body).optString("a", "")
+                    main.post { onAction(a) }
+                    json(out, 200, JSONObject().put("ok", true))
+                }
+                else -> send(out, 404, "text/plain", "404".toByteArray())
+            }
+        } catch (e: Exception) {
+        } finally {
+            try { sock.close() } catch (e: Exception) { }
+        }
+    }
+
+    private fun current(): JSONObject {
+        val o = JSONObject()
+        o.put("color", prefs.colorIndex)
+        o.put("secs", prefs.showSeconds)
+        o.put("h24", prefs.use24)
+        o.put("shift", prefs.shiftOn)
+        o.put("dayB", prefs.dayBright)
+        o.put("nightB", prefs.nightBright)
+        o.put("sun", prefs.sunMode)
+        o.put("nS", prefs.nightStart)
+        o.put("nE", prefs.nightEnd)
+        o.put("chime", prefs.hourlyChime)
+        o.put("quiet", prefs.quietOn)
+        o.put("qS", prefs.quietStart)
+        o.put("qE", prefs.quietEnd)
+        o.put("wVoice", prefs.weatherVoice)
+        o.put("vol", prefs.volume)
+        o.put("voice", prefs.voice)
+        o.put("card", prefs.cardEvery)
+        o.put("city", prefs.cityName)
+        o.put("gps", prefs.useGps)
+        val beds = JSONArray()
+        for (b in prefs.bedtimes) beds.put(b)
+        o.put("bed", beds)
+        o.put("tDim", prefs.dimTemp)
+        o.put("tBlock", prefs.blockTemp)
+        o.put("tResume", prefs.resumeTemp)
+        // Ma'lumot uchun
+        o.put("temp", State.batteryTemp.toDouble())
+        o.put("heat", State.heat)
+        o.put("voiceName", State.voiceName)
+        val w = State.weather
+        if (w != null) {
+            o.put("weather", Weather.emoji(w.code, w.isDay) + " " + w.temp + "°C, " + Weather.desc(w.code, w.isDay))
+        }
+        return o
+    }
+
+    private fun applyJson(o: JSONObject) {
+        if (o.has("color")) prefs.colorIndex = o.getInt("color").coerceIn(0, Util.colors.size - 1)
+        if (o.has("secs")) prefs.showSeconds = o.getBoolean("secs")
+        if (o.has("h24")) prefs.use24 = o.getBoolean("h24")
+        if (o.has("shift")) prefs.shiftOn = o.getBoolean("shift")
+        if (o.has("dayB")) prefs.dayBright = o.getInt("dayB").coerceIn(1, 100)
+        if (o.has("nightB")) prefs.nightBright = o.getInt("nightB").coerceIn(1, 100)
+        if (o.has("sun")) prefs.sunMode = o.getBoolean("sun")
+        if (o.has("nS")) prefs.nightStart = o.getInt("nS").coerceIn(0, 1439)
+        if (o.has("nE")) prefs.nightEnd = o.getInt("nE").coerceIn(0, 1439)
+        if (o.has("chime")) prefs.hourlyChime = o.getBoolean("chime")
+        if (o.has("quiet")) prefs.quietOn = o.getBoolean("quiet")
+        if (o.has("qS")) prefs.quietStart = o.getInt("qS").coerceIn(0, 1439)
+        if (o.has("qE")) prefs.quietEnd = o.getInt("qE").coerceIn(0, 1439)
+        if (o.has("wVoice")) prefs.weatherVoice = o.getBoolean("wVoice")
+        if (o.has("vol")) prefs.volume = o.getInt("vol").coerceIn(0, 100)
+        if (o.has("voice")) prefs.voice = o.getString("voice")
+        if (o.has("card")) prefs.cardEvery = o.getInt("card")
+        if (o.has("bed")) {
+            val a = o.getJSONArray("bed")
+            val list = ArrayList<Int>()
+            for (i in 0 until a.length()) list.add(a.getInt(i).coerceIn(0, 1439))
+            prefs.bedtimes = list
+        }
+        if (o.has("tDim")) prefs.dimTemp = o.getInt("tDim").coerceIn(30, 60)
+        if (o.has("tBlock")) prefs.blockTemp = o.getInt("tBlock").coerceIn(30, 60)
+        if (o.has("tResume")) prefs.resumeTemp = o.getInt("tResume").coerceIn(25, 55)
+    }
+
+    companion object {
+        const val PORT = 8080
+
+        /** Telefonning Wi-Fi tarmog'idagi manzili (masalan 192.168.1.5) */
+        fun localIp(): String? {
+            try {
+                var other: String? = null
+                for (ni in Collections.list(NetworkInterface.getNetworkInterfaces())) {
+                    if (!ni.isUp || ni.isLoopback) continue
+                    for (a in Collections.list(ni.inetAddresses)) {
+                        if (a is Inet4Address && !a.isLoopbackAddress && a.isSiteLocalAddress) {
+                            if (ni.name.startsWith("wlan")) return a.hostAddress
+                            if (other == null) other = a.hostAddress
+                        }
+                    }
+                }
+                return other
+            } catch (e: Exception) {
+                return null
+            }
+        }
+
+        fun address(): String {
+            val ip = localIp() ?: return "Wi-Fi ulanmagan"
+            return "http://$ip:$PORT"
+        }
+    }
+}

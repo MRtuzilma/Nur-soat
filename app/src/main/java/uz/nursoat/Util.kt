@@ -1,0 +1,91 @@
+package uz.nursoat
+
+import android.content.Context
+import android.graphics.Color
+import java.util.Locale
+
+/** Ilova bo'ylab umumiy holat (xizmat yozadi, ekran o'qiydi). */
+object State {
+    @Volatile var weather: WeatherData? = null
+    @Volatile var weatherError: String? = null
+    /** 0 = normal, 1 = qizigan (yorug'lik kamaytirilgan), 2 = juda qizigan (ekran bloklangan) */
+    @Volatile var heat = 0
+    @Volatile var batteryTemp = 0f
+    @Volatile var batteryLevel = -1
+    @Volatile var charging = false
+    @Volatile var bedtimeUntil = 0L
+    /** Ob-havo oynasi shu vaqtgacha ko'rinadi */
+    @Volatile var cardUntil = 0L
+    /** Sozlamalar masofadan o'zgarganda oshadi */
+    @Volatile var prefsVersion = 0
+    @Volatile var voiceName = ""
+}
+
+object Util {
+    val colors = intArrayOf(
+        0xFF39D5FF.toInt(), 0xFF3DFFA8.toInt(), 0xFFFFC44D.toInt(), 0xFFFF6FB5.toInt(),
+        0xFFB18CFF.toInt(), 0xFFE8F1FF.toInt(), 0xFFFF6A4D.toInt()
+    )
+    val colorNames = arrayOf("Moviy", "Yashil", "Oltin", "Pushti", "Binafsha", "Oq", "Qizil")
+
+    fun color(i: Int): Int = colors[if (i in colors.indices) i else 0]
+
+    fun mix(a: Int, b: Int, t: Float): Int {
+        val r = (Color.red(a) * (1 - t) + Color.red(b) * t).toInt()
+        val g = (Color.green(a) * (1 - t) + Color.green(b) * t).toInt()
+        val bl = (Color.blue(a) * (1 - t) + Color.blue(b) * t).toInt()
+        return Color.rgb(r, g, bl)
+    }
+
+    fun withAlpha(c: Int, a: Int): Int = (c and 0x00FFFFFF) or (a shl 24)
+
+    /** start..end oralig'ida (yarim tundan o'tishi mumkin), daqiqalarda */
+    fun inRange(now: Int, start: Int, end: Int): Boolean {
+        if (start == end) return false
+        return if (start < end) now >= start && now < end else now >= start || now < end
+    }
+
+    fun dp(c: Context, v: Int): Int = (v * c.resources.displayMetrics.density + 0.5f).toInt()
+
+    fun two(n: Int): String = String.format(Locale.US, "%02d", n)
+
+    fun hm(min: Int): String = two(min / 60) + ":" + two(min % 60)
+}
+
+/** O'zbekcha so'zlar */
+object Uz {
+    private val ones = arrayOf("nol", "bir", "ikki", "uch", "to'rt", "besh", "olti", "yetti", "sakkiz", "to'qqiz")
+    private val tens = arrayOf("", "o'n", "yigirma", "o'ttiz", "qirq", "ellik", "oltmish", "yetmish", "sakson", "to'qson")
+
+    val days = arrayOf("Yakshanba", "Dushanba", "Seshanba", "Chorshanba", "Payshanba", "Juma", "Shanba")
+    val months = arrayOf(
+        "yanvar", "fevral", "mart", "aprel", "may", "iyun",
+        "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"
+    )
+
+    fun num(n: Int): String {
+        if (n < 0) return "minus " + num(-n)
+        if (n < 10) return ones[n]
+        if (n < 100) {
+            val t = tens[n / 10]
+            val o = n % 10
+            return if (o == 0) t else t + " " + ones[o]
+        }
+        if (n < 1000) {
+            val hu = n / 100
+            val r = n % 100
+            val hs = if (hu == 1) "yuz" else ones[hu] + " yuz"
+            return if (r == 0) hs else hs + " " + num(r)
+        }
+        return n.toString()
+    }
+
+    fun hourPhrase(h: Int): String = when (h) {
+        0 -> "Yarim tun. Soat o'n ikki bo'ldi."
+        12 -> "Soat o'n ikki bo'ldi. Tush vaqti."
+        else -> "Soat " + num(h) + " bo'ldi."
+    }
+
+    const val VALUE_TIME = "Iltimos, vaqtni qadrlang."
+    const val BED_TEXT = "Bolalar, uxlash vaqti bo'ldi. Endi uxlang!"
+}

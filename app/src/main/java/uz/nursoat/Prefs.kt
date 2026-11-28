@@ -1,0 +1,136 @@
+package uz.nursoat
+
+import android.content.Context
+
+class Prefs(ctx: Context) {
+    private val p = ctx.applicationContext.getSharedPreferences("nursoat", Context.MODE_PRIVATE)
+
+    private fun gi(k: String, d: Int): Int = p.getInt(k, d)
+    private fun gb(k: String, d: Boolean): Boolean = p.getBoolean(k, d)
+    private fun gs(k: String, d: String): String = p.getString(k, d) ?: d
+    private fun pi(k: String, v: Int) { p.edit().putInt(k, v).apply() }
+    private fun pb(k: String, v: Boolean) { p.edit().putBoolean(k, v).apply() }
+    private fun ps(k: String, v: String) { p.edit().putString(k, v).apply() }
+
+    // Ko'rinish
+    var colorIndex: Int
+        get() = gi("color", 0)
+        set(v) = pi("color", v)
+    var showSeconds: Boolean
+        get() = gb("secs2", false)
+        set(v) = pb("secs2", v)
+    var use24: Boolean
+        get() = gb("h24", true)
+        set(v) = pb("h24", v)
+    var shiftOn: Boolean
+        get() = gb("shift", true)
+        set(v) = pb("shift", v)
+
+    // Yorqinlik (foizda)
+    var dayBright: Int
+        get() = gi("dayB", 50)
+        set(v) = pi("dayB", v)
+    var nightBright: Int
+        get() = gi("nightB", 8)
+        set(v) = pi("nightB", v)
+    var sunMode: Boolean
+        get() = gb("sun", false)
+        set(v) = pb("sun", v)
+    var nightStart: Int
+        get() = gi("nS", 19 * 60)
+        set(v) = pi("nS", v)
+    var nightEnd: Int
+        get() = gi("nE", 7 * 60)
+        set(v) = pi("nE", v)
+
+    // Ovoz
+    var hourlyChime: Boolean
+        get() = gb("chime", true)
+        set(v) = pb("chime", v)
+    var quietOn: Boolean
+        get() = gb("quiet", true)
+        set(v) = pb("quiet", v)
+    var quietStart: Int
+        get() = gi("qS", 22 * 60)
+        set(v) = pi("qS", v)
+    var quietEnd: Int
+        get() = gi("qE", 7 * 60)
+        set(v) = pi("qE", v)
+    var weatherSpeakHours: Int
+        get() = gi("wSpeak", 2)
+        set(v) = pi("wSpeak", v)
+    var weatherVoice: Boolean
+        get() = gb("wVoice", true)
+        set(v) = pb("wVoice", v)
+    var volume: Int
+        get() = gi("vol", 70)
+        set(v) = pi("vol", v)
+    var voice: String
+        get() = gs("voice", "auto")
+        set(v) = ps("voice", v)
+
+    // Ob-havo
+    var cityName: String
+        get() = gs("city", "Toshkent")
+        set(v) = ps("city", v)
+    var lat: Float
+        get() = p.getFloat("lat", 41.2995f)
+        set(v) { p.edit().putFloat("lat", v).apply() }
+    var lon: Float
+        get() = p.getFloat("lon", 69.2401f)
+        set(v) { p.edit().putFloat("lon", v).apply() }
+    var useGps: Boolean
+        get() = gb("gps", false)
+        set(v) = pb("gps", v)
+    var cardEvery: Int
+        get() = gi("card2", 30)
+        set(v) = pi("card2", v)
+    var weatherJson: String
+        get() = gs("wJson", "")
+        set(v) = ps("wJson", v)
+    var weatherPlace: String
+        get() = gs("wPlace", "")
+        set(v) = ps("wPlace", v)
+    var weatherTime: Long
+        get() = p.getLong("wTime", 0L)
+        set(v) { p.edit().putLong("wTime", v).apply() }
+
+    // Bolalar uxlash vaqtlari (kun boshidan daqiqalar)
+    var bedtimes: List<Int>
+        get() = gs("bed", "1260").split(",").mapNotNull { it.trim().toIntOrNull() }.distinct().sorted()
+        set(v) = ps("bed", v.distinct().sorted().joinToString(","))
+
+    // Harorat himoyasi (°C)
+    var dimTemp: Int
+        get() = gi("tDim", 40)
+        set(v) = pi("tDim", v)
+    var blockTemp: Int
+        get() = gi("tBlock", 45)
+        set(v) = pi("tBlock", v)
+    var resumeTemp: Int
+        get() = gi("tResume", 37)
+        set(v) = pi("tResume", v)
+
+    // Masofadan boshqarish
+    var remoteOn: Boolean
+        get() = gb("remote", true)
+        set(v) = pb("remote", v)
+    var pin: String
+        get() {
+            var v = gs("pin", "")
+            if (v.length != 4) {
+                v = (1000 + java.util.Random().nextInt(9000)).toString()
+                ps("pin", v)
+            }
+            return v
+        }
+        set(v) = ps("pin", v)
+
+    // Ichki
+    var lastChime: String
+        get() = gs("lastChime", "")
+        set(v) = ps("lastChime", v)
+    var lastBed: String
+        get() = gs("lastBed", "")
+        set(v) = ps("lastBed", v)
+}

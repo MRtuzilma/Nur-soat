@@ -1,0 +1,448 @@
+package uz.nursoat
+
+import android.Manifest
+import android.app.Activity
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.content.res.Configuration
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.os.Build
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.view.WindowManager
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.TextView
+import java.util.Calendar
+import java.util.Locale
+import java.util.Random
+import kotlin.math.abs
+import kotlin.math.max
+import kotlin.math.min
+
+class MainActivity : Activity() {
+
+    private lateinit var prefs: Prefs
+    private val h = Handler(Looper.getMainLooper())
+    private val rnd = Random()
+
+    private lateinit var root: FrameLayout
+    private lateinit var glowBg: View
+    private lateinit var clock: GlowClockView
+    private lateinit var gear: TextView
+    private lateinit var ipTv: TextView
+    private var seenVersion = -1
+
+    // Ob-havo oynasi
+    private lateinit var card: LinearLayout
+    private lateinit var cTop: LinearLayout
+    private lateinit var cEmoji: TextView
+    private lateinit var cTemp: TextView
+    private lateinit var cDesc: TextView
+    private lateinit var cAdvice: TextView
+
+    private lateinit var bedLayer: FrameLayout
+    private lateinit var heatLayer: FrameLayout
+    private lateinit var heatTv: TextView
+
+    private var accent = Util.colors[0]
+    private var brightness = -1f
+    private var lastMinute = -1
+    private var keepOn = true
+    private var cardShown = false
+
+    private val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
+    private val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
+
+    private val tick = object : Runnable {
+        override fun run() {
+            try { update() } catch (e: Exception) { }
+            h.postDelayed(this, 1000L - System.currentTimeMillis() % 1000L + 5L)
+        }
+    }
+    private val hideGear = Runnable {
+        gear.visibility = View.GONE
+        ipTv.visibility = View.GONE
+    }
+
+    @Suppress("DEPRECATION")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        prefs = Prefs(this)
+        window.addFlags(
+            WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON or WindowManager.LayoutParams.FLAG_FULLSCREEN
+        )
+        if (Build.VERSION.SDK_INT >= 27) {
+            setShowWhenLocked(true)
+            setTurnScreenOn(true)
+        } else {
+            window.addFlags(
+                WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
+            )
+        }
+        buildUi()
+        setContentView(root)
+        if (Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        applyPrefs()
+        ClockService.start(this, null)
+        hideBars()
+        h.removeCallbacks(tick)
+        h.post(tick)
+    }
+
+    override fun onPause() {
+        h.removeCallbacks(tick)
+        super.onPause()
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        root.post { applyPrefs() }
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) hideBars()
+    }
+
+    @Suppress("DEPRECATION")
+    private fun hideBars() {
+        window.decorView.systemUiVisibility = (View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+            or View.SYSTEM_UI_FLAG_FULLSCREEN
+            or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+            or View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+            or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+            or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION)
+    }
+
+    private fun dp(v: Int): Int = Util.dp(this, v)
+
+    private fun tv(sp: Float, color: Int, family: String = "sans-serif-light"): TextView {
+        val t = TextView(this)
+        t.textSize = sp
+        t.setTextColor(color)
+        t.typeface = Typeface.create(family, Typeface.NORMAL)
+        t.includeFontPadding = false
+        return t
+    }
+
+    private fun lp(w: Int, h: Int): LinearLayout.LayoutParams = LinearLayout.LayoutParams(w, h)
+
+    // ---------------- Ekran tuzilishi ----------------
+
+    private fun buildUi() {
+        root = FrameLayout(this)
+        root.background = GradientDrawable(
+            GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(0xFF081022.toInt(), 0xFF03050A.toInt())
+        )
+
+        glowBg = View(this)
+        root.addView(glowBg, FrameLayout.LayoutParams(MATCH, MATCH))
+
+        // Faqat soat — butun ekran bo'ylab
+        clock = GlowClockView(this)
+        root.addView(clock, FrameLayout.LayoutParams(MATCH, MATCH).apply {
+            setMargins(dp(10), dp(10), dp(10), dp(10))
+        })
+
+        card = buildCard()
+        root.addView(card, FrameLayout.LayoutParams(MATCH, MATCH))
+
+        bedLayer = buildBed()
+        root.addView(bedLayer, FrameLayout.LayoutParams(MATCH, MATCH))
+
+        heatLayer = buildHeat()
+        root.addView(heatLayer, FrameLayout.LayoutParams(MATCH, MATCH))
+
+        gear = tv(15f, 0xFFFFFFFF.toInt(), "sans-serif")
+        gear.text = "⚙  Sozlamalar"
+        gear.setPadding(dp(16), dp(10), dp(16), dp(10))
+        gear.background = GradientDrawable().apply {
+            cornerRadius = dp(22).toFloat()
+            setColor(0x33FFFFFF)
+            setStroke(dp(1), 0x44FFFFFF)
+        }
+        gear.visibility = View.GONE
+        gear.setOnClickListener { openSettings() }
+        root.addView(gear, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.TOP or Gravity.END).apply {
+            setMargins(dp(12), dp(12), dp(12), dp(12))
+        })
+
+        ipTv = tv(15f, 0xDDFFFFFF.toInt(), "sans-serif")
+        ipTv.gravity = Gravity.CENTER
+        ipTv.setPadding(dp(16), dp(10), dp(16), dp(10))
+        ipTv.background = GradientDrawable().apply {
+            cornerRadius = dp(16).toFloat()
+            setColor(0x33000000)
+        }
+        ipTv.visibility = View.GONE
+        root.addView(ipTv, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply {
+            setMargins(dp(12), dp(12), dp(12), dp(14))
+        })
+
+        root.setOnClickListener { showGear() }
+        root.setOnLongClickListener { openSettings(); true }
+    }
+
+    private fun openSettings() {
+        startActivity(Intent(this, SettingsActivity::class.java))
+    }
+
+    private fun showGear() {
+        gear.visibility = View.VISIBLE
+        if (prefs.remoteOn) {
+            ipTv.text = "Boshqa telefondan sozlash:  " + RemoteServer.address() + "   ·   PIN: " + prefs.pin
+            ipTv.visibility = View.VISIBLE
+        }
+        h.removeCallbacks(hideGear)
+        h.postDelayed(hideGear, 6000L)
+    }
+
+    private fun buildCard(): LinearLayout {
+        val l = LinearLayout(this)
+        l.orientation = LinearLayout.VERTICAL
+        l.gravity = Gravity.CENTER
+        l.setPadding(dp(24), dp(16), dp(24), dp(16))
+        l.background = GradientDrawable(
+            GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(0xFF0A1730.toInt(), 0xFF03060C.toInt())
+        )
+        cTop = LinearLayout(this)
+        cTop.gravity = Gravity.CENTER
+        cEmoji = TextView(this)
+        cEmoji.includeFontPadding = false
+        cEmoji.gravity = Gravity.CENTER
+        cTop.addView(cEmoji, lp(WRAP, WRAP))
+        cTemp = tv(120f, 0xFFFFFFFF.toInt(), "sans-serif-thin")
+        cTemp.gravity = Gravity.CENTER
+        cTop.addView(cTemp, lp(WRAP, WRAP))
+        l.addView(cTop, lp(WRAP, WRAP))
+
+        cDesc = tv(26f, 0xEEFFFFFF.toInt())
+        cDesc.gravity = Gravity.CENTER
+        l.addView(cDesc, lp(WRAP, WRAP).apply { topMargin = dp(8) })
+
+        cAdvice = tv(21f, 0xFFFFFFFF.toInt(), "sans-serif")
+        cAdvice.gravity = Gravity.CENTER
+        cAdvice.setLineSpacing(dp(4).toFloat(), 1f)
+        l.addView(cAdvice, lp(WRAP, WRAP).apply { topMargin = dp(12) })
+
+        l.alpha = 0f
+        l.visibility = View.GONE
+        l.setOnClickListener { State.cardUntil = 0L }
+        return l
+    }
+
+    private fun buildBed(): FrameLayout {
+        val f = FrameLayout(this)
+        f.background = GradientDrawable(
+            GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(0xFF0A0F2E.toInt(), 0xFF1B1140.toInt())
+        )
+        f.addView(StarsView(this), FrameLayout.LayoutParams(MATCH, MATCH))
+        val l = LinearLayout(this)
+        l.orientation = LinearLayout.VERTICAL
+        l.gravity = Gravity.CENTER
+        l.setPadding(dp(20), dp(20), dp(20), dp(20))
+        val moon = WeatherIconView(this)
+        moon.kind = Weather.K_MOON
+        l.addView(moon, lp(dp(150), dp(150)))
+        val t1 = tv(36f, 0xFFFFE7A8.toInt(), "sans-serif-medium")
+        t1.text = "BOLALAR,\nUXLASH VAQTI BO'LDI!"
+        t1.gravity = Gravity.CENTER
+        t1.setShadowLayer(dp(14).toFloat(), 0f, 0f, 0xFFFFC44D.toInt())
+        t1.setLineSpacing(dp(6).toFloat(), 1f)
+        l.addView(t1, lp(WRAP, WRAP).apply { topMargin = dp(18) })
+        val t2 = tv(30f, 0xFFFFFFFF.toInt(), "sans-serif")
+        t2.text = "ENDI UXLANG"
+        t2.letterSpacing = 0.12f
+        t2.setShadowLayer(dp(12).toFloat(), 0f, 0f, 0xFF8FA8FF.toInt())
+        l.addView(t2, lp(WRAP, WRAP).apply { topMargin = dp(16) })
+        val t3 = tv(18f, 0xAAFFFFFF.toInt())
+        t3.text = "Shirin tushlar!"
+        l.addView(t3, lp(WRAP, WRAP).apply { topMargin = dp(14) })
+        f.addView(l, FrameLayout.LayoutParams(MATCH, MATCH))
+        f.visibility = View.GONE
+        f.setOnClickListener {
+            State.bedtimeUntil = 0L
+            f.visibility = View.GONE
+        }
+        return f
+    }
+
+    private fun buildHeat(): FrameLayout {
+        val f = FrameLayout(this)
+        f.setBackgroundColor(0xFF000000.toInt())
+        heatTv = tv(16f, 0x77FF7A5C.toInt())
+        heatTv.gravity = Gravity.CENTER
+        f.addView(heatTv, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.CENTER))
+        f.isClickable = true
+        f.visibility = View.GONE
+        return f
+    }
+
+    // ---------------- Sozlamalarni qo'llash ----------------
+
+    private fun applyPrefs() {
+        accent = Util.color(prefs.colorIndex)
+        clock.glowColor = accent
+        clock.showSeconds = prefs.showSeconds
+        val dm = resources.displayMetrics
+        val g = GradientDrawable()
+        g.gradientType = GradientDrawable.RADIAL_GRADIENT
+        g.colors = intArrayOf(Util.withAlpha(accent, 0x2A), Util.withAlpha(accent, 0))
+        g.gradientRadius = max(dm.widthPixels, dm.heightPixels) * 0.5f
+        glowBg.background = g
+        cTemp.setShadowLayer(dp(18).toFloat(), 0f, 0f, accent)
+        cAdvice.setTextColor(Util.mix(accent, 0xFFFFFFFF.toInt(), 0.55f))
+        layoutCard()
+        lastMinute = -1
+    }
+
+    /** Ob-havo oynasidagi emoji va gradusni ekranga moslab kattalashtirish */
+    private fun layoutCard() {
+        val dm = resources.displayMetrics
+        val wDp = dm.widthPixels / dm.density
+        val hDp = dm.heightPixels / dm.density
+        val land = wDp >= hDp
+        cTop.orientation = if (land) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
+        val big = if (land) min(hDp * 0.40f, wDp * 0.20f) else min(wDp * 0.30f, hDp * 0.16f)
+        cTemp.textSize = big
+        cEmoji.textSize = big * 0.72f
+        val elp = cEmoji.layoutParams as LinearLayout.LayoutParams
+        if (land) {
+            elp.rightMargin = dp(28); elp.bottomMargin = 0
+        } else {
+            elp.rightMargin = 0; elp.bottomMargin = dp(10)
+        }
+        cEmoji.layoutParams = elp
+        cAdvice.textSize = if (land) min(22f, hDp * 0.055f) else 22f
+    }
+
+    // ---------------- Har soniya ----------------
+
+    private fun update() {
+        val now = System.currentTimeMillis()
+        val cal = Calendar.getInstance()
+        val hh = cal.get(Calendar.HOUR_OF_DAY)
+        val mm = cal.get(Calendar.MINUTE)
+        val ss = cal.get(Calendar.SECOND)
+
+        val hStr = if (prefs.use24) Util.two(hh) else (if (hh % 12 == 0) 12 else hh % 12).toString()
+        clock.setTime(hStr, Util.two(mm), Util.two(ss), ss % 2 == 0)
+
+        if (mm != lastMinute) {
+            lastMinute = mm
+            if (prefs.shiftOn) {
+                // Ekran "kuyib" qolmasligi uchun har daqiqada ozgina siljitish
+                clock.translationX = (rnd.nextInt(dp(16) + 1) - dp(8)).toFloat()
+                clock.translationY = (rnd.nextInt(dp(12) + 1) - dp(6)).toFloat()
+            } else {
+                clock.translationX = 0f
+                clock.translationY = 0f
+            }
+        }
+
+        if (State.prefsVersion != seenVersion) {
+            val first = seenVersion == -1
+            seenVersion = State.prefsVersion
+            if (!first) applyPrefs()
+        }
+
+        val heat = State.heat
+        if (heat == 2) {
+            heatTv.text = "Telefon qizib ketdi (" + String.format(Locale.US, "%.0f", State.batteryTemp) +
+                "°C)\nSovushi uchun ekran o'chirildi.\nHarorat tushgach soat o'zi qaytadi."
+        }
+        val hv = if (heat == 2) View.VISIBLE else View.GONE
+        if (heatLayer.visibility != hv) heatLayer.visibility = hv
+        setKeepOn(heat != 2)
+
+        val bed = State.bedtimeUntil > now
+        val bv = if (bed) View.VISIBLE else View.GONE
+        if (bedLayer.visibility != bv) bedLayer.visibility = bv
+
+        val wantCard = State.cardUntil > now && State.weather != null && heat == 0 && !bed
+        if (wantCard && !cardShown) showCard() else if (!wantCard && cardShown) hideCard()
+
+        applyBrightness(hh * 60 + mm, heat)
+    }
+
+    private fun setKeepOn(on: Boolean) {
+        if (on == keepOn) return
+        keepOn = on
+        if (on) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+    }
+
+    private fun isNight(nowMin: Int): Boolean {
+        val w = State.weather
+        if (prefs.sunMode && w != null && w.sunrise > 0 && w.sunset > w.sunrise) {
+            return nowMin < w.sunrise || nowMin >= w.sunset
+        }
+        return Util.inRange(nowMin, prefs.nightStart, prefs.nightEnd)
+    }
+
+    private fun applyBrightness(nowMin: Int, heat: Int) {
+        val night = isNight(nowMin)
+        var target = (if (night) prefs.nightBright else prefs.dayBright) / 100f
+        if (heat == 1) target = minOf(target, 0.03f)
+        target = target.coerceIn(0.01f, 1f)
+        if (heat == 2) target = 0f
+        if (brightness < 0f || heat > 0) {
+            brightness = target
+        } else {
+            val d = target - brightness
+            brightness += d.coerceIn(-0.02f, 0.02f)
+        }
+        val lp = window.attributes
+        if (abs(lp.screenBrightness - brightness) > 0.002f) {
+            lp.screenBrightness = brightness
+            window.attributes = lp
+        }
+        val a = if (night) 0.82f else 1f
+        if (clock.alpha != a) clock.alpha = a
+    }
+
+    // ---------------- Ob-havo oynasi ----------------
+
+    private fun fillCard(w: WeatherData) {
+        val cal = Calendar.getInstance()
+        val nowMin = cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE)
+        val day = if (w.sunrise > 0 && w.sunset > w.sunrise) nowMin >= w.sunrise && nowMin < w.sunset else w.isDay
+        cEmoji.text = Weather.emoji(w.code, day)
+        cTemp.text = w.temp.toString() + "°C"
+        cDesc.text = Weather.desc(w.code, day) + "   ·   " + w.place
+        cAdvice.text = Weather.advice(w)
+    }
+
+    private fun showCard() {
+        val w = State.weather ?: return
+        cardShown = true
+        layoutCard()
+        fillCard(w)
+        card.animate().cancel()
+        card.visibility = View.VISIBLE
+        card.animate().alpha(1f).setDuration(800L).start()
+    }
+
+    private fun hideCard() {
+        cardShown = false
+        card.animate().cancel()
+        card.animate().alpha(0f).setDuration(800L).withEndAction { card.visibility = View.GONE }.start()
+    }
+}
