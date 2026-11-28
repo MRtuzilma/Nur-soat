@@ -4,10 +4,13 @@ import android.content.Context
 import android.media.AudioFormat
 import android.media.AudioManager
 import android.media.AudioTrack
+import android.media.MediaPlayer
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
+import org.json.JSONObject
 import java.util.Locale
 
 /** Yoqimli "ding-dong" qo'ng'iroq ovozi (fayl kerak emas, o'zi yaratiladi). */
@@ -53,8 +56,8 @@ object Chime {
 }
 
 /**
- * Ovozli aytish. Telefonda o'zbek ovozi bo'lmasa, o'zbekcha matn
- * turk yoki rus ovoziga mos yozuvga o'girib o'qitiladi.
+ * Ovozli aytish. Avval ilova ichidagi o'zbekcha yozuvlar (assets/voice) ijro etiladi.
+ * Yozuv topilmasa, telefonning ovoz dvigateli (TTS) ishlatiladi.
  */
 class Speaker(ctx: Context) : TextToSpeech.OnInitListener {
     private val app = ctx.applicationContext
@@ -63,25 +66,56 @@ class Speaker(ctx: Context) : TextToSpeech.OnInitListener {
     private var tts: TextToSpeech? = null
     private var ready = false
     private var mode = MODE_UZ
-    private val pending = ArrayList<Runnable>()
+    private var player: MediaPlayer? = null
+    private var gen = 0
+    private var ttsNext: Runnable? = null
+    private val clips: Map<String, String> = loadIndex()
 
     init {
         tts = TextToSpeech(app, this)
     }
 
+    private fun loadIndex(): Map<String, String> {
+        val m = HashMap<String, String>()
+        try {
+            val js = app.assets.open("voice/index.json").bufferedReader().use { it.readText() }
+            val o = JSONObject(js)
+            val keys = o.keys()
+            while (keys.hasNext()) {
+                val k = keys.next()
+                m[k] = o.getString(k)
+            }
+        } catch (e: Exception) { }
+        return m
+    }
+
+    fun hasBuiltInVoice(): Boolean = clips.isNotEmpty()
+
     override fun onInit(status: Int) {
         if (status != TextToSpeech.SUCCESS) {
-            State.voiceName = "Ovoz dvigateli topilmadi"
+            if (clips.isEmpty()) State.voiceName = "Ovoz dvigateli topilmadi"
             return
         }
         ready = true
+        tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+            override fun onStart(utteranceId: String?) {}
+            override fun onDone(utteranceId: String?) { fireNext() }
+            @Deprecated("Deprecated in Java")
+            override fun onError(utteranceId: String?) { fireNext() }
+        })
         applyLanguage()
-        val list = ArrayList(pending)
-        pending.clear()
-        for (r in list) r.run()
+    }
+
+    private fun fireNext() {
+        h.post {
+            val r = ttsNext
+            ttsNext = null
+            r?.run()
+        }
     }
 
     fun applyLanguage() {
+        if (clips.isNotEmpty()) State.voiceName = "O'zbek ovozi (ilova ichida)"
         val t = tts ?: return
         if (!ready) return
         val uz = Locale("uz", "UZ")
@@ -105,20 +139,78 @@ class Speaker(ctx: Context) : TextToSpeech.OnInitListener {
         }
         try { t.setLanguage(loc) } catch (e: Exception) { }
         t.setSpeechRate(0.9f)
-        State.voiceName = when (mode) {
-            MODE_TR -> "Turk ovozi (o'zbekcha o'qiydi)"
-            MODE_RU -> "Rus ovozi (o'zbekcha o'qiydi)"
-            else -> if (ok(uz)) "O'zbek ovozi" else "O'zbek (telefonda yo'q bo'lishi mumkin)"
+        if (clips.isEmpty()) {
+            State.voiceName = when (mode) {
+                MODE_TR -> "Turk ovozi (o'zbekcha o'qiydi)"
+                MODE_RU -> "Rus ovozi (o'zbekcha o'qiydi)"
+                else -> if (ok(uz)) "O'zbek ovozi" else "O'zbek (telefonda yo'q bo'lishi mumkin)"
+            }
         }
     }
 
-    fun announce(texts: List<String>, chime: Boolean, pauseMs: Long = 600L) {
-        val job = Runnable { doAnnounce(texts, chime, pauseMs) }
-        if (!ready) {
-            pending.add(job)
+    fun announce(texts: List<String>, chime: Boolean, pauseMs: Long = 450L) {
+        if (prefs.volume <= 0) return
+        stop()
+        val my = ++gen
+        setVolume()
+        val delay = if (chime) Chime.play() else 0L
+        h.postDelayed({ playAt(texts, 0, pauseMs, my) }, delay)
+    }
+
+    private fun stop() {
+        gen++
+        ttsNext = null
+        try { player?.release() } catch (e: Exception) { }
+        player = null
+        try { tts?.stop() } catch (e: Exception) { }
+    }
+
+    private fun playAt(texts: List<String>, i: Int, pauseMs: Long, my: Int) {
+        if (my != gen || i >= texts.size) return
+        val next = Runnable { h.postDelayed({ playAt(texts, i + 1, pauseMs, my) }, pauseMs) }
+        val file = clips[key(texts[i])]
+        if (file != null && playClip(file, next, my)) return
+        speakTts(texts[i], next)
+    }
+
+    @Suppress("DEPRECATION")
+    private fun playClip(file: String, next: Runnable, my: Int): Boolean {
+        return try {
+            val mp = MediaPlayer()
+            val afd = app.assets.openFd("voice/$file")
+            mp.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
+            afd.close()
+            mp.setAudioStreamType(AudioManager.STREAM_MUSIC)
+            mp.setOnCompletionListener { m ->
+                m.release()
+                if (player === m) player = null
+                if (my == gen) next.run()
+            }
+            mp.setOnErrorListener { m, _, _ ->
+                m.release()
+                if (player === m) player = null
+                if (my == gen) next.run()
+                true
+            }
+            mp.prepare()
+            player = mp
+            mp.start()
+            true
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+    private fun speakTts(text: String, next: Runnable) {
+        val t = tts
+        if (t == null || !ready) {
+            next.run()
             return
         }
-        job.run()
+        ttsNext = next
+        val params = Bundle()
+        params.putInt(TextToSpeech.Engine.KEY_PARAM_STREAM, AudioManager.STREAM_MUSIC)
+        t.speak(convert(text), TextToSpeech.QUEUE_FLUSH, params, "u" + System.nanoTime())
     }
 
     private fun setVolume() {
@@ -131,25 +223,8 @@ class Speaker(ctx: Context) : TextToSpeech.OnInitListener {
         } catch (e: Exception) { }
     }
 
-    private fun doAnnounce(texts: List<String>, chime: Boolean, pauseMs: Long) {
-        if (prefs.volume <= 0) return
-        setVolume()
-        val delay = if (chime) Chime.play() else 0L
-        h.postDelayed({
-            val t = tts
-            if (t != null) {
-                val params = Bundle()
-                params.putInt(TextToSpeech.Engine.KEY_PARAM_STREAM, AudioManager.STREAM_MUSIC)
-                for (i in texts.indices) {
-                    if (i > 0) t.playSilentUtterance(pauseMs, TextToSpeech.QUEUE_ADD, "p$i")
-                    val q = if (i == 0) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD
-                    t.speak(convert(texts[i]), q, params, "s$i")
-                }
-            }
-        }, delay)
-    }
-
     fun shutdown() {
+        stop()
         try { tts?.shutdown() } catch (e: Exception) { }
         tts = null
     }
@@ -168,6 +243,23 @@ class Speaker(ctx: Context) : TextToSpeech.OnInitListener {
         private fun norm(s: String): String = s.lowercase(Locale.ROOT)
             .replace('‘', '\'').replace('’', '\'').replace('ʻ', '\'')
             .replace('ʼ', '\'').replace('`', '\'')
+
+        /** Gapni yozuv nomiga moslash: kichik harf, faqat harf/raqam/apostrof */
+        fun key(s0: String): String {
+            val s = norm(s0)
+            val sb = StringBuilder()
+            var space = false
+            for (c in s) {
+                if (c.isLetterOrDigit() || c == '\'' || c == '-') {
+                    if (space && sb.isNotEmpty()) sb.append(' ')
+                    sb.append(c)
+                    space = false
+                } else {
+                    space = true
+                }
+            }
+            return sb.toString()
+        }
 
         /** O'zbek lotin -> turkcha o'qilishi */
         fun toTurkish(s0: String): String {

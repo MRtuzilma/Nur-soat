@@ -162,10 +162,12 @@ class ClockService : Service() {
             val w = State.weather
             if (w != null && System.currentTimeMillis() - w.fetched < 3 * 3600 * 1000L) {
                 showWeatherCard()
-                if (prefs.weatherVoice) texts.add(Weather.phrase(w))
+                if (prefs.weatherVoice) texts.addAll(Weather.phraseParts(w))
             }
         }
-        val quiet = prefs.quietOn && Util.inRange(nowMin, prefs.quietStart, prefs.quietEnd)
+        // Jimlik: bolalar uxlash vaqtidan ertalab soat 6:00 gacha (sozlasa bo'ladi)
+        val qStart = if (prefs.quietFromBed) (beds.minOrNull() ?: prefs.quietStart) else prefs.quietStart
+        val quiet = prefs.quietOn && Util.inRange(nowMin, qStart, prefs.quietEnd)
         if (texts.isNotEmpty() && !quiet) speaker?.announce(texts, true)
 
         // Ob-havo oynasi chiqishidan 5 daqiqa oldin yangilanadi
@@ -200,7 +202,7 @@ class ClockService : Service() {
         }
         State.cardUntil = System.currentTimeMillis() + 30000L
         wakeScreen()
-        speaker?.announce(listOf(Weather.phrase(w)), true)
+        speaker?.announce(Weather.phraseParts(w), true)
     }
 
     // ---------------- Ob-havo ----------------

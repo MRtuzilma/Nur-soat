@@ -286,12 +286,14 @@ class SettingsActivity : Activity() {
         val snd = section("Ovoz")
         switchRow(snd, "Har soatni ovozda aytish", prefs.hourlyChime) { prefs.hourlyChime = it }
         switchRow(snd, "Tunda jim turish", prefs.quietOn) { prefs.quietOn = it }
-        timeRow(snd, "Jimlik boshlanishi", prefs.quietStart) { prefs.quietStart = it }
+        switchRow(snd, "Jimlik bolalar uxlash vaqtidan boshlansin", prefs.quietFromBed) { prefs.quietFromBed = it }
+        timeRow(snd, "Jimlik boshlanishi (uxlash vaqti bo'lmasa)", prefs.quietStart) { prefs.quietStart = it }
         timeRow(snd, "Jimlik tugashi", prefs.quietEnd) { prefs.quietEnd = it }
+        note(snd, "Jimlik paytida soat ham, ob-havo ham ovoz chiqarmaydi. Faqat bolalar uxlash vaqti eslatmasi aytiladi.")
         switchRow(snd, "Ob-havo va tavsiyani ovozda aytish", prefs.weatherVoice) { prefs.weatherVoice = it }
         seekRow(snd, "Ovoz balandligi", 0, 100, prefs.volume, "%") { prefs.volume = it }
         val voices = listOf("auto", "uz", "tr", "ru")
-        chips(snd, "Ovoz tili", listOf("Avto", "O'zbek", "Turk", "Rus"), voices.indexOf(prefs.voice).coerceAtLeast(0)) {
+        chips(snd, "Zaxira ovoz tili", listOf("Avto", "O'zbek", "Turk", "Rus"), voices.indexOf(prefs.voice).coerceAtLeast(0)) {
             prefs.voice = voices[it]
             reload()
         }
@@ -299,8 +301,8 @@ class SettingsActivity : Activity() {
         snd.addView(voiceTv, lp(MATCH, WRAP))
         note(
             snd,
-            "Ko'p telefonlarda o'zbek ovozi yo'q. Shunda turk yoki rus ovozi o'zbekcha matnni o'qiydi. " +
-                "\"Avto\" o'zi eng yaxshisini tanlaydi. Ovoz chiqmasa, Play Market'dan \"Google Speech Services\" ni o'rnating."
+            "Ilova ichida tayyor o'zbek ovozi bor — telefonga hech narsa o'rnatish shart emas. " +
+                "Faqat yozuvi yo'q kamdan-kam gaplar uchun telefonning ovozi (quyidagi til) ishlatiladi."
         )
         button(snd, "\uD83D\uDD0A  Soatni aytib ko'rish") { ClockService.start(this, ClockService.ACT_TEST_SPEAK) }
         button(snd, "\u2600\uFE0F  Ob-havoni hozir ko'rsatish") { ClockService.start(this, ClockService.ACT_TEST_WEATHER) }

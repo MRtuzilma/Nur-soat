@@ -208,7 +208,9 @@ object Weather {
     }
 
     /** Ko'chaga chiqish uchun tavsiya */
-    fun advice(w: WeatherData): String {
+    fun advice(w: WeatherData): String = adviceList(w).joinToString(" ")
+
+    fun adviceList(w: WeatherData): List<String> {
         val t = w.feels
         val parts = ArrayList<String>()
         parts.add(
@@ -237,9 +239,15 @@ object Weather {
             }
         }
         if (w.wind >= 10.0) parts.add("Kuchli shamol esmoqda.")
-        return parts.joinToString(" ")
+        return parts
     }
 
-    fun phrase(w: WeatherData): String =
-        "Hozir havo harorati " + Uz.num(w.temp) + " daraja. " + desc(w.code, w.isDay) + ". " + advice(w)
+    /** Ovozda aytiladigan gaplar (har biri ilova ichidagi yozuvga mos keladi) */
+    fun phraseParts(w: WeatherData): List<String> {
+        val list = ArrayList<String>()
+        list.add("Hozir havo harorati " + Uz.num(w.temp) + " daraja.")
+        list.add(desc(w.code, w.isDay) + ".")
+        list.addAll(adviceList(w))
+        return list
+    }
 }

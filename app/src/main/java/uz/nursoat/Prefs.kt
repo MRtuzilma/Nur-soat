@@ -54,11 +54,14 @@ class Prefs(ctx: Context) {
         get() = gi("qS", 22 * 60)
         set(v) = pi("qS", v)
     var quietEnd: Int
-        get() = gi("qE", 7 * 60)
-        set(v) = pi("qE", v)
+        get() = gi("qE2", 6 * 60)
+        set(v) = pi("qE2", v)
     var weatherSpeakHours: Int
         get() = gi("wSpeak", 2)
         set(v) = pi("wSpeak", v)
+    var quietFromBed: Boolean
+        get() = gb("qBed", true)
+        set(v) = pb("qBed", v)
     var weatherVoice: Boolean
         get() = gb("wVoice", true)
         set(v) = pb("wVoice", v)

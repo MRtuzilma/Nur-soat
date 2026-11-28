@@ -1,0 +1,46 @@
+"""Ilova ovozda aytadigan barcha gaplar ro'yxatini Kotlin kodidan chiqaradi."""
+import re, sys
+src = "app/src/main/java/uz/nursoat/"
+W = open(src + "Weather.kt", encoding="utf-8").read()
+U = open(src + "Util.kt", encoding="utf-8").read()
+C = open(src + "ClockService.kt", encoding="utf-8").read()
+
+ones = ["nol","bir","ikki","uch","to'rt","besh","olti","yetti","sakkiz","to'qqiz"]
+tens = ["","o'n","yigirma","o'ttiz","qirq","ellik","oltmish","yetmish","sakson","to'qson"]
+def num(n):
+    if n < 0: return "minus " + num(-n)
+    if n < 10: return ones[n]
+    if n < 100:
+        t, o = tens[n // 10], n % 10
+        return t if o == 0 else t + " " + ones[o]
+    return str(n)
+
+out = []
+def add(s):
+    if s not in out: out.append(s)
+
+# Soatlar
+hp = re.search(r'fun hourPhrase.*?\n(.*?)\n    }', U, re.S).group(1)
+special = dict((int(a), b) for a, b in re.findall(r'(\d+) -> "([^"]+)"', hp))
+for h in range(24):
+    add(special.get(h, "Soat " + num(h) + " bo'ldi."))
+for name in ("VALUE_TIME", "BED_TEXT"):
+    add(re.search(name + r' = "([^"]+)"', U).group(1))
+# Harorat
+for t in range(-40, 51):
+    add("Hozir havo harorati " + num(t) + " daraja.")
+# Ob-havo tavsifi
+desc = re.search(r'fun desc\(.*?\n(.*?)\n    }', W, re.S).group(1)
+for s in re.findall(r'"([^"]+)"', desc):
+    add(s + ".")
+# Tavsiyalar
+adv = re.search(r'fun adviceList\(.*?\n(.*?)\n    }', W, re.S).group(1)
+for s in re.findall(r'"([^"]+)"', adv):
+    add(s)
+# Xizmat xabarlari
+for s in re.findall(r'listOf\("([^"]+)"\)', C):
+    add(s)
+
+if __name__ == "__main__":
+    for s in out: print(s)
+    print(len(out), "ta gap", file=sys.stderr)
