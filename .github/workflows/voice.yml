@@ -40,15 +40,25 @@ jobs:
         if: env.AZURE_SPEECH_KEY == '' && env.YANDEX_API_KEY != ''
         run: python tools/make_voice_yandex.py
 
-      # 2) Kalit bo'lmasa — bepul MMS ovozi
-      - name: MMS kutubxonalari
+      # 2) Kalit bo'lmasa — Madina ovozi (edge-tts), launcher bilan bir xil
+      - name: Madina ovozi (edge-tts)
+        id: edge
         if: env.AZURE_SPEECH_KEY == '' && env.YANDEX_API_KEY == ''
+        continue-on-error: true
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q edge-tts
+          python tools/make_voice_edge.py
+
+      # 3) Zaxira: Madina ishlamasa — MMS ovozi
+      - name: MMS kutubxonalari
+        if: env.AZURE_SPEECH_KEY == '' && env.YANDEX_API_KEY == '' && steps.edge.outcome == 'failure'
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           pip install -q torch --index-url https://download.pytorch.org/whl/cpu
           pip install -q "transformers>=4.40" scipy numpy accelerate
       - name: MMS ovozini yaratish
-        if: env.AZURE_SPEECH_KEY == '' && env.YANDEX_API_KEY == ''
+        if: env.AZURE_SPEECH_KEY == '' && env.YANDEX_API_KEY == '' && steps.edge.outcome == 'failure'
         run: python tools/make_voice.py
 
       - name: Repoga saqlash va APK yig'ishni boshlash
