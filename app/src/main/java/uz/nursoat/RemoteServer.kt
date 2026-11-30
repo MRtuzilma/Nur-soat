@@ -27,6 +27,11 @@ class RemoteServer(ctx: Context, private val onAction: (String) -> Unit) {
     private val main = Handler(Looper.getMainLooper())
     @Volatile private var running = false
     @Volatile private var server: ServerSocket? = null
+    // Umumiy (barcha ulanishlar uchun) noto'g'ri PIN hisoblagichi va qulf
+    private val failLock = Any()
+    private var fails = 0
+    private var lockedUntil = 0L
+    private val slots = java.util.concurrent.Semaphore(6)
 
     fun start() {
         if (running) return
@@ -51,7 +56,14 @@ class RemoteServer(ctx: Context, private val onAction: (String) -> Unit) {
                 State.remoteStatus = "ishlayapti"
                 while (running) {
                     val s = ss.accept()
-                    Thread { handle(s) }.start()
+                    // Bir vaqtda ko'pi bilan 6 ta so'rov — ko'p parallel urinishlarning oldi olinadi
+                    if (!slots.tryAcquire()) {
+                        try { s.close() } catch (e: Exception) { }
+                        continue
+                    }
+                    Thread {
+                        try { handle(s) } finally { slots.release() }
+                    }.start()
                 }
             } catch (e: Exception) {
                 if (running) State.remoteStatus = "xato: " + (e.message ?: e.javaClass.simpleName)
@@ -151,11 +163,26 @@ class RemoteServer(ctx: Context, private val onAction: (String) -> Unit) {
                 send(out, 404, "text/plain", "404".toByteArray())
                 return
             }
+            val now = System.currentTimeMillis()
+            synchronized(failLock) {
+                if (now < lockedUntil) {
+                    json(out, 403, JSONObject().put("error", "locked").put("minutes", (lockedUntil - now) / 60000 + 1))
+                    return
+                }
+            }
             if (q["pin"] != prefs.pin) {
-                Thread.sleep(800)
+                synchronized(failLock) {
+                    fails++
+                    if (fails >= 5) {
+                        lockedUntil = now + 15 * 60 * 1000L
+                        fails = 0
+                    }
+                }
+                Thread.sleep(1500)
                 json(out, 403, JSONObject().put("error", "pin"))
                 return
             }
+            synchronized(failLock) { fails = 0 }
             when (path) {
                 "/api/get" -> json(out, 200, current())
                 "/api/set" -> {
@@ -236,7 +263,6 @@ class RemoteServer(ctx: Context, private val onAction: (String) -> Unit) {
         o.put("tgHas", prefs.tgToken.isNotEmpty())
         o.put("tgStatus", State.tgStatus)
         o.put("tgOwner", prefs.tgOwner != 0L)
-        o.put("pinHint", prefs.pin)
         o.put("camFront", prefs.camFront)
         o.put("motionOn", prefs.motionOn)
         o.put("motionSens", prefs.motionSens)
@@ -293,11 +319,6 @@ class RemoteServer(ctx: Context, private val onAction: (String) -> Unit) {
         if (o.has("tmrT")) prefs.tomorrowTime = o.getInt("tmrT").coerceIn(0, 1439)
         if (o.has("chgOn")) prefs.chargerOn = o.getBoolean("chgOn")
         if (o.has("chgQuiet")) prefs.chargerInQuiet = o.getBoolean("chgQuiet")
-        if (o.has("tgToken")) {
-            val t = o.getString("tgToken").trim()
-            if (Regex("^\\d+:[A-Za-z0-9_-]{30,}$").matches(t)) prefs.tgToken = t
-        }
-        if (o.has("tgUnlink") && o.getBoolean("tgUnlink")) prefs.tgOwner = 0L
         if (o.has("camFront")) prefs.camFront = o.getBoolean("camFront")
         if (o.has("motionOn")) prefs.motionOn = o.getBoolean("motionOn")
         if (o.has("motionSens")) prefs.motionSens = o.getInt("motionSens").coerceIn(0, 2)

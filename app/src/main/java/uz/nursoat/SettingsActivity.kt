@@ -18,6 +18,7 @@ import android.os.Looper
 import android.os.PowerManager
 import android.provider.Settings
 import android.view.Gravity
+import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.EditText
@@ -57,9 +58,9 @@ class SettingsActivity : Activity() {
                     else -> "  (me'yorda)"
                 }
             tgStatusTv?.text = "Holat: " + State.tgStatus +
-                (if (prefs.tgOwner != 0L) " · egasi bog'langan ✓" else if (prefs.tgToken.isNotEmpty()) " · botga /start " + prefs.pin + " yozing" else "") +
+                (if (prefs.tgOwner != 0L) " · egasi bog'langan ✓" else if (prefs.tgToken.isNotEmpty()) " · «Ulash kodini olish» ni bosing" else "") +
                 (if (State.camError.isNotEmpty()) "\nKamera: " + State.camError else "")
-            voiceTv.text = "Ishlatilayotgan ovoz: " + (if (State.voiceName.isEmpty()) "aniqlanmoqda…" else State.voiceName)
+            voiceTv.text = "Ovoz: Madina (ilova ichida, internet kerak emas)"
             h.postDelayed(this, 2000L)
         }
     }
@@ -114,17 +115,51 @@ class SettingsActivity : Activity() {
 
     // ---------------- Bloklar (neumorfik, oq fon) ----------------
 
-    private fun section(title: String): LinearLayout {
-        val t = tv(13f, Neu.ACCENT, "sans-serif-medium")
-        t.text = title.uppercase(Locale.ROOT)
+    /** Yig'iladigan bo'lim: sarlavha bosilganda ochiladi/yopiladi */
+    private fun section(icon: String, title: String, subtitle: String): LinearLayout {
+        val card = LinearLayout(this)
+        card.orientation = LinearLayout.VERTICAL
+        card.setPadding(dp(26), dp(20), dp(26), dp(20))
+        Neu.apply(card, dp(24).toFloat(), false, dp(8).toFloat())
+        val head = LinearLayout(this)
+        head.orientation = LinearLayout.HORIZONTAL
+        head.gravity = Gravity.CENTER_VERTICAL
+        val ic = tv(26f, Neu.TEXT)
+        ic.text = icon
+        head.addView(ic, lp(dp(46), WRAP))
+        val col = LinearLayout(this)
+        col.orientation = LinearLayout.VERTICAL
+        val t = tv(18f, Neu.TEXT, "sans-serif-medium")
+        t.text = title
+        val st = tv(13f, Neu.MUTED)
+        st.text = subtitle
+        col.addView(t, lp(WRAP, WRAP))
+        col.addView(st, lp(WRAP, WRAP).apply { topMargin = dp(2) })
+        head.addView(col, LinearLayout.LayoutParams(0, WRAP, 1f))
+        val arrow = tv(22f, Neu.MUTED)
+        arrow.text = "\u25BE"
+        arrow.rotation = -90f
+        head.addView(arrow, lp(WRAP, WRAP))
+        card.addView(head, lp(MATCH, WRAP))
+        val body = LinearLayout(this)
+        body.orientation = LinearLayout.VERTICAL
+        body.setPadding(0, dp(14), 0, 0)
+        body.visibility = View.GONE
+        card.addView(body, lp(MATCH, WRAP))
+        head.setOnClickListener {
+            val open = body.visibility != View.VISIBLE
+            body.visibility = if (open) View.VISIBLE else View.GONE
+            arrow.animate().rotation(if (open) 0f else -90f).setDuration(200L).start()
+        }
+        list.addView(card, lp(MATCH, WRAP).apply { topMargin = dp(16) })
+        return body
+    }
+
+    private fun subTitle(box: LinearLayout, text: String) {
+        val t = tv(12f, Neu.ACCENT, "sans-serif-medium")
+        t.text = text.uppercase(Locale.ROOT)
         t.letterSpacing = 0.1f
-        list.addView(t, lp(WRAP, WRAP).apply { topMargin = dp(26); bottomMargin = dp(4); leftMargin = dp(10) })
-        val box = LinearLayout(this)
-        box.orientation = LinearLayout.VERTICAL
-        box.setPadding(dp(30), dp(22), dp(30), dp(24))
-        Neu.apply(box, dp(24).toFloat(), false, dp(8).toFloat())
-        list.addView(box, lp(MATCH, WRAP))
-        return box
+        box.addView(t, lp(MATCH, WRAP).apply { topMargin = dp(22); bottomMargin = dp(2) })
     }
 
     private fun note(box: LinearLayout, text: String) {
@@ -281,55 +316,50 @@ class SettingsActivity : Activity() {
     private fun build() {
         val title = tv(30f, Neu.TEXT, "sans-serif-medium")
         title.text = "Sozlamalar"
-        list.addView(title, lp(WRAP, WRAP).apply { leftMargin = dp(6) })
+        list.addView(title, lp(WRAP, WRAP).apply { leftMargin = dp(8) })
         val sub = tv(14f, Neu.MUTED)
-        sub.text = "Nur Soat 1.0 — o'zgarishlar darhol saqlanadi"
-        list.addView(sub, lp(WRAP, WRAP).apply { leftMargin = dp(6); topMargin = dp(4) })
+        sub.text = "Bo'limni ochish uchun ustiga bosing · o'zgarishlar darhol saqlanadi"
+        list.addView(sub, lp(WRAP, WRAP).apply { leftMargin = dp(8); topMargin = dp(4); bottomMargin = dp(6) })
 
-        // Ko'rinish
-        val look = section("Ko'rinish")
+        // ---------- 1. Soat ko'rinishi ----------
+        val look = section("\uD83D\uDD70", "Soat ko'rinishi", "Rang, soniyalar, 24 soat")
         chips(look, "Soat rangi", Util.colorNames.toList(), prefs.colorIndex, Util.colors) { prefs.colorIndex = it }
         switchRow(look, "Soniyalarni ko'rsatish", prefs.showSeconds) { prefs.showSeconds = it }
         switchRow(look, "24 soatlik format", prefs.use24) { prefs.use24 = it }
         switchRow(look, "Ekranni asrash (soat ozgina siljib turadi)", prefs.shiftOn) { prefs.shiftOn = it }
 
-        // Yorqinlik
-        val br = section("Ekran yorqinligi")
+        // ---------- 2. Ekran yorqinligi ----------
+        val br = section("\u2600\uFE0F", "Ekran yorqinligi", "Kunduzi va kechasi")
         seekRow(br, "Kunduzi", 5, 100, prefs.dayBright, "%") { prefs.dayBright = it }
         seekRow(br, "Kechasi", 1, 60, prefs.nightBright, "%") { prefs.nightBright = it }
-        switchRow(br, "Quyosh botishi / chiqishi bo'yicha", prefs.sunMode) { prefs.sunMode = it }
         timeRow(br, "Kechki rejim boshlanishi", prefs.nightStart) { prefs.nightStart = it }
         timeRow(br, "Kunduzgi rejim boshlanishi", prefs.nightEnd) { prefs.nightEnd = it }
-        note(br, "Quyosh rejimi yoqilsa, vaqtlar o'rniga shu joydagi quyosh botishi va chiqishi ishlatiladi.")
+        switchRow(br, "Vaqt o'rniga quyosh botishi/chiqishi bo'yicha", prefs.sunMode) { prefs.sunMode = it }
 
-        // Ovoz
-        val snd = section("Ovoz")
-        switchRow(snd, "Har soatni ovozda aytish", prefs.hourlyChime) { prefs.hourlyChime = it }
+        // ---------- 3. Ovoz (hammasi bir joyda) ----------
+        val snd = section("\uD83D\uDD0A", "Ovoz", "Balandlik, nimalar aytilsin, tungi jimlik")
+        seekRow(snd, "Ovoz balandligi", 0, 100, prefs.volume, "%") { prefs.volume = it }
+        voiceTv = tv(13f, Neu.MUTED)
+        snd.addView(voiceTv, lp(MATCH, WRAP))
+        button(snd, "\uD83D\uDD0A  Soatni aytib ko'rish") { ClockService.start(this, ClockService.ACT_TEST_SPEAK) }
+        subTitle(snd, "Nimalar aytilsin")
+        switchRow(snd, "Har soatni aytish", prefs.hourlyChime) { prefs.hourlyChime = it }
+        switchRow(snd, "Ob-havo va tavsiyani aytish", prefs.weatherVoice) { prefs.weatherVoice = it }
+        switchRow(snd, "Namoz vaqti kirganini aytish", prefs.prayerVoice) { prefs.prayerVoice = it }
+        switchRow(snd, "Zaryadlovchi uzilsa aytish", prefs.chargerOn) { prefs.chargerOn = it }
+        subTitle(snd, "Tungi jimlik")
         switchRow(snd, "Tunda jim turish", prefs.quietOn) { prefs.quietOn = it }
         switchRow(snd, "Jimlik bolalar uxlash vaqtidan boshlansin", prefs.quietFromBed) { prefs.quietFromBed = it }
         timeRow(snd, "Jimlik boshlanishi (uxlash vaqti bo'lmasa)", prefs.quietStart) { prefs.quietStart = it }
         timeRow(snd, "Jimlik tugashi", prefs.quietEnd) { prefs.quietEnd = it }
-        note(snd, "Jimlik paytida soat ham, ob-havo ham ovoz chiqarmaydi. Faqat bolalar uxlash vaqti eslatmasi aytiladi.")
-        switchRow(snd, "Ob-havo va tavsiyani ovozda aytish", prefs.weatherVoice) { prefs.weatherVoice = it }
-        seekRow(snd, "Ovoz balandligi", 0, 100, prefs.volume, "%") { prefs.volume = it }
-        val voices = listOf("auto", "uz", "tr", "ru")
-        chips(snd, "Zaxira ovoz tili", listOf("Avto", "O'zbek", "Turk", "Rus"), voices.indexOf(prefs.voice).coerceAtLeast(0)) {
-            prefs.voice = voices[it]
-            reload()
-        }
-        voiceTv = tv(13f, Neu.MUTED)
-        snd.addView(voiceTv, lp(MATCH, WRAP))
-        note(
-            snd,
-            "Ilova ichida tayyor o'zbek ovozi bor — telefonga hech narsa o'rnatish shart emas. " +
-                "Faqat yozuvi yo'q kamdan-kam gaplar uchun telefonning ovozi (quyidagi til) ishlatiladi."
-        )
-        button(snd, "\uD83D\uDD0A  Soatni aytib ko'rish") { ClockService.start(this, ClockService.ACT_TEST_SPEAK) }
-        button(snd, "\u2600\uFE0F  Ob-havoni hozir ko'rsatish") { ClockService.start(this, ClockService.ACT_TEST_WEATHER) }
+        switchRow(snd, "Bomdod jimlikda ham aytilsin", prefs.prayerInQuiet) { prefs.prayerInQuiet = it }
+        switchRow(snd, "Zaryadlovchi jimlikda ham aytilsin", prefs.chargerInQuiet) { prefs.chargerInQuiet = it }
+        note(snd, "Jimlik paytida faqat bolalar uxlash vaqti va Telegram'dan yuborilgan ovozli xabarlar eshitiladi. Ekrandagi oynalar baribir chiqadi.")
 
-        // Bolalar
-        val kids = section("Bolalar uxlash vaqti")
-        note(kids, "Belgilangan vaqtda ekranda oy chiqadi va 3 marta aytiladi: «Bolalar, uxlash vaqti bo'ldi. Endi uxlang!»")
+        // ---------- 4. Bolalar ----------
+        val kids = section("\uD83D\uDC76", "Bolalar", "Uxlash va uyg'otish vaqtlari")
+        subTitle(kids, "Uxlash vaqti")
+        note(kids, "Belgilangan vaqtda ekranda oy chiqadi va 2 marta aytiladi: «Bolalar, uxlash vaqti bo'ldi. Endi uxlang!»")
         bedBox = LinearLayout(this)
         bedBox.orientation = LinearLayout.VERTICAL
         kids.addView(bedBox, lp(MATCH, WRAP))
@@ -340,56 +370,15 @@ class SettingsActivity : Activity() {
                 refreshBeds()
             }
         }
-        button(kids, "🌙  Hozir sinab ko'rish") { ClockService.start(this, ClockService.ACT_TEST_BED) }
+        button(kids, "\uD83C\uDF19  Sinab ko'rish") { ClockService.start(this, ClockService.ACT_TEST_BED) }
+        subTitle(kids, "Ertalabki uyg'otish")
+        switchRow(kids, "Uyg'otish", prefs.wakeOn) { prefs.wakeOn = it }
+        timeRow(kids, "Uyg'otish vaqti", prefs.wakeTime) { prefs.wakeTime = it }
+        note(kids, "«Xayrli tong, bolajonlar! Turish vaqti bo'ldi.» va bugungi ob-havo aytiladi.")
+        button(kids, "\uD83C\uDF05  Sinab ko'rish") { remoteAct("morning") }
 
-        // Ertalab
-        val mb = section("Ertalabki uyg'otish")
-        switchRow(mb, "Uyg'otish", prefs.wakeOn) { prefs.wakeOn = it }
-        timeRow(mb, "Uyg'otish vaqti", prefs.wakeTime) { prefs.wakeTime = it }
-        note(mb, "«Xayrli tong, bolajonlar! Turish vaqti bo'ldi.» va bugungi ob-havo aytiladi.")
-        button(mb, "\uD83C\uDF05  Hozir sinab ko'rish") { remoteAct("morning") }
-
-        // Namoz
-        val pb = section("Namoz vaqtlari")
-        val ptv = tv(15f, Neu.GREEN)
-        val pt = State.prayer
-        ptv.text = if (pt != null) "Bugun: " + Prayer.summary(pt) + "\n(" + State.prayerSrc + ")" else "Hisoblanmoqda…"
-        pb.addView(ptv, lp(MATCH, WRAP).apply { topMargin = dp(10) })
-        switchRow(pb, "Namoz vaqtini ko'rsatish", prefs.prayerOn) { prefs.prayerOn = it }
-        switchRow(pb, "islom.uz'dan olish", prefs.prayerOnline) { prefs.prayerOnline = it; reload() }
-        val regBtn = button(pb, "Hudud: " + Prayer.display(prefs.prayerRegion)) { }
-        regBtn.setOnClickListener {
-            val names = Prayer.REGIONS.map { Prayer.display(it) }.toTypedArray()
-            @Suppress("DEPRECATION")
-            android.app.AlertDialog.Builder(this, android.R.style.Theme_Material_Light_Dialog_Alert)
-                .setTitle("Hududni tanlang")
-                .setItems(names) { _, which ->
-                    prefs.prayerRegion = Prayer.REGIONS[which]
-                    regBtn.text = "Hudud: " + names[which]
-                    reload()
-                    toast("islom.uz'dan yuklanmoqda…")
-                }
-                .show()
-        }
-        switchRow(pb, "Ovozda aytish", prefs.prayerVoice) { prefs.prayerVoice = it }
-        switchRow(pb, "Jimlik paytida ham aytish (Bomdod)", prefs.prayerInQuiet) { prefs.prayerInQuiet = it }
-        note(pb, "Vaqtlar islom.uz taqvimidan olinadi (oyiga bir marta yuklanib, telefonda saqlanadi). Internet bo'lmasa, shahar bo'yicha hisoblanadi.")
-        button(pb, "\uD83D\uDD4C  Sinab ko'rish") { remoteAct("prayer") }
-
-        // Ertangi ob-havo
-        val tb = section("Ertangi ob-havo")
-        switchRow(tb, "Kechqurun aytish", prefs.tomorrowOn) { prefs.tomorrowOn = it }
-        timeRow(tb, "Aytish vaqti", prefs.tomorrowTime) { prefs.tomorrowTime = it }
-        button(tb, "\uD83C\uDF24  Hozir sinab ko'rish") { remoteAct("tomorrow") }
-
-        // Zaryadlovchi
-        val cb = section("Zaryadlovchi")
-        switchRow(cb, "Uzilganda ogohlantirish", prefs.chargerOn) { prefs.chargerOn = it }
-        switchRow(cb, "Jimlik paytida ham aytish", prefs.chargerInQuiet) { prefs.chargerInQuiet = it }
-        button(cb, "\uD83D\uDD0C  Sinab ko'rish") { remoteAct("charger") }
-
-        // Ob-havo
-        val wb = section("Ob-havo")
+        // ---------- 5. Ob-havo ----------
+        val wb = section("\uD83C\uDF24", "Ob-havo", "Shahar, oyna, ertangi ob-havo")
         val cityTv = tv(16f, Neu.TEXT)
         cityTv.text = "Shahar: " + prefs.cityName
         wb.addView(cityTv, lp(MATCH, WRAP).apply { topMargin = dp(10) })
@@ -451,30 +440,44 @@ class SettingsActivity : Activity() {
         chips(wb, "Ob-havo oynasini ko'rsatish", cardOpts, cardVals.indexOf(prefs.cardEvery).coerceAtLeast(0)) {
             prefs.cardEvery = cardVals[it]
         }
-        note(wb, "Ob-havo oynasi 30 soniya turadi: emoji, katta gradus va ko'chaga chiqish bo'yicha tavsiya. Keyin yana soat ko'rinadi. Oynaga bosilsa darhol yopiladi.")
+        button(wb, "\u2600\uFE0F  Ob-havoni hozir ko'rsatish") { ClockService.start(this, ClockService.ACT_TEST_WEATHER) }
+        subTitle(wb, "Ertangi ob-havo")
+        switchRow(wb, "Kechqurun aytish", prefs.tomorrowOn) { prefs.tomorrowOn = it }
+        timeRow(wb, "Aytish vaqti", prefs.tomorrowTime) { prefs.tomorrowTime = it }
+        button(wb, "\uD83C\uDF24  Sinab ko'rish") { remoteAct("tomorrow") }
 
-        // Harorat
-        val hb = section("Qizib ketishdan himoya")
-        tempNow = tv(16f, Neu.ORANGE, "sans-serif-medium")
-        hb.addView(tempNow, lp(MATCH, WRAP).apply { topMargin = dp(10) })
-        switchRow(hb, "Himoya yoqilgan", prefs.heatOn) { prefs.heatOn = it; reload() }
-        seekRow(hb, "Yorug'likni kamaytirish", 33, 50, prefs.dimTemp, "°C") { prefs.dimTemp = it; reload() }
-        seekRow(hb, "Ekranni bloklash", 36, 55, prefs.blockTemp, "°C") { prefs.blockTemp = it; reload() }
-        seekRow(hb, "Blokdan qaytarish", 28, 45, prefs.resumeTemp, "°C") { prefs.resumeTemp = it; reload() }
-        note(
-            hb,
-            "Bloklash uchun pastdagi ruxsatni bering — shunda telefon xuddi tugma bosilgandek qulflanadi. " +
-                "Ruxsatsiz ham ekran butunlay qorayadi. Harorat tushgach soat o'zi qaytadi."
-        )
-        adminBtn = button(hb, "Ekranni qulflash ruxsatini berish") { askAdmin() }
+        // ---------- 6. Namoz vaqtlari ----------
+        val pb = section("\uD83D\uDD4C", "Namoz vaqtlari", "islom.uz taqvimi")
+        val ptv = tv(15f, Neu.GREEN)
+        val pt = State.prayer
+        ptv.text = if (pt != null) "Bugun: " + Prayer.summary(pt) + "\n(" + State.prayerSrc + ")" else "Hisoblanmoqda…"
+        pb.addView(ptv, lp(MATCH, WRAP).apply { topMargin = dp(4) })
+        switchRow(pb, "Soat tagida ko'rsatish", prefs.prayerOn) { prefs.prayerOn = it }
+        switchRow(pb, "islom.uz'dan olish", prefs.prayerOnline) { prefs.prayerOnline = it; reload() }
+        val regBtn = button(pb, "Hudud: " + Prayer.display(prefs.prayerRegion)) { }
+        regBtn.setOnClickListener {
+            val names = Prayer.REGIONS.map { Prayer.display(it) }.toTypedArray()
+            @Suppress("DEPRECATION")
+            android.app.AlertDialog.Builder(this, android.R.style.Theme_Material_Light_Dialog_Alert)
+                .setTitle("Hududni tanlang")
+                .setItems(names) { _, which ->
+                    prefs.prayerRegion = Prayer.REGIONS[which]
+                    regBtn.text = "Hudud: " + names[which]
+                    reload()
+                    toast("islom.uz'dan yuklanmoqda…")
+                }
+                .show()
+        }
+        note(pb, "Vaqtlar islom.uz taqvimidan olinadi (oyiga bir marta yuklanib, telefonda saqlanadi). Internet bo'lmasa, shahar bo'yicha hisoblanadi. Ovozda aytish — «Ovoz» bo'limida.")
+        button(pb, "\uD83D\uDD4C  Sinab ko'rish") { remoteAct("prayer") }
 
-        // Telegram
-        val tgb = section("Internet orqali boshqarish (Telegram)")
+        // ---------- 7. Telegram va kamera ----------
+        val tgb = section("\uD83D\uDCF1", "Telegram va kamera", "Internet orqali boshqarish")
         tgStatusTv = tv(15f, Neu.ACCENT, "sans-serif-medium")
         tgb.addView(tgStatusTv, lp(MATCH, WRAP).apply { topMargin = dp(4) })
         note(tgb, "1) Telegram'da @BotFather ga /newbot yozing va botga nom bering.\n" +
             "2) BotFather bergan tokenni shu yerga qo'ying va «Saqlash» ni bosing.\n" +
-            "3) O'z botingizni oching va unga /start " + prefs.pin + " deb yozing.")
+            "3) «Ulash kodini olish» ni bosing va botingizga /start KOD deb yozing (kod 10 daqiqa amal qiladi).")
         val trow = LinearLayout(this)
         trow.orientation = LinearLayout.HORIZONTAL
         trow.gravity = Gravity.CENTER_VERTICAL
@@ -502,7 +505,7 @@ class SettingsActivity : Activity() {
                 tok.setText("")
                 tok.hint = "Token saqlangan ✓"
                 reload()
-                toast("Saqlandi. Endi botga /start " + prefs.pin + " deb yozing.")
+                toast("Saqlandi. Endi «Ulash kodini olish» tugmasini bosing.")
                 if (Build.VERSION.SDK_INT >= 23 && checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
                     requestPermissions(arrayOf(Manifest.permission.CAMERA), 8)
                 }
@@ -510,6 +513,21 @@ class SettingsActivity : Activity() {
         }
         trow.addView(save, lp(WRAP, dp(60)).apply { leftMargin = dp(6) })
         tgb.addView(trow, lp(MATCH, WRAP).apply { topMargin = dp(8); bottomMargin = dp(6) })
+        val pairTv = tv(22f, Neu.ACCENT, "sans-serif-medium")
+        pairTv.gravity = Gravity.CENTER
+        val ac = prefs.activePairCode()
+        pairTv.text = if (ac.isNotEmpty()) "/start $ac" else ""
+        tgb.addView(pairTv, lp(MATCH, WRAP).apply { topMargin = dp(6) })
+        button(tgb, "\uD83D\uDD11  Ulash kodini olish") {
+            if (prefs.tgToken.isEmpty()) {
+                toast("Avval bot tokenini saqlang")
+            } else {
+                val c = prefs.newPairCode()
+                pairTv.text = "/start $c"
+                toast("Botingizga /start $c deb yozing (10 daqiqa ichida)")
+            }
+        }
+        subTitle(tgb, "Kamera")
         switchRow(tgb, "Old kamera (ekran tomondagi)", prefs.camFront) { prefs.camFront = it; reload() }
         switchRow(tgb, "Harakat sezgich", prefs.motionOn) { prefs.motionOn = it; reload() }
         chips(tgb, "Sezgirlik", listOf("Past", "O'rta", "Yuqori"), prefs.motionSens.coerceIn(0, 2)) { prefs.motionSens = it }
@@ -520,12 +538,12 @@ class SettingsActivity : Activity() {
         }
         button(tgb, "Telegram bog'lanishini uzish") {
             prefs.tgOwner = 0L
-            toast("Uzildi. Qayta ulash: botga /start " + prefs.pin)
+            toast("Uzildi. Qayta ulash uchun «Ulash kodini olish» ni bosing")
         }
 
-        // Masofadan
-        val rb = section("Boshqa telefondan sozlash")
-        note(rb, "Shu Wi-Fi'ga ulangan istalgan telefon yoki kompyuter brauzerida (Chrome, Safari) quyidagi manzilni aynan shunday yozib oching (http:// va :8080 bilan) va PIN kiriting. Hech narsa o'rnatish shart emas.")
+        // ---------- 8. Wi-Fi orqali ----------
+        val rb = section("\uD83D\uDCF6", "Uydagi Wi-Fi orqali", "Boshqa telefondan sozlash")
+        note(rb, "Shu Wi-Fi'ga ulangan telefon yoki kompyuter brauzerida quyidagi manzilni aynan shunday oching (http:// va :8080 bilan) va PIN kiriting. 5 marta xato kiritilsa, 15 daqiqaga qulflanadi.")
         val addr = tv(22f, Neu.ACCENT, "sans-serif-medium")
         addr.text = RemoteServer.address()
         val stTv = tv(14f, Neu.MUTED)
@@ -554,9 +572,18 @@ class SettingsActivity : Activity() {
             toast("Yangi PIN: " + prefs.pin)
         }
 
-        val ob = section("Doimiy ishlashi uchun")
+        // ---------- 9. Himoya va tizim ----------
+        val hb = section("\uD83D\uDEE1", "Himoya va tizim", "Qizib ketish, ruxsatlar")
+        tempNow = tv(16f, Neu.ORANGE, "sans-serif-medium")
+        hb.addView(tempNow, lp(MATCH, WRAP).apply { topMargin = dp(4) })
+        switchRow(hb, "Qizib ketishdan himoya", prefs.heatOn) { prefs.heatOn = it; reload() }
+        seekRow(hb, "Yorug'likni kamaytirish", 33, 50, prefs.dimTemp, "°C") { prefs.dimTemp = it; reload() }
+        seekRow(hb, "Ekranni bloklash", 36, 55, prefs.blockTemp, "°C") { prefs.blockTemp = it; reload() }
+        seekRow(hb, "Blokdan qaytarish", 28, 45, prefs.resumeTemp, "°C") { prefs.resumeTemp = it; reload() }
+        adminBtn = button(hb, "Ekranni qulflash ruxsatini berish") { askAdmin() }
+        subTitle(hb, "Doimiy ishlashi uchun")
         if (Build.VERSION.SDK_INT >= 23) {
-            button(ob, "Batareya tejash cheklovini olib tashlash") {
+            button(hb, "Batareya tejash cheklovini olib tashlash") {
                 try {
                     val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
                     if (pm.isIgnoringBatteryOptimizations(packageName)) {
@@ -568,19 +595,16 @@ class SettingsActivity : Activity() {
                     }
                 } catch (e: Exception) { toast("Bu telefonda ochilmadi") }
             }
-            button(ob, "Boshqa ilovalar ustida ochilishga ruxsat") {
+            button(hb, "Boshqa ilovalar ustida ochilishga ruxsat") {
                 try {
                     startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
                 } catch (e: Exception) { toast("Bu telefonda ochilmadi") }
             }
         }
-        button(ob, "Telefon sozlamalari") {
+        button(hb, "Telefon sozlamalari") {
             try { startActivity(Intent(Settings.ACTION_SETTINGS)) } catch (e: Exception) { }
         }
-        note(
-            ob,
-            "Maslahat: Uy tugmasi bosilganda ham soat chiqishi uchun telefon so'rasa «Nur Soat» ni asosiy ekran qilib tanlang."
-        )
+        note(hb, "Maslahat: Uy tugmasi bosilganda ham soat chiqishi uchun telefon so'rasa «Nur Soat» ni asosiy ekran qilib tanlang.")
     }
 
     private fun refreshBeds() {

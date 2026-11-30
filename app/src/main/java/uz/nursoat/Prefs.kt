@@ -180,16 +180,45 @@ class Prefs(ctx: Context) {
     var remoteOn: Boolean
         get() = gb("remote", true)
         set(v) = pb("remote", v)
+    /** Wi-Fi sahifasi uchun 6 xonali PIN (tasodifiy, xavfsiz generator) */
     var pin: String
         get() {
-            var v = gs("pin", "")
-            if (v.length != 4) {
-                v = (1000 + java.util.Random().nextInt(9000)).toString()
-                ps("pin", v)
+            var v = gs("pin6", "")
+            if (v.length != 6) {
+                v = (100000 + java.security.SecureRandom().nextInt(900000)).toString()
+                ps("pin6", v)
             }
             return v
         }
-        set(v) = ps("pin", v)
+        set(v) = ps("pin6", v)
+
+    /** Telegram'ga ulanish uchun bir martalik kod (10 daqiqa amal qiladi) */
+    var tgPairCode: String
+        get() = gs("tgPair", "")
+        set(v) = ps("tgPair", v)
+    var tgPairUntil: Long
+        get() = p.getLong("tgPairUntil", 0L)
+        set(v) { p.edit().putLong("tgPairUntil", v).apply() }
+    var tgFails: Int
+        get() = gi("tgFails", 0)
+        set(v) = pi("tgFails", v)
+    var tgLockUntil: Long
+        get() = p.getLong("tgLock", 0L)
+        set(v) { p.edit().putLong("tgLock", v).apply() }
+
+    /** Yangi ulanish kodini yaratish */
+    fun newPairCode(): String {
+        val c = (100000 + java.security.SecureRandom().nextInt(900000)).toString()
+        tgPairCode = c
+        tgPairUntil = System.currentTimeMillis() + 10 * 60 * 1000L
+        tgFails = 0
+        tgLockUntil = 0L
+        return c
+    }
+
+    /** Amaldagi ulanish kodi (bo'lmasa bo'sh) */
+    fun activePairCode(): String =
+        if (tgPairCode.isNotEmpty() && System.currentTimeMillis() < tgPairUntil) tgPairCode else ""
 
     // Ichki
     var lastChime: String

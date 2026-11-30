@@ -444,7 +444,6 @@ class ClockService : Service() {
     private fun onTgVoice(chat: Long, fileId: String, mime: String) {
         val bot = tg ?: return
         if (prefs.tgOwner == 0L || chat != prefs.tgOwner) {
-            bot.send(chat, "Ruxsat yo'q. Ulash uchun: /start PIN")
             return
         }
         bot.send(chat, "\uD83C\uDF99 Ovozli xabar qabul qilindi, eshittirilmoqda…")
@@ -473,18 +472,36 @@ class ClockService : Service() {
         val owner = prefs.tgOwner
         if (text.startsWith("/start")) {
             val code = text.removePrefix("/start").trim()
-            if (code == prefs.pin || (owner != 0L && chat == owner)) {
+            val now = System.currentTimeMillis()
+            if (owner != 0L && chat == owner) {
+                bot.send(chat, "Siz allaqachon ulangansiz \u2705\n\n" + helpText, true)
+                return
+            }
+            // Ko'p xato urinishdan keyin 1 soat hech qanday ulanish qabul qilinmaydi
+            if (now < prefs.tgLockUntil) return
+            val valid = prefs.activePairCode()
+            if (valid.isNotEmpty() && code == valid) {
                 prefs.tgOwner = chat
+                prefs.tgPairCode = ""
+                prefs.tgFails = 0
+                State.prefsVersion++
                 bot.send(chat, "Assalomu alaykum! \uD83D\uDC4B\nNur Soat sizga ulandi. Endi uyni shu yerdan boshqarasiz.\n\n" + helpText, true)
             } else {
-                bot.send(chat, "Salom! Ulash uchun soat ekranidagi PIN kodni shunday yuboring:\n/start 1234\n(PIN soat ekraniga bir marta bosganda pastda ko'rinadi)")
+                if (code.isNotEmpty()) {
+                    val f = prefs.tgFails + 1
+                    prefs.tgFails = f
+                    if (f >= 5) {
+                        prefs.tgLockUntil = now + 3600 * 1000L
+                        prefs.tgFails = 0
+                        prefs.tgPairCode = ""
+                    }
+                }
+                bot.send(chat, "Ulash uchun soat telefonidagi Sozlamalar \u2192 Telegram bo'limida «Ulash kodini olish» ni bosing va kodni shunday yuboring:\n/start 123456")
             }
             return
         }
-        if (owner == 0L || chat != owner) {
-            bot.send(chat, "Ruxsat yo'q. Ulash uchun: /start PIN")
-            return
-        }
+        // Begona odamlarga hech qanday javob berilmaydi
+        if (owner == 0L || chat != owner) return
         val low = text.lowercase(Locale.ROOT)
         when {
             low.startsWith("/ayt") -> {

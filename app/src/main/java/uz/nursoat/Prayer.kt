@@ -196,7 +196,7 @@ object Prayer {
     /** Bir oylik taqvimni islom.uz ma'lumotlaridan yuklash (JSON massiv) */
     fun fetchMonth(region: String, month: Int): String {
         val path = "islomapi.uz/api/monthly?region=" + java.net.URLEncoder.encode(region, "UTF-8") + "&month=" + month
-        val js = Weather.getAny(path)
+        val js = Weather.get("https://$path") // faqat shifrlangan ulanish
         val arr = org.json.JSONArray(js)
         if (arr.length() == 0) throw java.io.IOException("bo'sh")
         return js

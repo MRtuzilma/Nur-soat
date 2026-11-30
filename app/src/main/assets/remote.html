@@ -60,7 +60,7 @@ select{max-width:60%}
   <h1>Nur Soat</h1>
   <div class="sub">Soat telefonidagi PIN kodni kiriting</div>
   <div class="sub">(soat ekraniga bir marta bossangiz, pastda ko'rinadi)</div>
-  <input id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="••••"><br>
+  <input id="pin" type="password" inputmode="numeric" maxlength="6" placeholder="••••••"><br>
   <button class="btn pri" style="max-width:260px;margin:0 auto" onclick="login()">Kirish</button>
 </div>
 
@@ -165,14 +165,12 @@ select{max-width:60%}
   <div class="sec">Internet orqali (Telegram) va kamera</div>
   <div class="box">
     <div class="note" id="tgInfo">—</div>
-    <div class="note">1) Telegram'da <b>@BotFather</b> ga <b>/newbot</b> yozing va botga nom bering.<br>2) Bergan tokenni shu yerga qo'ying.<br>3) Botingizga <b id="startCmd">/start PIN</b> deb yozing.</div>
-    <div class="flex"><input type="text" id="tokIn" placeholder="Bot token"><button class="btn" onclick="saveTok()">Saqlash</button></div>
+    <div class="note">Xavfsizlik uchun Telegram tokeni va ulanish kodi faqat soat telefonining o'zida (Sozlamalar → Telegram) kiritiladi.</div>
     <div class="row">Old kamera (ekran tomondagi) <label class="sw"><input type="checkbox" data-k="camFront"><span></span></label></div>
     <div class="row">Harakat sezgich <label class="sw"><input type="checkbox" data-k="motionOn"><span></span></label></div>
     <div class="row">Sezgirlik
       <select data-k="motionSens" data-n="1"><option value="0">Past</option><option value="1">O'rta</option><option value="2">Yuqori</option></select>
     </div>
-    <button class="btn" onclick="if(confirm('Telegram bog\'lanishi uzilsinmi?'))save({tgUnlink:true})">Telegram bog'lanishini uzish</button>
   </div>
 
   <div class="sec">Qizib ketishdan himoya</div>
@@ -205,7 +203,12 @@ function api(path, body, cb){
   var x = new XMLHttpRequest();
   x.open(body ? "POST" : "GET", path + "?pin=" + encodeURIComponent(PIN));
   x.onload = function(){
-    if (x.status == 403){ localStorage.removeItem("nursoat_pin"); showLogin("PIN noto'g'ri"); return; }
+    if (x.status == 403){
+      var e = {}; try { e = JSON.parse(x.responseText); } catch(z) {}
+      localStorage.removeItem("nursoat_pin");
+      showLogin(e.error == "locked" ? ("Ko'p xato urinish. " + e.minutes + " daqiqadan keyin urinib ko'ring") : "PIN noto'g'ri");
+      return;
+    }
     try { cb && cb(JSON.parse(x.responseText)); } catch(e) {}
   };
   x.onerror = function(){ toast("Soat telefoni bilan aloqa yo'q"); };
@@ -221,12 +224,6 @@ function load(){
   });
 }
 
-function saveTok(){
-  var t = $("tokIn").value.trim();
-  if (!/^\d+:[A-Za-z0-9_-]{30,}$/.test(t)) { toast("Token noto'g'ri ko'rinadi"); return; }
-  save({tgToken: t}); $("tokIn").value = "";
-}
-
 function renderInfo(){
   var info = "🌡 Telefon harorati: " + (S.temp > 0 ? S.temp.toFixed(1) + "°C" : "—");
   if (S.heat == 1) info += " (qizigan)"; else if (S.heat == 2) info += " (bloklangan)";
@@ -234,11 +231,9 @@ function renderInfo(){
   if (S.voiceName) info += "<br>🔊 " + S.voiceName;
   $("info").innerHTML = info;
   var ti = "Holat: " + (S.tgStatus || "—");
-  if (S.tgOwner) ti += " · egasi bog'langan ✓"; else if (S.tgHas) ti += " · botga /start " + S.pinHint + " yozing";
+  if (S.tgOwner) ti += " · egasi bog'langan ✓"; else if (S.tgHas) ti += " · ulash kodi soat telefonida olinadi";
   if (S.camError) ti += "<br>Kamera: " + S.camError;
   if ($("tgInfo")) $("tgInfo").innerHTML = ti;
-  if ($("startCmd") && S.pinHint) $("startCmd").textContent = "/start " + S.pinHint;
-  if ($("tokIn")) $("tokIn").placeholder = S.tgHas ? "Token saqlangan ✓" : "Bot token";
 }
 
 function render(){

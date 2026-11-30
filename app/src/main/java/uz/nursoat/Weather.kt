@@ -77,7 +77,7 @@ object Weather {
         else -> K_CLOUD
     }
 
-    private fun get(u: String): String {
+    fun get(u: String): String {
         val conn = URL(u).openConnection() as HttpURLConnection
         conn.connectTimeout = 15000
         conn.readTimeout = 15000
