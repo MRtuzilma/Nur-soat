@@ -136,14 +136,14 @@ v135.ogg	1.02	Qorli jala.
 v136.ogg	1.07	Momaqaldiroq.
 v137.ogg	2.38	Do'l va momaqaldiroq.
 v138.ogg	0.72	Ob-havo.
-v139.ogg	3.97	Havo juda sovuq, qalin kiyinishni unutmang.
-v140.ogg	4.32	Havo sovuq, issiq kiyinishni unutmang.
-v141.ogg	2.54	Havo salqin, ustingizga kurtka oling.
-v142.ogg	2.50	Havo issiq, ko'proq suv iching.
-v143.ogg	3.44	Qor yog'ishi mumkin, yo'llar sirpanchiq bo'ladi.
-v144.ogg	3.17	Momaqaldiroq bo'lishi mumkin, ehtiyot bo'ling.
-v145.ogg	2.96	Yomg'ir yog'ishi mumkin, soyabon olishni unutmang.
-v146.ogg	2.67	Tuman tushgan, yo'lda ehtiyot bo'ling.
+v139.ogg	3.57	Juda sovuq, qalin kiyinishni unutmang.
+v140.ogg	3.92	Sovuq, issiq kiyinishni unutmang.
+v141.ogg	2.27	Salqin, ustingizga kurtka oling.
+v142.ogg	1.73	Issiq, ko'proq suv iching.
+v143.ogg	4.11	Qor yog'ish ehtimoli bor. Yo'lda ehtiyot bo'ling.
+v144.ogg	3.71	Momaqaldiroq bo'lish ehtimoli bor. Ehtiyot bo'ling.
+v145.ogg	4.45	Yomg'ir yog'ish ehtimoli bor. Soyabon olishni unutmang.
+v146.ogg	2.96	Tuman tushgan. Yo'lda ehtiyot bo'ling.
 v147.ogg	1.79	Kuchli shamol esmoqda.
 v148.ogg	4.41	Xayrli tong, bolajonlar! Turish vaqti bo'ldi.
 v149.ogg	5.21	Zaryadlovchi uzildi. Iltimos, telefonni quvvatga ulang.
@@ -343,7 +343,7 @@ v342.ogg	3.34	Ertaga tuman tushishi mumkin, ehtiyot bo'ling.
 v343.ogg	4.54	Ertaga yomg'ir yog'ishi kutilmoqda, soyabonni unutmang.
 v344.ogg	2.08	Ertaga qor yog'ishi kutilmoqda.
 v345.ogg	2.29	Ertaga momaqaldiroq bo'lishi mumkin.
-v346.ogg	5.30	Havo juda sovuq bo'ladi, bolalarni qalin kiyintiring.
-v347.ogg	4.16	Havo sovuq bo'ladi, bolalarni issiq kiyintiring.
-v348.ogg	4.13	Havo juda issiq bo'ladi, ko'proq suv iching.
+v346.ogg	4.69	Juda sovuq bo'ladi, bolalarni qalin kiyintiring.
+v347.ogg	3.70	Sovuq bo'ladi, bolalarni issiq kiyintiring.
+v348.ogg	3.38	Juda issiq bo'ladi, ko'proq suv iching.
 v349.ogg	5.09	Ob-havo ma'lumoti hali yuklanmadi. Internetni tekshiring.
