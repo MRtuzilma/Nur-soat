@@ -220,20 +220,20 @@ object Weather {
         val t = w.feels
         val parts = ArrayList<String>()
         when {
-            t <= 0 -> parts.add("Havo juda sovuq, qalin kiyinishni unutmang.")
-            t <= 10 -> parts.add("Havo sovuq, issiq kiyinishni unutmang.")
-            t <= 17 -> parts.add("Havo salqin, ustingizga kurtka oling.")
-            t >= 33 -> parts.add("Havo issiq, ko'proq suv iching.")
+            t <= 0 -> parts.add("Juda sovuq, qalin kiyinishni unutmang.")
+            t <= 10 -> parts.add("Sovuq, issiq kiyinishni unutmang.")
+            t <= 17 -> parts.add("Salqin, ustingizga kurtka oling.")
+            t >= 33 -> parts.add("Issiq, ko'proq suv iching.")
             else -> { }
         }
         // Yog'ingarchilik: hozir yoki yaqin 6 soatda
         val now = kind(w.code, true)
         val soon = w.hours.take(3).map { kind(it.code, true) }
         when {
-            now == K_SNOW || soon.contains(K_SNOW) -> parts.add("Qor yog'ishi mumkin, yo'llar sirpanchiq bo'ladi.")
-            now == K_STORM || soon.contains(K_STORM) -> parts.add("Momaqaldiroq bo'lishi mumkin, ehtiyot bo'ling.")
-            now == K_RAIN || soon.contains(K_RAIN) -> parts.add("Yomg'ir yog'ishi mumkin, soyabon olishni unutmang.")
-            now == K_FOG -> parts.add("Tuman tushgan, yo'lda ehtiyot bo'ling.")
+            now == K_SNOW || soon.contains(K_SNOW) -> parts.add("Qor yog'ish ehtimoli bor. Yo'lda ehtiyot bo'ling.")
+            now == K_STORM || soon.contains(K_STORM) -> parts.add("Momaqaldiroq bo'lish ehtimoli bor. Ehtiyot bo'ling.")
+            now == K_RAIN || soon.contains(K_RAIN) -> parts.add("Yomg'ir yog'ish ehtimoli bor. Soyabon olishni unutmang.")
+            now == K_FOG -> parts.add("Tuman tushgan. Yo'lda ehtiyot bo'ling.")
             else -> { }
         }
         if (w.wind >= 10.0) parts.add("Kuchli shamol esmoqda.")
@@ -254,9 +254,9 @@ object Weather {
             else -> { }
         }
         when {
-            w.tmrMax <= 0 -> parts.add("Havo juda sovuq bo'ladi, bolalarni qalin kiyintiring.")
-            w.tmrMax <= 10 -> parts.add("Havo sovuq bo'ladi, bolalarni issiq kiyintiring.")
-            w.tmrMax >= 35 -> parts.add("Havo juda issiq bo'ladi, ko'proq suv iching.")
+            w.tmrMax <= 0 -> parts.add("Juda sovuq bo'ladi, bolalarni qalin kiyintiring.")
+            w.tmrMax <= 10 -> parts.add("Sovuq bo'ladi, bolalarni issiq kiyintiring.")
+            w.tmrMax >= 35 -> parts.add("Juda issiq bo'ladi, ko'proq suv iching.")
             else -> { }
         }
         return parts
