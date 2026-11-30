@@ -15,28 +15,19 @@ android {
         versionName = "1.0"
     }
 
-    // Imzo kaliti: repoda faqat shifrlangan holda turadi (signing/release.jks.enc).
-    // GitHub Actions uni SIGNING_PASSWORD maxfiy sozlamasi bilan ochadi. Parolsiz APK yig'ilmaydi.
-    val ksPath = System.getenv("NURSOAT_KEYSTORE") ?: ""
-    val ksPass = System.getenv("NURSOAT_KEYSTORE_PASS") ?: ""
+    // Doimiy imzo: yangi versiya eskisining ustidan o'rnatiladi.
     signingConfigs {
-        create("nursoat") {
-            if (ksPath.isNotEmpty()) {
-                storeFile = file(ksPath)
-                storePassword = ksPass
-                keyAlias = "nursoat"
-                keyPassword = ksPass
-            }
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
         }
     }
 
     buildTypes {
-        getByName("debug") {
-            if (ksPath.isNotEmpty()) signingConfig = signingConfigs.getByName("nursoat")
-        }
         release {
             isMinifyEnabled = false
-            if (ksPath.isNotEmpty()) signingConfig = signingConfigs.getByName("nursoat")
         }
     }
 

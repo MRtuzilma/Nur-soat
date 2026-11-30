@@ -2,4 +2,3 @@ build/
 .gradle/
 *.apk
 local.properties
-app/*.keystore
