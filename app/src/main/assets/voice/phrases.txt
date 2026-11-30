@@ -1,349 +1,350 @@
-v001.ogg	3.34	Yarim tun. Soat o'n ikki bo'ldi.
-v002.ogg	1.46	Soat bir bo'ldi.
-v003.ogg	1.86	Soat ikki bo'ldi.
-v004.ogg	1.38	Soat uch bo'ldi.
-v005.ogg	1.57	Soat to'rt bo'ldi.
-v006.ogg	1.41	Soat besh bo'ldi.
-v007.ogg	1.54	Soat olti bo'ldi.
-v008.ogg	1.76	Soat yetti bo'ldi.
-v009.ogg	1.70	Soat sakkiz bo'ldi.
-v010.ogg	1.68	Soat to'qqiz bo'ldi.
-v011.ogg	1.38	Soat o'n bo'ldi.
-v012.ogg	1.71	Soat o'n bir bo'ldi.
-v013.ogg	3.53	Soat o'n ikki bo'ldi. Tush vaqti.
-v014.ogg	1.94	Soat o'n uch bo'ldi.
-v015.ogg	1.86	Soat o'n to'rt bo'ldi.
-v016.ogg	1.76	Soat o'n besh bo'ldi.
-v017.ogg	2.11	Soat o'n olti bo'ldi.
-v018.ogg	1.92	Soat o'n yetti bo'ldi.
-v019.ogg	2.11	Soat o'n sakkiz bo'ldi.
-v020.ogg	1.90	Soat o'n to'qqiz bo'ldi.
-v021.ogg	2.05	Soat yigirma bo'ldi.
-v022.ogg	2.43	Soat yigirma bir bo'ldi.
-v023.ogg	2.51	Soat yigirma ikki bo'ldi.
-v024.ogg	2.11	Soat yigirma uch bo'ldi.
-v025.ogg	1.73	Iltimos, vaqtni qadrlang.
-v026.ogg	3.37	Bolalar, uxlash vaqti bo'ldi. Endi uxlang!
-v027.ogg	2.29	Havo minus qirq daraja.
-v028.ogg	2.64	Havo minus o'ttiz to'qqiz daraja.
-v029.ogg	3.34	Havo minus o'ttiz sakkiz daraja.
-v030.ogg	3.20	Havo minus o'ttiz yetti daraja.
-v031.ogg	3.09	Havo minus o'ttiz olti daraja.
-v032.ogg	2.37	Havo minus o'ttiz besh daraja.
-v033.ogg	3.65	Havo minus o'ttiz to'rt daraja.
-v034.ogg	2.61	Havo minus o'ttiz uch daraja.
-v035.ogg	2.96	Havo minus o'ttiz ikki daraja.
-v036.ogg	2.69	Havo minus o'ttiz bir daraja.
-v037.ogg	2.26	Havo minus o'ttiz daraja.
-v038.ogg	3.17	Havo minus yigirma to'qqiz daraja.
-v039.ogg	2.56	Havo minus yigirma sakkiz daraja.
-v040.ogg	2.80	Havo minus yigirma yetti daraja.
-v041.ogg	2.88	Havo minus yigirma olti daraja.
-v042.ogg	2.50	Havo minus yigirma besh daraja.
-v043.ogg	3.09	Havo minus yigirma to'rt daraja.
-v044.ogg	3.04	Havo minus yigirma uch daraja.
-v045.ogg	2.64	Havo minus yigirma ikki daraja.
-v046.ogg	2.78	Havo minus yigirma bir daraja.
-v047.ogg	2.27	Havo minus yigirma daraja.
-v048.ogg	2.82	Havo minus o'n to'qqiz daraja.
-v049.ogg	2.67	Havo minus o'n sakkiz daraja.
-v050.ogg	2.56	Havo minus o'n yetti daraja.
-v051.ogg	2.51	Havo minus o'n olti daraja.
-v052.ogg	2.26	Havo minus o'n besh daraja.
-v053.ogg	2.85	Havo minus o'n to'rt daraja.
-v054.ogg	2.43	Havo minus o'n uch daraja.
-v055.ogg	2.46	Havo minus o'n ikki daraja.
-v056.ogg	2.40	Havo minus o'n bir daraja.
-v057.ogg	2.03	Havo minus o'n daraja.
-v058.ogg	1.92	Havo minus to'qqiz daraja.
-v059.ogg	2.50	Havo minus sakkiz daraja.
-v060.ogg	2.67	Havo minus yetti daraja.
-v061.ogg	2.21	Havo minus olti daraja.
-v062.ogg	1.66	Havo minus besh daraja.
-v063.ogg	3.18	Havo minus to'rt daraja.
-v064.ogg	1.70	Havo minus uch daraja.
-v065.ogg	2.53	Havo minus ikki daraja.
-v066.ogg	2.08	Havo minus bir daraja.
-v067.ogg	1.54	Havo nol daraja.
-v068.ogg	1.42	Havo bir daraja.
-v069.ogg	1.70	Havo ikki daraja.
-v070.ogg	1.46	Havo uch daraja.
-v071.ogg	1.89	Havo to'rt daraja.
-v072.ogg	1.31	Havo besh daraja.
-v073.ogg	1.63	Havo olti daraja.
-v074.ogg	1.60	Havo yetti daraja.
-v075.ogg	1.74	Havo sakkiz daraja.
-v076.ogg	1.49	Havo to'qqiz daraja.
-v077.ogg	1.44	Havo o'n daraja.
-v078.ogg	1.73	Havo o'n bir daraja.
-v079.ogg	1.92	Havo o'n ikki daraja.
-v080.ogg	1.82	Havo o'n uch daraja.
-v081.ogg	1.98	Havo o'n to'rt daraja.
-v082.ogg	1.65	Havo o'n besh daraja.
-v083.ogg	1.94	Havo o'n olti daraja.
-v084.ogg	2.02	Havo o'n yetti daraja.
-v085.ogg	2.06	Havo o'n sakkiz daraja.
-v086.ogg	1.92	Havo o'n to'qqiz daraja.
-v087.ogg	1.81	Havo yigirma daraja.
-v088.ogg	2.06	Havo yigirma bir daraja.
-v089.ogg	1.98	Havo yigirma ikki daraja.
-v090.ogg	2.26	Havo yigirma uch daraja.
-v091.ogg	2.03	Havo yigirma to'rt daraja.
-v092.ogg	1.92	Havo yigirma besh daraja.
-v093.ogg	2.08	Havo yigirma olti daraja.
-v094.ogg	2.08	Havo yigirma yetti daraja.
-v095.ogg	2.16	Havo yigirma sakkiz daraja.
-v096.ogg	2.06	Havo yigirma to'qqiz daraja.
-v097.ogg	1.70	Havo o'ttiz daraja.
-v098.ogg	2.10	Havo o'ttiz bir daraja.
-v099.ogg	2.43	Havo o'ttiz ikki daraja.
-v100.ogg	2.10	Havo o'ttiz uch daraja.
-v101.ogg	2.96	Havo o'ttiz to'rt daraja.
-v102.ogg	1.97	Havo o'ttiz besh daraja.
-v103.ogg	2.37	Havo o'ttiz olti daraja.
-v104.ogg	2.45	Havo o'ttiz yetti daraja.
-v105.ogg	2.61	Havo o'ttiz sakkiz daraja.
-v106.ogg	1.94	Havo o'ttiz to'qqiz daraja.
-v107.ogg	1.50	Havo qirq daraja.
-v108.ogg	1.74	Havo qirq bir daraja.
-v109.ogg	1.95	Havo qirq ikki daraja.
-v110.ogg	1.82	Havo qirq uch daraja.
-v111.ogg	1.97	Havo qirq to'rt daraja.
-v112.ogg	1.73	Havo qirq besh daraja.
-v113.ogg	1.74	Havo qirq olti daraja.
-v114.ogg	1.95	Havo qirq yetti daraja.
-v115.ogg	2.05	Havo qirq sakkiz daraja.
-v116.ogg	1.92	Havo qirq to'qqiz daraja.
-v117.ogg	1.74	Havo ellik daraja.
-v118.ogg	1.73	Quyoshli, ochiq osmon.
-v119.ogg	1.12	Ochiq osmon.
-v120.ogg	1.31	Asosan ochiq.
-v121.ogg	1.52	Qisman bulutli.
-v122.ogg	0.94	Bulutli.
-v123.ogg	0.69	Tuman.
-v124.ogg	1.04	Mayda yomg'ir.
-v125.ogg	1.14	Muzli yomg'ir.
-v126.ogg	1.09	Yengil yomg'ir.
-v127.ogg	0.74	Yomg'ir.
-v128.ogg	0.96	Kuchli yomg'ir.
-v129.ogg	0.93	Yengil qor.
-v130.ogg	1.10	Qor yog'moqda.
-v131.ogg	0.88	Kuchli qor.
-v132.ogg	0.83	Mayda qor.
-v133.ogg	0.72	Jala.
-v134.ogg	0.98	Kuchli jala.
-v135.ogg	1.02	Qorli jala.
-v136.ogg	1.07	Momaqaldiroq.
-v137.ogg	2.38	Do'l va momaqaldiroq.
-v138.ogg	0.72	Ob-havo.
-v139.ogg	3.57	Juda sovuq, qalin kiyinishni unutmang.
-v140.ogg	3.92	Sovuq, issiq kiyinishni unutmang.
-v141.ogg	2.27	Salqin, ustingizga kurtka oling.
-v142.ogg	1.73	Issiq, ko'proq suv iching.
-v143.ogg	4.11	Qor yog'ish ehtimoli bor. Yo'lda ehtiyot bo'ling.
-v144.ogg	3.71	Momaqaldiroq bo'lish ehtimoli bor. Ehtiyot bo'ling.
-v145.ogg	4.45	Yomg'ir yog'ish ehtimoli bor. Soyabon olishni unutmang.
-v146.ogg	2.96	Tuman tushgan. Yo'lda ehtiyot bo'ling.
-v147.ogg	1.79	Kuchli shamol esmoqda.
-v148.ogg	4.41	Xayrli tong, bolajonlar! Turish vaqti bo'ldi.
-v149.ogg	5.21	Zaryadlovchi uzildi. Iltimos, telefonni quvvatga ulang.
-v150.ogg	2.83	Zaryadlovchi ulandi. Rahmat!
-v151.ogg	2.05	Bomdod namozi vaqti kirdi.
-v152.ogg	1.33	Quyosh chiqdi.
-v153.ogg	1.87	Peshin namozi vaqti kirdi.
-v154.ogg	2.50	Asr namozi vaqti kirdi.
-v155.ogg	2.42	Shom namozi vaqti kirdi.
-v156.ogg	2.03	Xufton namozi vaqti kirdi.
-v157.ogg	4.00	Ertaga kunduzi havo harorati minus qirq daraja.
-v158.ogg	4.45	Ertaga kunduzi havo harorati minus o'ttiz to'qqiz daraja.
-v159.ogg	4.45	Ertaga kunduzi havo harorati minus o'ttiz sakkiz daraja.
-v160.ogg	4.59	Ertaga kunduzi havo harorati minus o'ttiz yetti daraja.
-v161.ogg	4.75	Ertaga kunduzi havo harorati minus o'ttiz olti daraja.
-v162.ogg	4.43	Ertaga kunduzi havo harorati minus o'ttiz besh daraja.
-v163.ogg	4.58	Ertaga kunduzi havo harorati minus o'ttiz to'rt daraja.
-v164.ogg	4.50	Ertaga kunduzi havo harorati minus o'ttiz uch daraja.
-v165.ogg	4.61	Ertaga kunduzi havo harorati minus o'ttiz ikki daraja.
-v166.ogg	4.38	Ertaga kunduzi havo harorati minus o'ttiz bir daraja.
-v167.ogg	3.95	Ertaga kunduzi havo harorati minus o'ttiz daraja.
-v168.ogg	4.43	Ertaga kunduzi havo harorati minus yigirma to'qqiz daraja.
-v169.ogg	4.29	Ertaga kunduzi havo harorati minus yigirma sakkiz daraja.
-v170.ogg	3.71	Ertaga kunduzi havo harorati minus yigirma yetti daraja.
-v171.ogg	3.94	Ertaga kunduzi havo harorati minus yigirma olti daraja.
-v172.ogg	3.70	Ertaga kunduzi havo harorati minus yigirma besh daraja.
-v173.ogg	4.27	Ertaga kunduzi havo harorati minus yigirma to'rt daraja.
-v174.ogg	4.72	Ertaga kunduzi havo harorati minus yigirma uch daraja.
-v175.ogg	3.73	Ertaga kunduzi havo harorati minus yigirma ikki daraja.
-v176.ogg	4.19	Ertaga kunduzi havo harorati minus yigirma bir daraja.
-v177.ogg	3.47	Ertaga kunduzi havo harorati minus yigirma daraja.
-v178.ogg	4.34	Ertaga kunduzi havo harorati minus o'n to'qqiz daraja.
-v179.ogg	4.46	Ertaga kunduzi havo harorati minus o'n sakkiz daraja.
-v180.ogg	4.21	Ertaga kunduzi havo harorati minus o'n yetti daraja.
-v181.ogg	4.50	Ertaga kunduzi havo harorati minus o'n olti daraja.
-v182.ogg	4.56	Ertaga kunduzi havo harorati minus o'n besh daraja.
-v183.ogg	4.53	Ertaga kunduzi havo harorati minus o'n to'rt daraja.
-v184.ogg	4.34	Ertaga kunduzi havo harorati minus o'n uch daraja.
-v185.ogg	4.32	Ertaga kunduzi havo harorati minus o'n ikki daraja.
-v186.ogg	4.10	Ertaga kunduzi havo harorati minus o'n bir daraja.
-v187.ogg	3.81	Ertaga kunduzi havo harorati minus o'n daraja.
-v188.ogg	3.52	Ertaga kunduzi havo harorati minus to'qqiz daraja.
-v189.ogg	4.21	Ertaga kunduzi havo harorati minus sakkiz daraja.
-v190.ogg	4.13	Ertaga kunduzi havo harorati minus yetti daraja.
-v191.ogg	3.73	Ertaga kunduzi havo harorati minus olti daraja.
-v192.ogg	3.23	Ertaga kunduzi havo harorati minus besh daraja.
-v193.ogg	4.27	Ertaga kunduzi havo harorati minus to'rt daraja.
-v194.ogg	3.46	Ertaga kunduzi havo harorati minus uch daraja.
-v195.ogg	3.94	Ertaga kunduzi havo harorati minus ikki daraja.
-v196.ogg	3.66	Ertaga kunduzi havo harorati minus bir daraja.
-v197.ogg	3.15	Ertaga kunduzi havo harorati nol daraja.
-v198.ogg	2.96	Ertaga kunduzi havo harorati bir daraja.
-v199.ogg	3.25	Ertaga kunduzi havo harorati ikki daraja.
-v200.ogg	3.06	Ertaga kunduzi havo harorati uch daraja.
-v201.ogg	3.02	Ertaga kunduzi havo harorati to'rt daraja.
-v202.ogg	3.20	Ertaga kunduzi havo harorati besh daraja.
-v203.ogg	3.12	Ertaga kunduzi havo harorati olti daraja.
-v204.ogg	3.07	Ertaga kunduzi havo harorati yetti daraja.
-v205.ogg	3.06	Ertaga kunduzi havo harorati sakkiz daraja.
-v206.ogg	3.10	Ertaga kunduzi havo harorati to'qqiz daraja.
-v207.ogg	3.09	Ertaga kunduzi havo harorati o'n daraja.
-v208.ogg	3.17	Ertaga kunduzi havo harorati o'n bir daraja.
-v209.ogg	3.60	Ertaga kunduzi havo harorati o'n ikki daraja.
-v210.ogg	3.68	Ertaga kunduzi havo harorati o'n uch daraja.
-v211.ogg	3.68	Ertaga kunduzi havo harorati o'n to'rt daraja.
-v212.ogg	3.42	Ertaga kunduzi havo harorati o'n besh daraja.
-v213.ogg	3.71	Ertaga kunduzi havo harorati o'n olti daraja.
-v214.ogg	3.81	Ertaga kunduzi havo harorati o'n yetti daraja.
-v215.ogg	3.26	Ertaga kunduzi havo harorati o'n sakkiz daraja.
-v216.ogg	3.63	Ertaga kunduzi havo harorati o'n to'qqiz daraja.
-v217.ogg	2.99	Ertaga kunduzi havo harorati yigirma daraja.
-v218.ogg	3.39	Ertaga kunduzi havo harorati yigirma bir daraja.
-v219.ogg	3.28	Ertaga kunduzi havo harorati yigirma ikki daraja.
-v220.ogg	3.76	Ertaga kunduzi havo harorati yigirma uch daraja.
-v221.ogg	3.36	Ertaga kunduzi havo harorati yigirma to'rt daraja.
-v222.ogg	3.17	Ertaga kunduzi havo harorati yigirma besh daraja.
-v223.ogg	3.30	Ertaga kunduzi havo harorati yigirma olti daraja.
-v224.ogg	3.33	Ertaga kunduzi havo harorati yigirma yetti daraja.
-v225.ogg	3.42	Ertaga kunduzi havo harorati yigirma sakkiz daraja.
-v226.ogg	3.34	Ertaga kunduzi havo harorati yigirma to'qqiz daraja.
-v227.ogg	3.02	Ertaga kunduzi havo harorati o'ttiz daraja.
-v228.ogg	3.66	Ertaga kunduzi havo harorati o'ttiz bir daraja.
-v229.ogg	3.50	Ertaga kunduzi havo harorati o'ttiz ikki daraja.
-v230.ogg	3.60	Ertaga kunduzi havo harorati o'ttiz uch daraja.
-v231.ogg	3.46	Ertaga kunduzi havo harorati o'ttiz to'rt daraja.
-v232.ogg	3.33	Ertaga kunduzi havo harorati o'ttiz besh daraja.
-v233.ogg	3.71	Ertaga kunduzi havo harorati o'ttiz olti daraja.
-v234.ogg	3.62	Ertaga kunduzi havo harorati o'ttiz yetti daraja.
-v235.ogg	3.44	Ertaga kunduzi havo harorati o'ttiz sakkiz daraja.
-v236.ogg	3.54	Ertaga kunduzi havo harorati o'ttiz to'qqiz daraja.
-v237.ogg	3.15	Ertaga kunduzi havo harorati qirq daraja.
-v238.ogg	3.42	Ertaga kunduzi havo harorati qirq bir daraja.
-v239.ogg	3.54	Ertaga kunduzi havo harorati qirq ikki daraja.
-v240.ogg	3.54	Ertaga kunduzi havo harorati qirq uch daraja.
-v241.ogg	3.66	Ertaga kunduzi havo harorati qirq to'rt daraja.
-v242.ogg	3.46	Ertaga kunduzi havo harorati qirq besh daraja.
-v243.ogg	3.52	Ertaga kunduzi havo harorati qirq olti daraja.
-v244.ogg	3.62	Ertaga kunduzi havo harorati qirq yetti daraja.
-v245.ogg	3.41	Ertaga kunduzi havo harorati qirq sakkiz daraja.
-v246.ogg	3.89	Ertaga kunduzi havo harorati qirq to'qqiz daraja.
-v247.ogg	3.26	Ertaga kunduzi havo harorati ellik daraja.
-v248.ogg	2.10	Kechasi minus qirq daraja.
-v249.ogg	2.75	Kechasi minus o'ttiz to'qqiz daraja.
-v250.ogg	3.31	Kechasi minus o'ttiz sakkiz daraja.
-v251.ogg	3.31	Kechasi minus o'ttiz yetti daraja.
-v252.ogg	2.94	Kechasi minus o'ttiz olti daraja.
-v253.ogg	2.96	Kechasi minus o'ttiz besh daraja.
-v254.ogg	2.96	Kechasi minus o'ttiz to'rt daraja.
-v255.ogg	2.82	Kechasi minus o'ttiz uch daraja.
-v256.ogg	3.01	Kechasi minus o'ttiz ikki daraja.
-v257.ogg	2.77	Kechasi minus o'ttiz bir daraja.
-v258.ogg	2.40	Kechasi minus o'ttiz daraja.
-v259.ogg	2.86	Kechasi minus yigirma to'qqiz daraja.
-v260.ogg	3.46	Kechasi minus yigirma sakkiz daraja.
-v261.ogg	3.41	Kechasi minus yigirma yetti daraja.
-v262.ogg	2.88	Kechasi minus yigirma olti daraja.
-v263.ogg	2.66	Kechasi minus yigirma besh daraja.
-v264.ogg	3.15	Kechasi minus yigirma to'rt daraja.
-v265.ogg	3.04	Kechasi minus yigirma uch daraja.
-v266.ogg	3.23	Kechasi minus yigirma ikki daraja.
-v267.ogg	2.80	Kechasi minus yigirma bir daraja.
-v268.ogg	2.34	Kechasi minus yigirma daraja.
-v269.ogg	2.78	Kechasi minus o'n to'qqiz daraja.
-v270.ogg	2.82	Kechasi minus o'n sakkiz daraja.
-v271.ogg	3.34	Kechasi minus o'n yetti daraja.
-v272.ogg	2.74	Kechasi minus o'n olti daraja.
-v273.ogg	2.62	Kechasi minus o'n besh daraja.
-v274.ogg	2.85	Kechasi minus o'n to'rt daraja.
-v275.ogg	2.61	Kechasi minus o'n uch daraja.
-v276.ogg	2.96	Kechasi minus o'n ikki daraja.
-v277.ogg	2.48	Kechasi minus o'n bir daraja.
-v278.ogg	2.40	Kechasi minus o'n daraja.
-v279.ogg	2.19	Kechasi minus to'qqiz daraja.
-v280.ogg	2.54	Kechasi minus sakkiz daraja.
-v281.ogg	2.67	Kechasi minus yetti daraja.
-v282.ogg	2.13	Kechasi minus olti daraja.
-v283.ogg	2.43	Kechasi minus besh daraja.
-v284.ogg	2.50	Kechasi minus to'rt daraja.
-v285.ogg	2.11	Kechasi minus uch daraja.
-v286.ogg	2.26	Kechasi minus ikki daraja.
-v287.ogg	2.02	Kechasi minus bir daraja.
-v288.ogg	1.87	Kechasi nol daraja.
-v289.ogg	1.57	Kechasi bir daraja.
-v290.ogg	1.92	Kechasi ikki daraja.
-v291.ogg	1.78	Kechasi uch daraja.
-v292.ogg	1.86	Kechasi to'rt daraja.
-v293.ogg	1.94	Kechasi besh daraja.
-v294.ogg	1.81	Kechasi olti daraja.
-v295.ogg	1.94	Kechasi yetti daraja.
-v296.ogg	1.89	Kechasi sakkiz daraja.
-v297.ogg	1.68	Kechasi to'qqiz daraja.
-v298.ogg	1.76	Kechasi o'n daraja.
-v299.ogg	1.68	Kechasi o'n bir daraja.
-v300.ogg	2.11	Kechasi o'n ikki daraja.
-v301.ogg	1.98	Kechasi o'n uch daraja.
-v302.ogg	2.14	Kechasi o'n to'rt daraja.
-v303.ogg	2.27	Kechasi o'n besh daraja.
-v304.ogg	2.05	Kechasi o'n olti daraja.
-v305.ogg	2.11	Kechasi o'n yetti daraja.
-v306.ogg	2.26	Kechasi o'n sakkiz daraja.
-v307.ogg	2.27	Kechasi o'n to'qqiz daraja.
-v308.ogg	1.68	Kechasi yigirma daraja.
-v309.ogg	1.78	Kechasi yigirma bir daraja.
-v310.ogg	2.22	Kechasi yigirma ikki daraja.
-v311.ogg	2.35	Kechasi yigirma uch daraja.
-v312.ogg	2.00	Kechasi yigirma to'rt daraja.
-v313.ogg	1.87	Kechasi yigirma besh daraja.
-v314.ogg	1.87	Kechasi yigirma olti daraja.
-v315.ogg	2.51	Kechasi yigirma yetti daraja.
-v316.ogg	2.45	Kechasi yigirma sakkiz daraja.
-v317.ogg	2.11	Kechasi yigirma to'qqiz daraja.
-v318.ogg	1.78	Kechasi o'ttiz daraja.
-v319.ogg	2.00	Kechasi o'ttiz bir daraja.
-v320.ogg	2.10	Kechasi o'ttiz ikki daraja.
-v321.ogg	2.21	Kechasi o'ttiz uch daraja.
-v322.ogg	2.67	Kechasi o'ttiz to'rt daraja.
-v323.ogg	2.32	Kechasi o'ttiz besh daraja.
-v324.ogg	2.19	Kechasi o'ttiz olti daraja.
-v325.ogg	2.02	Kechasi o'ttiz yetti daraja.
-v326.ogg	2.37	Kechasi o'ttiz sakkiz daraja.
-v327.ogg	2.21	Kechasi o'ttiz to'qqiz daraja.
-v328.ogg	1.97	Kechasi qirq daraja.
-v329.ogg	2.11	Kechasi qirq bir daraja.
-v330.ogg	2.40	Kechasi qirq ikki daraja.
-v331.ogg	2.24	Kechasi qirq uch daraja.
-v332.ogg	2.37	Kechasi qirq to'rt daraja.
-v333.ogg	2.24	Kechasi qirq besh daraja.
-v334.ogg	2.22	Kechasi qirq olti daraja.
-v335.ogg	2.45	Kechasi qirq yetti daraja.
-v336.ogg	2.61	Kechasi qirq sakkiz daraja.
-v337.ogg	2.10	Kechasi qirq to'qqiz daraja.
-v338.ogg	1.98	Kechasi ellik daraja.
-v339.ogg	2.86	Ertaga havo ochiq va quyoshli bo'ladi.
-v340.ogg	2.14	Ertaga havo qisman bulutli bo'ladi.
-v341.ogg	1.82	Ertaga havo bulutli bo'ladi.
-v342.ogg	3.34	Ertaga tuman tushishi mumkin, ehtiyot bo'ling.
-v343.ogg	4.54	Ertaga yomg'ir yog'ishi kutilmoqda, soyabonni unutmang.
-v344.ogg	2.08	Ertaga qor yog'ishi kutilmoqda.
-v345.ogg	2.29	Ertaga momaqaldiroq bo'lishi mumkin.
-v346.ogg	4.69	Juda sovuq bo'ladi, bolalarni qalin kiyintiring.
-v347.ogg	3.70	Sovuq bo'ladi, bolalarni issiq kiyintiring.
-v348.ogg	3.38	Juda issiq bo'ladi, ko'proq suv iching.
-v349.ogg	5.09	Ob-havo ma'lumoti hali yuklanmadi. Internetni tekshiring.
+# Ovoz: uz-UZ-MadinaNeural (edge-tts, -8%)
+v001.ogg	Yarim tun. Soat o'n ikki bo'ldi.
+v002.ogg	Soat bir bo'ldi.
+v003.ogg	Soat ikki bo'ldi.
+v004.ogg	Soat uch bo'ldi.
+v005.ogg	Soat to'rt bo'ldi.
+v006.ogg	Soat besh bo'ldi.
+v007.ogg	Soat olti bo'ldi.
+v008.ogg	Soat yetti bo'ldi.
+v009.ogg	Soat sakkiz bo'ldi.
+v010.ogg	Soat to'qqiz bo'ldi.
+v011.ogg	Soat o'n bo'ldi.
+v012.ogg	Soat o'n bir bo'ldi.
+v013.ogg	Soat o'n ikki bo'ldi. Tush vaqti.
+v014.ogg	Soat o'n uch bo'ldi.
+v015.ogg	Soat o'n to'rt bo'ldi.
+v016.ogg	Soat o'n besh bo'ldi.
+v017.ogg	Soat o'n olti bo'ldi.
+v018.ogg	Soat o'n yetti bo'ldi.
+v019.ogg	Soat o'n sakkiz bo'ldi.
+v020.ogg	Soat o'n to'qqiz bo'ldi.
+v021.ogg	Soat yigirma bo'ldi.
+v022.ogg	Soat yigirma bir bo'ldi.
+v023.ogg	Soat yigirma ikki bo'ldi.
+v024.ogg	Soat yigirma uch bo'ldi.
+v025.ogg	Iltimos, vaqtni qadrlang.
+v026.ogg	Bolalar, uxlash vaqti bo'ldi. Endi uxlang!
+v027.ogg	Havo minus qirq daraja.
+v028.ogg	Havo minus o'ttiz to'qqiz daraja.
+v029.ogg	Havo minus o'ttiz sakkiz daraja.
+v030.ogg	Havo minus o'ttiz yetti daraja.
+v031.ogg	Havo minus o'ttiz olti daraja.
+v032.ogg	Havo minus o'ttiz besh daraja.
+v033.ogg	Havo minus o'ttiz to'rt daraja.
+v034.ogg	Havo minus o'ttiz uch daraja.
+v035.ogg	Havo minus o'ttiz ikki daraja.
+v036.ogg	Havo minus o'ttiz bir daraja.
+v037.ogg	Havo minus o'ttiz daraja.
+v038.ogg	Havo minus yigirma to'qqiz daraja.
+v039.ogg	Havo minus yigirma sakkiz daraja.
+v040.ogg	Havo minus yigirma yetti daraja.
+v041.ogg	Havo minus yigirma olti daraja.
+v042.ogg	Havo minus yigirma besh daraja.
+v043.ogg	Havo minus yigirma to'rt daraja.
+v044.ogg	Havo minus yigirma uch daraja.
+v045.ogg	Havo minus yigirma ikki daraja.
+v046.ogg	Havo minus yigirma bir daraja.
+v047.ogg	Havo minus yigirma daraja.
+v048.ogg	Havo minus o'n to'qqiz daraja.
+v049.ogg	Havo minus o'n sakkiz daraja.
+v050.ogg	Havo minus o'n yetti daraja.
+v051.ogg	Havo minus o'n olti daraja.
+v052.ogg	Havo minus o'n besh daraja.
+v053.ogg	Havo minus o'n to'rt daraja.
+v054.ogg	Havo minus o'n uch daraja.
+v055.ogg	Havo minus o'n ikki daraja.
+v056.ogg	Havo minus o'n bir daraja.
+v057.ogg	Havo minus o'n daraja.
+v058.ogg	Havo minus to'qqiz daraja.
+v059.ogg	Havo minus sakkiz daraja.
+v060.ogg	Havo minus yetti daraja.
+v061.ogg	Havo minus olti daraja.
+v062.ogg	Havo minus besh daraja.
+v063.ogg	Havo minus to'rt daraja.
+v064.ogg	Havo minus uch daraja.
+v065.ogg	Havo minus ikki daraja.
+v066.ogg	Havo minus bir daraja.
+v067.ogg	Havo nol daraja.
+v068.ogg	Havo bir daraja.
+v069.ogg	Havo ikki daraja.
+v070.ogg	Havo uch daraja.
+v071.ogg	Havo to'rt daraja.
+v072.ogg	Havo besh daraja.
+v073.ogg	Havo olti daraja.
+v074.ogg	Havo yetti daraja.
+v075.ogg	Havo sakkiz daraja.
+v076.ogg	Havo to'qqiz daraja.
+v077.ogg	Havo o'n daraja.
+v078.ogg	Havo o'n bir daraja.
+v079.ogg	Havo o'n ikki daraja.
+v080.ogg	Havo o'n uch daraja.
+v081.ogg	Havo o'n to'rt daraja.
+v082.ogg	Havo o'n besh daraja.
+v083.ogg	Havo o'n olti daraja.
+v084.ogg	Havo o'n yetti daraja.
+v085.ogg	Havo o'n sakkiz daraja.
+v086.ogg	Havo o'n to'qqiz daraja.
+v087.ogg	Havo yigirma daraja.
+v088.ogg	Havo yigirma bir daraja.
+v089.ogg	Havo yigirma ikki daraja.
+v090.ogg	Havo yigirma uch daraja.
+v091.ogg	Havo yigirma to'rt daraja.
+v092.ogg	Havo yigirma besh daraja.
+v093.ogg	Havo yigirma olti daraja.
+v094.ogg	Havo yigirma yetti daraja.
+v095.ogg	Havo yigirma sakkiz daraja.
+v096.ogg	Havo yigirma to'qqiz daraja.
+v097.ogg	Havo o'ttiz daraja.
+v098.ogg	Havo o'ttiz bir daraja.
+v099.ogg	Havo o'ttiz ikki daraja.
+v100.ogg	Havo o'ttiz uch daraja.
+v101.ogg	Havo o'ttiz to'rt daraja.
+v102.ogg	Havo o'ttiz besh daraja.
+v103.ogg	Havo o'ttiz olti daraja.
+v104.ogg	Havo o'ttiz yetti daraja.
+v105.ogg	Havo o'ttiz sakkiz daraja.
+v106.ogg	Havo o'ttiz to'qqiz daraja.
+v107.ogg	Havo qirq daraja.
+v108.ogg	Havo qirq bir daraja.
+v109.ogg	Havo qirq ikki daraja.
+v110.ogg	Havo qirq uch daraja.
+v111.ogg	Havo qirq to'rt daraja.
+v112.ogg	Havo qirq besh daraja.
+v113.ogg	Havo qirq olti daraja.
+v114.ogg	Havo qirq yetti daraja.
+v115.ogg	Havo qirq sakkiz daraja.
+v116.ogg	Havo qirq to'qqiz daraja.
+v117.ogg	Havo ellik daraja.
+v118.ogg	Quyoshli, ochiq osmon.
+v119.ogg	Ochiq osmon.
+v120.ogg	Asosan ochiq.
+v121.ogg	Qisman bulutli.
+v122.ogg	Bulutli.
+v123.ogg	Tuman.
+v124.ogg	Mayda yomg'ir.
+v125.ogg	Muzli yomg'ir.
+v126.ogg	Yengil yomg'ir.
+v127.ogg	Yomg'ir.
+v128.ogg	Kuchli yomg'ir.
+v129.ogg	Yengil qor.
+v130.ogg	Qor yog'moqda.
+v131.ogg	Kuchli qor.
+v132.ogg	Mayda qor.
+v133.ogg	Jala.
+v134.ogg	Kuchli jala.
+v135.ogg	Qorli jala.
+v136.ogg	Momaqaldiroq.
+v137.ogg	Do'l va momaqaldiroq.
+v138.ogg	Ob-havo.
+v139.ogg	Juda sovuq, qalin kiyinishni unutmang.
+v140.ogg	Sovuq, issiq kiyinishni unutmang.
+v141.ogg	Salqin, ustingizga kurtka oling.
+v142.ogg	Issiq, ko'proq suv iching.
+v143.ogg	Qor yog'ish ehtimoli bor. Yo'lda ehtiyot bo'ling.
+v144.ogg	Momaqaldiroq bo'lish ehtimoli bor. Ehtiyot bo'ling.
+v145.ogg	Yomg'ir yog'ish ehtimoli bor. Soyabon olishni unutmang.
+v146.ogg	Tuman tushgan. Yo'lda ehtiyot bo'ling.
+v147.ogg	Kuchli shamol esmoqda.
+v148.ogg	Xayrli tong, bolajonlar! Turish vaqti bo'ldi.
+v149.ogg	Zaryadlovchi uzildi. Iltimos, telefonni quvvatga ulang.
+v150.ogg	Zaryadlovchi ulandi. Rahmat!
+v151.ogg	Bomdod namozi vaqti kirdi.
+v152.ogg	Quyosh chiqdi.
+v153.ogg	Peshin namozi vaqti kirdi.
+v154.ogg	Asr namozi vaqti kirdi.
+v155.ogg	Shom namozi vaqti kirdi.
+v156.ogg	Xufton namozi vaqti kirdi.
+v157.ogg	Ertaga kunduzi havo harorati minus qirq daraja.
+v158.ogg	Ertaga kunduzi havo harorati minus o'ttiz to'qqiz daraja.
+v159.ogg	Ertaga kunduzi havo harorati minus o'ttiz sakkiz daraja.
+v160.ogg	Ertaga kunduzi havo harorati minus o'ttiz yetti daraja.
+v161.ogg	Ertaga kunduzi havo harorati minus o'ttiz olti daraja.
+v162.ogg	Ertaga kunduzi havo harorati minus o'ttiz besh daraja.
+v163.ogg	Ertaga kunduzi havo harorati minus o'ttiz to'rt daraja.
+v164.ogg	Ertaga kunduzi havo harorati minus o'ttiz uch daraja.
+v165.ogg	Ertaga kunduzi havo harorati minus o'ttiz ikki daraja.
+v166.ogg	Ertaga kunduzi havo harorati minus o'ttiz bir daraja.
+v167.ogg	Ertaga kunduzi havo harorati minus o'ttiz daraja.
+v168.ogg	Ertaga kunduzi havo harorati minus yigirma to'qqiz daraja.
+v169.ogg	Ertaga kunduzi havo harorati minus yigirma sakkiz daraja.
+v170.ogg	Ertaga kunduzi havo harorati minus yigirma yetti daraja.
+v171.ogg	Ertaga kunduzi havo harorati minus yigirma olti daraja.
+v172.ogg	Ertaga kunduzi havo harorati minus yigirma besh daraja.
+v173.ogg	Ertaga kunduzi havo harorati minus yigirma to'rt daraja.
+v174.ogg	Ertaga kunduzi havo harorati minus yigirma uch daraja.
+v175.ogg	Ertaga kunduzi havo harorati minus yigirma ikki daraja.
+v176.ogg	Ertaga kunduzi havo harorati minus yigirma bir daraja.
+v177.ogg	Ertaga kunduzi havo harorati minus yigirma daraja.
+v178.ogg	Ertaga kunduzi havo harorati minus o'n to'qqiz daraja.
+v179.ogg	Ertaga kunduzi havo harorati minus o'n sakkiz daraja.
+v180.ogg	Ertaga kunduzi havo harorati minus o'n yetti daraja.
+v181.ogg	Ertaga kunduzi havo harorati minus o'n olti daraja.
+v182.ogg	Ertaga kunduzi havo harorati minus o'n besh daraja.
+v183.ogg	Ertaga kunduzi havo harorati minus o'n to'rt daraja.
+v184.ogg	Ertaga kunduzi havo harorati minus o'n uch daraja.
+v185.ogg	Ertaga kunduzi havo harorati minus o'n ikki daraja.
+v186.ogg	Ertaga kunduzi havo harorati minus o'n bir daraja.
+v187.ogg	Ertaga kunduzi havo harorati minus o'n daraja.
+v188.ogg	Ertaga kunduzi havo harorati minus to'qqiz daraja.
+v189.ogg	Ertaga kunduzi havo harorati minus sakkiz daraja.
+v190.ogg	Ertaga kunduzi havo harorati minus yetti daraja.
+v191.ogg	Ertaga kunduzi havo harorati minus olti daraja.
+v192.ogg	Ertaga kunduzi havo harorati minus besh daraja.
+v193.ogg	Ertaga kunduzi havo harorati minus to'rt daraja.
+v194.ogg	Ertaga kunduzi havo harorati minus uch daraja.
+v195.ogg	Ertaga kunduzi havo harorati minus ikki daraja.
+v196.ogg	Ertaga kunduzi havo harorati minus bir daraja.
+v197.ogg	Ertaga kunduzi havo harorati nol daraja.
+v198.ogg	Ertaga kunduzi havo harorati bir daraja.
+v199.ogg	Ertaga kunduzi havo harorati ikki daraja.
+v200.ogg	Ertaga kunduzi havo harorati uch daraja.
+v201.ogg	Ertaga kunduzi havo harorati to'rt daraja.
+v202.ogg	Ertaga kunduzi havo harorati besh daraja.
+v203.ogg	Ertaga kunduzi havo harorati olti daraja.
+v204.ogg	Ertaga kunduzi havo harorati yetti daraja.
+v205.ogg	Ertaga kunduzi havo harorati sakkiz daraja.
+v206.ogg	Ertaga kunduzi havo harorati to'qqiz daraja.
+v207.ogg	Ertaga kunduzi havo harorati o'n daraja.
+v208.ogg	Ertaga kunduzi havo harorati o'n bir daraja.
+v209.ogg	Ertaga kunduzi havo harorati o'n ikki daraja.
+v210.ogg	Ertaga kunduzi havo harorati o'n uch daraja.
+v211.ogg	Ertaga kunduzi havo harorati o'n to'rt daraja.
+v212.ogg	Ertaga kunduzi havo harorati o'n besh daraja.
+v213.ogg	Ertaga kunduzi havo harorati o'n olti daraja.
+v214.ogg	Ertaga kunduzi havo harorati o'n yetti daraja.
+v215.ogg	Ertaga kunduzi havo harorati o'n sakkiz daraja.
+v216.ogg	Ertaga kunduzi havo harorati o'n to'qqiz daraja.
+v217.ogg	Ertaga kunduzi havo harorati yigirma daraja.
+v218.ogg	Ertaga kunduzi havo harorati yigirma bir daraja.
+v219.ogg	Ertaga kunduzi havo harorati yigirma ikki daraja.
+v220.ogg	Ertaga kunduzi havo harorati yigirma uch daraja.
+v221.ogg	Ertaga kunduzi havo harorati yigirma to'rt daraja.
+v222.ogg	Ertaga kunduzi havo harorati yigirma besh daraja.
+v223.ogg	Ertaga kunduzi havo harorati yigirma olti daraja.
+v224.ogg	Ertaga kunduzi havo harorati yigirma yetti daraja.
+v225.ogg	Ertaga kunduzi havo harorati yigirma sakkiz daraja.
+v226.ogg	Ertaga kunduzi havo harorati yigirma to'qqiz daraja.
+v227.ogg	Ertaga kunduzi havo harorati o'ttiz daraja.
+v228.ogg	Ertaga kunduzi havo harorati o'ttiz bir daraja.
+v229.ogg	Ertaga kunduzi havo harorati o'ttiz ikki daraja.
+v230.ogg	Ertaga kunduzi havo harorati o'ttiz uch daraja.
+v231.ogg	Ertaga kunduzi havo harorati o'ttiz to'rt daraja.
+v232.ogg	Ertaga kunduzi havo harorati o'ttiz besh daraja.
+v233.ogg	Ertaga kunduzi havo harorati o'ttiz olti daraja.
+v234.ogg	Ertaga kunduzi havo harorati o'ttiz yetti daraja.
+v235.ogg	Ertaga kunduzi havo harorati o'ttiz sakkiz daraja.
+v236.ogg	Ertaga kunduzi havo harorati o'ttiz to'qqiz daraja.
+v237.ogg	Ertaga kunduzi havo harorati qirq daraja.
+v238.ogg	Ertaga kunduzi havo harorati qirq bir daraja.
+v239.ogg	Ertaga kunduzi havo harorati qirq ikki daraja.
+v240.ogg	Ertaga kunduzi havo harorati qirq uch daraja.
+v241.ogg	Ertaga kunduzi havo harorati qirq to'rt daraja.
+v242.ogg	Ertaga kunduzi havo harorati qirq besh daraja.
+v243.ogg	Ertaga kunduzi havo harorati qirq olti daraja.
+v244.ogg	Ertaga kunduzi havo harorati qirq yetti daraja.
+v245.ogg	Ertaga kunduzi havo harorati qirq sakkiz daraja.
+v246.ogg	Ertaga kunduzi havo harorati qirq to'qqiz daraja.
+v247.ogg	Ertaga kunduzi havo harorati ellik daraja.
+v248.ogg	Kechasi minus qirq daraja.
+v249.ogg	Kechasi minus o'ttiz to'qqiz daraja.
+v250.ogg	Kechasi minus o'ttiz sakkiz daraja.
+v251.ogg	Kechasi minus o'ttiz yetti daraja.
+v252.ogg	Kechasi minus o'ttiz olti daraja.
+v253.ogg	Kechasi minus o'ttiz besh daraja.
+v254.ogg	Kechasi minus o'ttiz to'rt daraja.
+v255.ogg	Kechasi minus o'ttiz uch daraja.
+v256.ogg	Kechasi minus o'ttiz ikki daraja.
+v257.ogg	Kechasi minus o'ttiz bir daraja.
+v258.ogg	Kechasi minus o'ttiz daraja.
+v259.ogg	Kechasi minus yigirma to'qqiz daraja.
+v260.ogg	Kechasi minus yigirma sakkiz daraja.
+v261.ogg	Kechasi minus yigirma yetti daraja.
+v262.ogg	Kechasi minus yigirma olti daraja.
+v263.ogg	Kechasi minus yigirma besh daraja.
+v264.ogg	Kechasi minus yigirma to'rt daraja.
+v265.ogg	Kechasi minus yigirma uch daraja.
+v266.ogg	Kechasi minus yigirma ikki daraja.
+v267.ogg	Kechasi minus yigirma bir daraja.
+v268.ogg	Kechasi minus yigirma daraja.
+v269.ogg	Kechasi minus o'n to'qqiz daraja.
+v270.ogg	Kechasi minus o'n sakkiz daraja.
+v271.ogg	Kechasi minus o'n yetti daraja.
+v272.ogg	Kechasi minus o'n olti daraja.
+v273.ogg	Kechasi minus o'n besh daraja.
+v274.ogg	Kechasi minus o'n to'rt daraja.
+v275.ogg	Kechasi minus o'n uch daraja.
+v276.ogg	Kechasi minus o'n ikki daraja.
+v277.ogg	Kechasi minus o'n bir daraja.
+v278.ogg	Kechasi minus o'n daraja.
+v279.ogg	Kechasi minus to'qqiz daraja.
+v280.ogg	Kechasi minus sakkiz daraja.
+v281.ogg	Kechasi minus yetti daraja.
+v282.ogg	Kechasi minus olti daraja.
+v283.ogg	Kechasi minus besh daraja.
+v284.ogg	Kechasi minus to'rt daraja.
+v285.ogg	Kechasi minus uch daraja.
+v286.ogg	Kechasi minus ikki daraja.
+v287.ogg	Kechasi minus bir daraja.
+v288.ogg	Kechasi nol daraja.
+v289.ogg	Kechasi bir daraja.
+v290.ogg	Kechasi ikki daraja.
+v291.ogg	Kechasi uch daraja.
+v292.ogg	Kechasi to'rt daraja.
+v293.ogg	Kechasi besh daraja.
+v294.ogg	Kechasi olti daraja.
+v295.ogg	Kechasi yetti daraja.
+v296.ogg	Kechasi sakkiz daraja.
+v297.ogg	Kechasi to'qqiz daraja.
+v298.ogg	Kechasi o'n daraja.
+v299.ogg	Kechasi o'n bir daraja.
+v300.ogg	Kechasi o'n ikki daraja.
+v301.ogg	Kechasi o'n uch daraja.
+v302.ogg	Kechasi o'n to'rt daraja.
+v303.ogg	Kechasi o'n besh daraja.
+v304.ogg	Kechasi o'n olti daraja.
+v305.ogg	Kechasi o'n yetti daraja.
+v306.ogg	Kechasi o'n sakkiz daraja.
+v307.ogg	Kechasi o'n to'qqiz daraja.
+v308.ogg	Kechasi yigirma daraja.
+v309.ogg	Kechasi yigirma bir daraja.
+v310.ogg	Kechasi yigirma ikki daraja.
+v311.ogg	Kechasi yigirma uch daraja.
+v312.ogg	Kechasi yigirma to'rt daraja.
+v313.ogg	Kechasi yigirma besh daraja.
+v314.ogg	Kechasi yigirma olti daraja.
+v315.ogg	Kechasi yigirma yetti daraja.
+v316.ogg	Kechasi yigirma sakkiz daraja.
+v317.ogg	Kechasi yigirma to'qqiz daraja.
+v318.ogg	Kechasi o'ttiz daraja.
+v319.ogg	Kechasi o'ttiz bir daraja.
+v320.ogg	Kechasi o'ttiz ikki daraja.
+v321.ogg	Kechasi o'ttiz uch daraja.
+v322.ogg	Kechasi o'ttiz to'rt daraja.
+v323.ogg	Kechasi o'ttiz besh daraja.
+v324.ogg	Kechasi o'ttiz olti daraja.
+v325.ogg	Kechasi o'ttiz yetti daraja.
+v326.ogg	Kechasi o'ttiz sakkiz daraja.
+v327.ogg	Kechasi o'ttiz to'qqiz daraja.
+v328.ogg	Kechasi qirq daraja.
+v329.ogg	Kechasi qirq bir daraja.
+v330.ogg	Kechasi qirq ikki daraja.
+v331.ogg	Kechasi qirq uch daraja.
+v332.ogg	Kechasi qirq to'rt daraja.
+v333.ogg	Kechasi qirq besh daraja.
+v334.ogg	Kechasi qirq olti daraja.
+v335.ogg	Kechasi qirq yetti daraja.
+v336.ogg	Kechasi qirq sakkiz daraja.
+v337.ogg	Kechasi qirq to'qqiz daraja.
+v338.ogg	Kechasi ellik daraja.
+v339.ogg	Ertaga havo ochiq va quyoshli bo'ladi.
+v340.ogg	Ertaga havo qisman bulutli bo'ladi.
+v341.ogg	Ertaga havo bulutli bo'ladi.
+v342.ogg	Ertaga tuman tushishi mumkin, ehtiyot bo'ling.
+v343.ogg	Ertaga yomg'ir yog'ishi kutilmoqda, soyabonni unutmang.
+v344.ogg	Ertaga qor yog'ishi kutilmoqda.
+v345.ogg	Ertaga momaqaldiroq bo'lishi mumkin.
+v346.ogg	Juda sovuq bo'ladi, bolalarni qalin kiyintiring.
+v347.ogg	Sovuq bo'ladi, bolalarni issiq kiyintiring.
+v348.ogg	Juda issiq bo'ladi, ko'proq suv iching.
+v349.ogg	Ob-havo ma'lumoti hali yuklanmadi. Internetni tekshiring.
