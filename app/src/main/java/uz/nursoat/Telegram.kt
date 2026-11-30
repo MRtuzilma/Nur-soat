@@ -13,7 +13,11 @@ import java.net.URLEncoder
  * Telegram bot: internet orqali istalgan joydan boshqarish.
  * Server kerak emas — telefon o'zi Telegram'dan xabarlarni so'rab turadi (long polling).
  */
-class TgBot(private val token: String, private val onMsg: (Long, String) -> Unit) {
+class TgBot(
+    private val token: String,
+    private val onMsg: (Long, String) -> Unit,
+    private val onVoice: (Long, String, String) -> Unit
+) {
     @Volatile private var running = false
     private var offset = 0L
     private val main = Handler(Looper.getMainLooper())
@@ -89,7 +93,15 @@ class TgBot(private val token: String, private val onMsg: (Long, String) -> Unit
                     val m = u.optJSONObject("message") ?: continue
                     val chat = m.getJSONObject("chat").getLong("id")
                     val text = m.optString("text", "")
-                    if (text.isNotEmpty()) main.post { onMsg(chat, text) }
+                    // Ovozli xabar yoki audio fayl
+                    val v = m.optJSONObject("voice") ?: m.optJSONObject("audio")
+                    if (v != null) {
+                        val fid = v.optString("file_id", "")
+                        val mime = v.optString("mime_type", "audio/ogg")
+                        if (fid.isNotEmpty()) main.post { onVoice(chat, fid, mime) }
+                    } else if (text.isNotEmpty()) {
+                        main.post { onMsg(chat, text) }
+                    }
                 }
             } catch (e: Exception) {
                 State.tgStatus = "Internet yo'q, qayta urinilmoqda…"
@@ -101,6 +113,27 @@ class TgBot(private val token: String, private val onMsg: (Long, String) -> Unit
                     } catch (x: Exception) { }
                 }
             }
+        }
+    }
+
+    /** Telegram'dagi faylni yuklab olish (chaqiruvchi oqimda) */
+    fun download(fileId: String, dest: java.io.File): Boolean {
+        return try {
+            val r = get("getFile", "file_id=" + URLEncoder.encode(fileId, "UTF-8"), 15)
+            val path = r.optJSONObject("result")?.optString("file_path", "") ?: ""
+            if (path.isEmpty()) return false
+            val c = URL("https://api.telegram.org/file/bot$token/$path").openConnection() as HttpURLConnection
+            c.connectTimeout = 15000
+            c.readTimeout = 60000
+            try {
+                if (c.responseCode != 200) return false
+                c.inputStream.use { inp -> dest.outputStream().use { inp.copyTo(it) } }
+            } finally {
+                c.disconnect()
+            }
+            dest.length() > 0
+        } catch (e: Exception) {
+            false
         }
     }
 

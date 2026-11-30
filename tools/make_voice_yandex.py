@@ -43,7 +43,7 @@ def synth(text, role):
     body = {
         "text": text,
         "hints": hints,
-        "outputAudioSpec": {"containerAudio": {"containerAudioType": "OGG_OPUS"}},
+        "outputAudioSpec": {"containerAudio": {"containerAudioType": "MP3"}},
         "loudnessNormalizationType": "LUFS",
     }
     req = urllib.request.Request(URL, data=json.dumps(body).encode("utf-8"), method="POST")
@@ -84,7 +84,7 @@ for n, ph in enumerate(PHRASES, 1):
             print("Xato:", e, flush=True); time.sleep(3 * (attempt + 1))
     else:
         sys.exit("Yozib bo'lmadi: " + ph)
-    name = "v%03d.ogg" % n
+    name = "v%03d.mp3" % n
     open(os.path.join(OUT, name), "wb").write(audio)
     index[key(ph)] = name
     report.append((name, ph))

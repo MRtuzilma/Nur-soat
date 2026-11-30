@@ -48,6 +48,8 @@ class MainActivity : Activity() {
     private lateinit var glowBg: View
     private lateinit var clock: GlowClockView
     private lateinit var dateTv: TextView
+    private lateinit var bottomRow: LinearLayout
+    private lateinit var sepTv: TextView
     private lateinit var camTv: TextView
     private var camAsked = false
     private lateinit var gear: TextView
@@ -202,36 +204,34 @@ class MainActivity : Activity() {
             setMargins(dp(10), dp(10), dp(10), dp(44))
         })
 
+        // Namoz: sana qatorida, soat ostida (soatga xalaqit bermaydi)
+        pray = LinearLayout(this)
+        pray.orientation = LinearLayout.HORIZONTAL
+        pray.gravity = Gravity.CENTER_VERTICAL
+        prayIcon = ImageView(this)
+        prayIcon.scaleType = ImageView.ScaleType.FIT_CENTER
+        pray.addView(prayIcon, lp(dp(24), dp(24)))
+        prayName = tv(20f, Util.colors[0], "sans-serif-light")
+        prayName.letterSpacing = 0.04f
+        pray.addView(prayName, lp(WRAP, WRAP).apply { leftMargin = dp(6) })
+        prayUntil = tv(12f, 0x00FFFFFF)
+        pray.visibility = View.GONE
+
         // Soat ostida kichik sana — soat rangida, nursiz
         dateTv = tv(20f, Util.colors[0], "sans-serif-light")
         dateTv.letterSpacing = 0.08f
         dateTv.gravity = Gravity.CENTER
-        root.addView(dateTv, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply {
+        bottomRow = LinearLayout(this)
+        bottomRow.orientation = LinearLayout.HORIZONTAL
+        bottomRow.gravity = Gravity.CENTER_VERTICAL
+        bottomRow.addView(dateTv, lp(WRAP, WRAP))
+        sepTv = tv(20f, Util.colors[0], "sans-serif-light")
+        sepTv.text = "   \u00B7   "
+        sepTv.visibility = View.GONE
+        bottomRow.addView(sepTv, lp(WRAP, WRAP))
+        bottomRow.addView(pray, lp(WRAP, WRAP))
+        root.addView(bottomRow, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply {
             setMargins(dp(10), dp(4), dp(10), dp(14))
-        })
-
-        // Chap yuqori burchak: hozirgi namoz va u qachongacha
-        pray = LinearLayout(this)
-        pray.orientation = LinearLayout.HORIZONTAL
-        pray.gravity = Gravity.CENTER_VERTICAL
-        pray.setPadding(dp(10), dp(8), dp(14), dp(8))
-        pray.background = GradientDrawable().apply {
-            cornerRadius = dp(16).toFloat()
-            setColor(0x1AFFFFFF)
-        }
-        prayIcon = ImageView(this)
-        prayIcon.scaleType = ImageView.ScaleType.FIT_CENTER
-        pray.addView(prayIcon, lp(dp(34), dp(34)))
-        val pcol = LinearLayout(this)
-        pcol.orientation = LinearLayout.VERTICAL
-        prayName = tv(16f, 0xEEFFFFFF.toInt(), "sans-serif-medium")
-        prayUntil = tv(13f, 0x99FFFFFF.toInt())
-        pcol.addView(prayName, lp(WRAP, WRAP))
-        pcol.addView(prayUntil, lp(WRAP, WRAP).apply { topMargin = dp(2) })
-        pray.addView(pcol, lp(WRAP, WRAP).apply { leftMargin = dp(8) })
-        pray.visibility = View.GONE
-        root.addView(pray, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.TOP or Gravity.START).apply {
-            setMargins(dp(14), dp(14), dp(14), dp(14))
         })
 
         card = buildCard()
@@ -472,7 +472,17 @@ class MainActivity : Activity() {
         dateTv.setTextColor(Util.mix(accent, 0xFFFFFFFF.toInt(), 0.25f))
         val dmx = resources.displayMetrics
         val shortSide = minOf(dmx.widthPixels, dmx.heightPixels).toFloat()
-        dateTv.setTextSize(TypedValue.COMPLEX_UNIT_PX, (shortSide * 0.055f).coerceIn(dp(16).toFloat(), dp(34).toFloat()))
+        val dsz = (shortSide * 0.05f).coerceIn(dp(15).toFloat(), dp(30).toFloat())
+        dateTv.setTextSize(TypedValue.COMPLEX_UNIT_PX, dsz)
+        sepTv.setTextSize(TypedValue.COMPLEX_UNIT_PX, dsz)
+        prayName.setTextSize(TypedValue.COMPLEX_UNIT_PX, dsz)
+        val dcol = Util.mix(accent, 0xFFFFFFFF.toInt(), 0.25f)
+        sepTv.setTextColor(Util.withAlpha(dcol, 0x88))
+        prayName.setTextColor(Util.withAlpha(dcol, 0xDD))
+        val icl = prayIcon.layoutParams as LinearLayout.LayoutParams
+        icl.width = (dsz * 1.35f).toInt()
+        icl.height = (dsz * 1.35f).toInt()
+        prayIcon.layoutParams = icl
         val dm = resources.displayMetrics
         val g = GradientDrawable()
         g.gradientType = GradientDrawable.RADIAL_GRADIENT
@@ -543,8 +553,8 @@ class MainActivity : Activity() {
                 // Ekran "kuyib" qolmasligi uchun har daqiqada ozgina siljitish
                 clock.translationX = (rnd.nextInt(dp(16) + 1) - dp(8)).toFloat()
                 clock.translationY = (rnd.nextInt(dp(12) + 1) - dp(6)).toFloat()
-                dateTv.translationX = clock.translationX
-                dateTv.translationY = clock.translationY
+                bottomRow.translationX = clock.translationX
+                bottomRow.translationY = clock.translationY
             } else {
                 clock.translationX = 0f
                 clock.translationY = 0f
@@ -596,43 +606,29 @@ class MainActivity : Activity() {
         if (camTv.visibility != cv) camTv.visibility = cv
     }
 
-    /** Hozirgi namoz: belgisi, nomi va qachongacha o'qish mumkin */
+    /** Hozirgi namoz: belgisi, nomi va qachongacha o'qish mumkin (sana yonida) */
     private fun updatePrayerBadge(nowMin: Int) {
         val t = State.prayer
         if (!prefs.prayerOn || t == null) {
             pray.visibility = View.GONE
+            sepTv.visibility = View.GONE
             return
         }
         // t: [Bomdod, Quyosh, Peshin, Asr, Shom, Xufton]
-        val icons = intArrayOf(R.drawable.w_sunrise, R.drawable.w_sun, R.drawable.w_sun, R.drawable.w_sun_small_cloud,
-            R.drawable.w_sunset, R.drawable.w_moon)
-        var icon: Int
-        var name: String
-        var until: String
+        val icon: Int
+        val text: String
         when {
-            nowMin >= t[0] && nowMin < t[1] -> {
-                icon = icons[0]; name = "Bomdod namozi"; until = "Quyosh chiqishigacha " + Util.hm(t[1])
-            }
-            nowMin >= t[1] && nowMin < t[2] -> {
-                icon = icons[2]; name = "Keyingi: Peshin"; until = "Peshin vaqti " + Util.hm(t[2])
-            }
-            nowMin >= t[2] && nowMin < t[3] -> {
-                icon = icons[2]; name = "Peshin namozi"; until = "Asrgacha " + Util.hm(t[3])
-            }
-            nowMin >= t[3] && nowMin < t[4] -> {
-                icon = icons[3]; name = "Asr namozi"; until = "Shomgacha " + Util.hm(t[4])
-            }
-            nowMin >= t[4] && nowMin < t[5] -> {
-                icon = icons[4]; name = "Shom namozi"; until = "Xuftongacha " + Util.hm(t[5])
-            }
-            else -> {
-                icon = icons[5]; name = "Xufton namozi"; until = "Bomdodgacha " + Util.hm(t[0])
-            }
+            nowMin >= t[0] && nowMin < t[1] -> { icon = R.drawable.w_sunrise; text = "Bomdod — quyosh chiqishigacha " + Util.hm(t[1]) }
+            nowMin >= t[1] && nowMin < t[2] -> { icon = R.drawable.w_sun; text = "Peshin " + Util.hm(t[2]) + " da" }
+            nowMin >= t[2] && nowMin < t[3] -> { icon = R.drawable.w_sun; text = "Peshin — Asrgacha " + Util.hm(t[3]) }
+            nowMin >= t[3] && nowMin < t[4] -> { icon = R.drawable.w_sun_small_cloud; text = "Asr — Shomgacha " + Util.hm(t[4]) }
+            nowMin >= t[4] && nowMin < t[5] -> { icon = R.drawable.w_sunset; text = "Shom — Xuftongacha " + Util.hm(t[5]) }
+            else -> { icon = R.drawable.w_moon; text = "Xufton — Bomdodgacha " + Util.hm(t[0]) }
         }
         prayIcon.setImageResource(icon)
-        prayName.text = name
-        prayUntil.text = until
+        prayName.text = text
         pray.visibility = View.VISIBLE
+        sepTv.visibility = View.VISIBLE
     }
 
     private fun setKeepOn(on: Boolean) {
@@ -669,9 +665,8 @@ class MainActivity : Activity() {
         }
         val a = if (night) 0.82f else 1f
         if (clock.alpha != a) clock.alpha = a
-        if (dateTv.alpha != a) dateTv.alpha = a
-        val pa = if (night) 0.6f else 0.9f
-        if (pray.alpha != pa) pray.alpha = pa
+        if (bottomRow.alpha != a) bottomRow.alpha = a
+
     }
 
     // ---------------- Ob-havo oynasi ----------------

@@ -210,10 +210,8 @@ class ClockService : Service() {
         }
 
         val texts = ArrayList<String>()
-        if (mm == 0 && prefs.hourlyChime) {
-            texts.add(Uz.hourPhrase(hh))
-            texts.add(Uz.VALUE_TIME)
-        }
+        val hourNow = mm == 0 && prefs.hourlyChime
+        if (hourNow) texts.add(Uz.hourPhrase(hh))
         val every = prefs.cardEvery
         if (every > 0 && nowMin % every == 0) {
             val w = State.weather
@@ -222,6 +220,7 @@ class ClockService : Service() {
                 if (prefs.weatherVoice) texts.addAll(Weather.phraseParts(w))
             }
         }
+        if (hourNow) texts.add(Uz.VALUE_TIME)
         if (texts.isNotEmpty() && !quiet) speaker?.announce(texts, true)
 
         // Ob-havo oynasi chiqishidan 5 daqiqa oldin yangilanadi
@@ -376,7 +375,7 @@ class ClockService : Service() {
         } else if (tg == null || token != tgTokenUsed) {
             tg?.stop()
             State.tgStatus = "Ulanmoqda…"
-            val b = TgBot(token) { chat, text -> onTg(chat, text) }
+            val b = TgBot(token, { chat, text -> onTg(chat, text) }, { chat, fid, mime -> onTgVoice(chat, fid, mime) })
             tg = b
             tgTokenUsed = token
             b.start()
@@ -434,11 +433,39 @@ class ClockService : Service() {
         "\uD83C\uDFA5 /video — 10 soniyalik video\n" +
         "\uD83D\uDCCA /holat — soat, ob-havo, zaryad, namoz\n" +
         "\uD83D\uDC41 /kuzatuv — harakat sezgichni yoqish/o'chirish\n" +
-        "\uD83D\uDDE3 /ayt Matn — soat shu gapni ovoz chiqarib aytadi\n" +
+        "\uD83C\uDF99 Ovozli xabar yuboring — soatdan sizning ovozingiz eshitiladi\n" +
+        "\uD83D\uDCAC /ayt Matn — yozuvni soat ekranida ko'rsatish\n" +
         "\uD83D\uDD0A /ovoz 70 — ovoz balandligi (0–100)\n" +
         "\uD83C\uDF19 /uxlash 21:00 — bolalar uxlash vaqti\n" +
         "\uD83C\uDF05 /uygotish 07:00 — ertalabki uyg'otish\n" +
         "\u2600\uFE0F /obhavo — ob-havoni soatda ko'rsatib aytish"
+
+    /** Egasining ovozli xabarini soat telefonidan eshittirish */
+    private fun onTgVoice(chat: Long, fileId: String, mime: String) {
+        val bot = tg ?: return
+        if (prefs.tgOwner == 0L || chat != prefs.tgOwner) {
+            bot.send(chat, "Ruxsat yo'q. Ulash uchun: /start PIN")
+            return
+        }
+        bot.send(chat, "\uD83C\uDF99 Ovozli xabar qabul qilindi, eshittirilmoqda…")
+        val ext = if (mime.contains("mpeg") || mime.contains("mp3")) ".mp3" else if (mime.contains("mp4") || mime.contains("m4a")) ".m4a" else ".ogg"
+        val f = java.io.File(cacheDir, "ovozli_xabar$ext")
+        Thread {
+            val ok = bot.download(fileId, f)
+            h.post {
+                if (!ok) {
+                    bot.send(chat, "\u26A0\uFE0F Xabarni yuklab bo'lmadi, qayta yuboring.")
+                } else {
+                    showEvent(R.drawable.w_mic, "Ovozli xabar", "Telegram orqali keldi · " + nowHm(), 0xFF8FA8FF.toInt(), 30000L)
+                    speaker?.playFile(f) { played ->
+                        if (played) bot.send(chat, "\u2705 Eshittirildi")
+                        else bot.send(chat, "\u26A0\uFE0F Bu telefon ovozli xabarni o'qiy olmadi. Audio fayl (mp3) qilib yuborib ko'ring.")
+                        State.eventUntil = 0L
+                    }
+                }
+            }
+        }.start()
+    }
 
     private fun onTg(chat: Long, raw: String) {
         val bot = tg ?: return
@@ -464,10 +491,9 @@ class ClockService : Service() {
                 val msg = text.removePrefix("/ayt").trim()
                 if (msg.isEmpty()) bot.send(chat, "Masalan: /ayt Bolalar, ovqat tayyor!")
                 else {
-                    speaker?.applyLanguage()
-                    speaker?.announce(listOf(msg), true)
-                    showEvent(R.drawable.w_sunrise, "Xabar", msg, 0xFF7FB8FF.toInt(), 30000L)
-                    bot.send(chat, "\uD83D\uDDE3 Aytildi: " + msg)
+                    Chime.play()
+                    showEvent(R.drawable.w_mic, "Xabar", msg, 0xFF8FA8FF.toInt(), 60000L)
+                    bot.send(chat, "\uD83D\uDCAC Ekranda ko'rsatildi. O'z ovozingiz eshitilishi uchun ovozli xabar yuboring \uD83C\uDF99")
                 }
             }
             low.startsWith("/rasm") || low.contains("rasm") -> {

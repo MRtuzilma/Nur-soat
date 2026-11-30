@@ -28,7 +28,7 @@ for name in ("VALUE_TIME", "BED_TEXT"):
     add(re.search(name + r' = "([^"]+)"', U).group(1))
 # Harorat
 for t in range(-40, 51):
-    add("Bugun havo " + num(t) + " daraja.")
+    add("Havo " + num(t) + " daraja.")
 # Ob-havo tavsifi
 desc = re.search(r'fun desc\(.*?\n(.*?)\n    }', W, re.S).group(1)
 for s in re.findall(r'"([^"]+)"', desc):

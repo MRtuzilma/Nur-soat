@@ -17,6 +17,9 @@ jobs:
   voice:
     runs-on: ubuntu-latest
     env:
+      AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+      AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
+      AZURE_VOICE: ${{ secrets.AZURE_VOICE }}
       YANDEX_API_KEY: ${{ secrets.YANDEX_API_KEY }}
       YANDEX_FOLDER_ID: ${{ secrets.YANDEX_FOLDER_ID }}
       YANDEX_VOICE: ${{ secrets.YANDEX_VOICE }}
@@ -27,20 +30,25 @@ jobs:
         with:
           python-version: "3.11"
 
+      # 0) Azure kaliti bo'lsa — Madina ovozi
+      - name: Azure Speech (Madina)
+        if: env.AZURE_SPEECH_KEY != ''
+        run: python tools/make_voice_azure.py
+
       # 1) Yandex kaliti bo'lsa — Yulduz ovozi
       - name: Yandex SpeechKit (Yulduz, do'stona)
-        if: env.YANDEX_API_KEY != ''
+        if: env.AZURE_SPEECH_KEY == '' && env.YANDEX_API_KEY != ''
         run: python tools/make_voice_yandex.py
 
       # 2) Kalit bo'lmasa — bepul MMS ovozi
       - name: MMS kutubxonalari
-        if: env.YANDEX_API_KEY == ''
+        if: env.AZURE_SPEECH_KEY == '' && env.YANDEX_API_KEY == ''
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           pip install -q torch --index-url https://download.pytorch.org/whl/cpu
           pip install -q "transformers>=4.40" scipy numpy accelerate
       - name: MMS ovozini yaratish
-        if: env.YANDEX_API_KEY == ''
+        if: env.AZURE_SPEECH_KEY == '' && env.YANDEX_API_KEY == ''
         run: python tools/make_voice.py
 
       - name: Repoga saqlash va APK yig'ishni boshlash

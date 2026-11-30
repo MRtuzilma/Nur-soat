@@ -219,30 +219,22 @@ object Weather {
     fun adviceList(w: WeatherData): List<String> {
         val t = w.feels
         val parts = ArrayList<String>()
-        parts.add(
-            when {
-                t <= -5 -> "Bugun havo juda sovuq. Qalin kiyining, shapka va qo'lqopni unutmang."
-                t <= 5 -> "Bugun havo sovuq. Issiq kiyinishni unutmang."
-                t <= 12 -> "Bugun havo biroz sovuq. Issiq kiyinishni unutmang."
-                t <= 19 -> "Havo salqin. Ustingizga yengil kurtka oling."
-                t <= 27 -> "Havo iliq va yoqimli."
-                t <= 34 -> "Havo issiq. Yengil kiyining va suv ichishni unutmang."
-                else -> "Havo juda issiq. Quyosh ostida uzoq turmang, ko'proq suv iching."
-            }
-        )
-        when (kind(w.code, true)) {
-            K_RAIN -> parts.add("Yomg'ir yog'moqda, soyabon olishni unutmang.")
-            K_SNOW -> parts.add("Qor yog'moqda, yo'llar sirpanchiq bo'lishi mumkin, ehtiyot bo'ling.")
-            K_STORM -> parts.add("Momaqaldiroq bor, iloji bo'lsa uyda qoling.")
-            K_FOG -> parts.add("Tuman tushgan, yo'lda ehtiyot bo'ling.")
-            else -> {
-                val soon = w.hours.take(3).map { kind(it.code, true) }
-                if (soon.contains(K_RAIN) || soon.contains(K_STORM)) {
-                    parts.add("Keyinroq yomg'ir yog'ishi mumkin, soyabon olib chiqing.")
-                } else if (soon.contains(K_SNOW)) {
-                    parts.add("Keyinroq qor yog'ishi mumkin.")
-                }
-            }
+        when {
+            t <= 0 -> parts.add("Havo juda sovuq, qalin kiyinishni unutmang.")
+            t <= 10 -> parts.add("Havo sovuq, issiq kiyinishni unutmang.")
+            t <= 17 -> parts.add("Havo salqin, ustingizga kurtka oling.")
+            t >= 33 -> parts.add("Havo issiq, ko'proq suv iching.")
+            else -> { }
+        }
+        // Yog'ingarchilik: hozir yoki yaqin 6 soatda
+        val now = kind(w.code, true)
+        val soon = w.hours.take(3).map { kind(it.code, true) }
+        when {
+            now == K_SNOW || soon.contains(K_SNOW) -> parts.add("Qor yog'ishi mumkin, yo'llar sirpanchiq bo'ladi.")
+            now == K_STORM || soon.contains(K_STORM) -> parts.add("Momaqaldiroq bo'lishi mumkin, ehtiyot bo'ling.")
+            now == K_RAIN || soon.contains(K_RAIN) -> parts.add("Yomg'ir yog'ishi mumkin, soyabon olishni unutmang.")
+            now == K_FOG -> parts.add("Tuman tushgan, yo'lda ehtiyot bo'ling.")
+            else -> { }
         }
         if (w.wind >= 10.0) parts.add("Kuchli shamol esmoqda.")
         return parts
@@ -282,8 +274,7 @@ object Weather {
     /** Ovozda aytiladigan gaplar (har biri ilova ichidagi yozuvga mos keladi) */
     fun phraseParts(w: WeatherData): List<String> {
         val list = ArrayList<String>()
-        list.add("Bugun havo " + Uz.num(w.temp) + " daraja.")
-        list.add(desc(w.code, w.isDay) + ".")
+        list.add("Havo " + Uz.num(w.temp) + " daraja.")
         list.addAll(adviceList(w))
         return list
     }

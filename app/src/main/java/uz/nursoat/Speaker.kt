@@ -157,7 +157,48 @@ class Speaker(ctx: Context) : TextToSpeech.OnInitListener {
         h.postDelayed({ playAt(texts, 0, pauseMs, my) }, delay)
     }
 
+    /** Ovozli xabar faylini ijro etish (Telegram'dan kelgan) */
+    fun playFile(f: java.io.File, onEnd: (Boolean) -> Unit) {
+        stop()
+        val my = ++gen
+        setVolume()
+        val delay = Chime.play()
+        h.postDelayed({
+            if (my != gen) return@postDelayed
+            var ok = false
+            try {
+                val mp = MediaPlayer()
+                @Suppress("DEPRECATION")
+                mp.setAudioStreamType(AudioManager.STREAM_MUSIC)
+                mp.setDataSource(f.absolutePath)
+                mp.setOnCompletionListener { m ->
+                    m.release()
+                    if (player === m) player = null
+                    onEnd(true)
+                }
+                mp.setOnErrorListener { m, _, _ ->
+                    m.release()
+                    if (player === m) player = null
+                    onEnd(false)
+                    true
+                }
+                mp.prepare()
+                player = mp
+                mp.start()
+                ok = true
+            } catch (e: Exception) { }
+            if (!ok) {
+                // Eski Android: Ogg Opus'ni o'zimiz dekodlaymiz
+                Thread {
+                    val r = OpusPlayer.playBlocking(f)
+                    h.post { onEnd(r) }
+                }.start()
+            }
+        }, delay)
+    }
+
     private fun stop() {
+        OpusPlayer.stop()
         gen++
         ttsNext = null
         try { player?.release() } catch (e: Exception) { }
@@ -170,6 +211,11 @@ class Speaker(ctx: Context) : TextToSpeech.OnInitListener {
         val next = Runnable { h.postDelayed({ playAt(texts, i + 1, pauseMs, my) }, pauseMs) }
         val file = clips[key(texts[i])]
         if (file != null && playClip(file, next, my)) return
+        // Faqat bitta ovoz bo'lishi uchun: ilova ichida yozuvlar bo'lsa, telefon ovoziga o'tmaymiz
+        if (clips.isNotEmpty()) {
+            next.run()
+            return
+        }
         speakTts(texts[i], next)
     }
 
