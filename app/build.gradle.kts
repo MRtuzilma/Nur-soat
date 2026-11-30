@@ -31,6 +31,9 @@ android {
         }
     }
 
+    // Avto Launcher uchun mustaqil modul — kompilyatsiya tekshiruvi uchun shu yerda ham yig'iladi
+    sourceSets["main"].java.srcDir("../modules/obhavo-ovoz")
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
