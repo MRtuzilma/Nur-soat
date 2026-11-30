@@ -1,0 +1,109 @@
+salom_tong	Xayrli tong!
+salom_kun	Xayrli kun!
+salom_kech	Xayrli kech!
+salom_tun	Xayrli tun!
+bugun	Bugun
+kun_1	birinchi
+kun_2	ikkinchi
+kun_3	uchinchi
+kun_4	to'rtinchi
+kun_5	beshinchi
+kun_6	oltinchi
+kun_7	yettinchi
+kun_8	sakkizinchi
+kun_9	to'qqizinchi
+kun_10	o'ninchi
+kun_11	o'n birinchi
+kun_12	o'n ikkinchi
+kun_13	o'n uchinchi
+kun_14	o'n to'rtinchi
+kun_15	o'n beshinchi
+kun_16	o'n oltinchi
+kun_17	o'n yettinchi
+kun_18	o'n sakkizinchi
+kun_19	o'n to'qqizinchi
+kun_20	yigirmanchi
+kun_21	yigirma birinchi
+kun_22	yigirma ikkinchi
+kun_23	yigirma uchinchi
+kun_24	yigirma to'rtinchi
+kun_25	yigirma beshinchi
+kun_26	yigirma oltinchi
+kun_27	yigirma yettinchi
+kun_28	yigirma sakkizinchi
+kun_29	yigirma to'qqizinchi
+kun_30	o'ttizinchi
+kun_31	o'ttiz birinchi
+oy_1	yanvar
+oy_2	fevral
+oy_3	mart
+oy_4	aprel
+oy_5	may
+oy_6	iyun
+oy_7	iyul
+oy_8	avgust
+oy_9	sentyabr
+oy_10	oktyabr
+oy_11	noyabr
+oy_12	dekabr
+obhavo	Ob-havo
+minus	minus
+son_0	nol
+son_1	bir
+son_2	ikki
+son_3	uch
+son_4	to'rt
+son_5	besh
+son_6	olti
+son_7	yetti
+son_8	sakkiz
+son_9	to'qqiz
+son_10	o'n
+son_11	o'n bir
+son_12	o'n ikki
+son_13	o'n uch
+son_14	o'n to'rt
+son_15	o'n besh
+son_16	o'n olti
+son_17	o'n yetti
+son_18	o'n sakkiz
+son_19	o'n to'qqiz
+son_20	yigirma
+son_21	yigirma bir
+son_22	yigirma ikki
+son_23	yigirma uch
+son_24	yigirma to'rt
+son_25	yigirma besh
+son_26	yigirma olti
+son_27	yigirma yetti
+son_28	yigirma sakkiz
+son_29	yigirma to'qqiz
+son_30	o'ttiz
+son_31	o'ttiz bir
+son_32	o'ttiz ikki
+son_33	o'ttiz uch
+son_34	o'ttiz to'rt
+son_35	o'ttiz besh
+son_36	o'ttiz olti
+son_37	o'ttiz yetti
+son_38	o'ttiz sakkiz
+son_39	o'ttiz to'qqiz
+son_40	qirq
+son_41	qirq bir
+son_42	qirq ikki
+son_43	qirq uch
+son_44	qirq to'rt
+son_45	qirq besh
+gradus	gradus.
+m_juda_sovuq	Havo juda sovuq, issiq kiyinib yuring.
+m_sovuq	Havo sovuq, issiqroq kiyinib yuring.
+m_salqin	Havo salqin, ustingizga qalinroq kiyim oling.
+m_iliq	Havo iliq va yoqimli.
+m_issiq	Havo issiq, ko'proq suv iching.
+m_juda_issiq	Havo juda issiq, ko'proq suv iching.
+o_qor	Bugun qor yog'ishi mumkin, yo'lda ehtiyot bo'ling.
+o_yomgir	Bugun yomg'ir yog'ishi mumkin, yo'lda ehtiyot bo'ling.
+o_momaqaldiroq	Bugun momaqaldiroq bo'lishi mumkin, ehtiyot bo'ling.
+o_tuman	Yo'lda tuman bor, ehtiyot bo'lib haydang.
+o_muz	Yo'llar sirpanchiq bo'lishi mumkin, ehtiyot bo'ling.
+oqyol	Oq yo'l!
