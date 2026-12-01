@@ -15,7 +15,7 @@ import java.net.URLEncoder
  */
 class TgBot(
     private val token: String,
-    private val onMsg: (Long, String) -> Unit,
+    private val onMsg: (Long, String, String) -> Unit,
     private val onVoice: (Long, String, String) -> Unit
 ) {
     @Volatile private var running = false
@@ -61,7 +61,8 @@ class TgBot(
             try {
                 val me = get("getMe", "", 15)
                 if (me.optBoolean("ok")) {
-                    State.tgStatus = "Ulangan: @" + me.getJSONObject("result").optString("username")
+                    State.tgBotName = me.getJSONObject("result").optString("username")
+                    State.tgStatus = "Ulangan: @" + State.tgBotName
                     break
                 } else if (me.optInt("error_code") == 401 || me.optInt("error_code") == 404) {
                     State.tgStatus = "Token noto'g'ri"
@@ -100,7 +101,9 @@ class TgBot(
                         val mime = v.optString("mime_type", "audio/ogg")
                         if (fid.isNotEmpty()) main.post { onVoice(chat, fid, mime) }
                     } else if (text.isNotEmpty()) {
-                        main.post { onMsg(chat, text) }
+                        val from = m.optJSONObject("from")
+                        val name = ((from?.optString("first_name", "") ?: "") + " " + (from?.optString("last_name", "") ?: "")).trim()
+                        main.post { onMsg(chat, text, name) }
                     }
                 }
             } catch (e: Exception) {

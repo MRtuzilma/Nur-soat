@@ -41,6 +41,7 @@ class SettingsActivity : Activity() {
     private lateinit var voiceTv: TextView
     private lateinit var adminBtn: Button
     private var tgStatusTv: TextView? = null
+    private var pairTv: TextView? = null
     private var gpsSwitch: Switch? = null
     private var accent = Util.colors[0]
 
@@ -57,11 +58,16 @@ class SettingsActivity : Activity() {
                     1 -> "  (qizigan)"
                     else -> "  (me'yorda)"
                 }
+            val left = (prefs.tgPairUntil - System.currentTimeMillis()) / 1000
+            pairTv?.text = if (left > 0) "Kutilmoqda… " + (left / 60) + ":" + Util.two((left % 60).toInt()) +
+                "\nTelefoningizda botni oching va START ni bosing" +
+                (if (State.tgBotName.isNotEmpty()) "\nt.me/" + State.tgBotName else "")
+            else if (prefs.tgOwner != 0L) "\u2705 Telegram ulangan" else ""
             tgStatusTv?.text = "Holat: " + State.tgStatus +
-                (if (prefs.tgOwner != 0L) " · egasi bog'langan ✓" else if (prefs.tgToken.isNotEmpty()) " · «Ulash kodini olish» ni bosing" else "") +
+                (if (prefs.tgOwner != 0L) " · egasi bog'langan ✓" else if (prefs.tgToken.isNotEmpty()) " · «Telegram'ni ulash» ni bosing" else "") +
                 (if (State.camError.isNotEmpty()) "\nKamera: " + State.camError else "")
             voiceTv.text = "Ovoz: Madina (ilova ichida, internet kerak emas)"
-            h.postDelayed(this, 2000L)
+            h.postDelayed(this, 1000L)
         }
     }
 
@@ -477,7 +483,7 @@ class SettingsActivity : Activity() {
         tgb.addView(tgStatusTv, lp(MATCH, WRAP).apply { topMargin = dp(4) })
         note(tgb, "1) Telegram'da @BotFather ga /newbot yozing va botga nom bering.\n" +
             "2) BotFather bergan tokenni shu yerga qo'ying va «Saqlash» ni bosing.\n" +
-            "3) «Ulash kodini olish» ni bosing va botingizga /start KOD deb yozing (kod 10 daqiqa amal qiladi).")
+            "3) «Telegram'ni ulash» ni bosing, keyin 3 daqiqa ichida o'z telefoningizda botni ochib START tugmasini bosing. Tamom!")
         val trow = LinearLayout(this)
         trow.orientation = LinearLayout.HORIZONTAL
         trow.gravity = Gravity.CENTER_VERTICAL
@@ -505,7 +511,7 @@ class SettingsActivity : Activity() {
                 tok.setText("")
                 tok.hint = "Token saqlangan ✓"
                 reload()
-                toast("Saqlandi. Endi «Ulash kodini olish» tugmasini bosing.")
+                toast("Saqlandi. Endi «Telegram'ni ulash» tugmasini bosing.")
                 if (Build.VERSION.SDK_INT >= 23 && checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
                     requestPermissions(arrayOf(Manifest.permission.CAMERA), 8)
                 }
@@ -513,18 +519,15 @@ class SettingsActivity : Activity() {
         }
         trow.addView(save, lp(WRAP, dp(60)).apply { leftMargin = dp(6) })
         tgb.addView(trow, lp(MATCH, WRAP).apply { topMargin = dp(8); bottomMargin = dp(6) })
-        val pairTv = tv(22f, Neu.ACCENT, "sans-serif-medium")
-        pairTv.gravity = Gravity.CENTER
-        val ac = prefs.activePairCode()
-        pairTv.text = if (ac.isNotEmpty()) "/start $ac" else ""
+        pairTv = tv(17f, Neu.ACCENT, "sans-serif-medium")
+        pairTv?.gravity = Gravity.CENTER
         tgb.addView(pairTv, lp(MATCH, WRAP).apply { topMargin = dp(6) })
-        button(tgb, "\uD83D\uDD11  Ulash kodini olish") {
+        button(tgb, "\uD83D\uDD17  Telegram'ni ulash") {
             if (prefs.tgToken.isEmpty()) {
                 toast("Avval bot tokenini saqlang")
             } else {
-                val c = prefs.newPairCode()
-                pairTv.text = "/start $c"
-                toast("Botingizga /start $c deb yozing (10 daqiqa ichida)")
+                prefs.startPairing()
+                toast("Endi telefoningizda botni oching va START ni bosing")
             }
         }
         subTitle(tgb, "Kamera")
@@ -538,7 +541,7 @@ class SettingsActivity : Activity() {
         }
         button(tgb, "Telegram bog'lanishini uzish") {
             prefs.tgOwner = 0L
-            toast("Uzildi. Qayta ulash uchun «Ulash kodini olish» ni bosing")
+            toast("Uzildi. Qayta ulash uchun «Telegram'ni ulash» ni bosing")
         }
 
         // ---------- 8. Wi-Fi orqali ----------

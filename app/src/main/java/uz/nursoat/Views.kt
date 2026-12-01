@@ -337,40 +337,44 @@ class StarsView(ctx: Context) : View(ctx) {
     }
 }
 
-/** Neumorfik (yumshoq soyali, bo'rtib chiqqan yoki botiq) fon — BT Ekran uslubi, oq fonda */
+/**
+ * Neumorfik (yumshoq soyali, bo'rtib chiqqan yoki botiq) fon — BT Ekran uslubi, oq fonda.
+ * Soya bir marta kichik rasmga chiziladi va 9 bo'lakka bo'linib cho'ziladi —
+ * katta bo'limlarda ham xotira kam sarflanadi va istalgan qurilmada to'g'ri chiziladi.
+ */
 class NeuDrawable(
     private val radius: Float,
     private val inset: Boolean,
     private val depth: Float,
     private val fillColor: Int = Neu.BG
 ) : android.graphics.drawable.Drawable() {
-    private val light = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val dark = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val pad = if (inset) depth * 0.4f else depth * 2.2f
+    private val corner = Math.ceil((radius + pad + depth).toDouble()).toInt() + 1
+    private val tile: Bitmap = makeTile()
+    private val bp = Paint(Paint.FILTER_BITMAP_FLAG)
 
-    init {
+    private fun makeTile(): Bitmap {
+        val size = corner * 2 + 1
+        val b = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val c = Canvas(b)
+        val light = Paint(Paint.ANTI_ALIAS_FLAG)
+        val dark = Paint(Paint.ANTI_ALIAS_FLAG)
+        val fill = Paint(Paint.ANTI_ALIAS_FLAG)
         light.color = Neu.LIGHT
         dark.color = Neu.DARK
         fill.color = fillColor
         light.setMaskFilter(BlurMaskFilter(depth * 1.4f, BlurMaskFilter.Blur.NORMAL))
         dark.setMaskFilter(BlurMaskFilter(depth * 1.4f, BlurMaskFilter.Blur.NORMAL))
-        if (inset) {
-            light.style = Paint.Style.STROKE
-            dark.style = Paint.Style.STROKE
-            light.strokeWidth = depth * 1.6f
-            dark.strokeWidth = depth * 1.6f
-        }
-    }
-
-    override fun draw(c: Canvas) {
-        val b = bounds
-        val pad = if (inset) depth * 0.4f else depth * 2.2f
-        val r = RectF(b.left + pad, b.top + pad, b.right - pad, b.bottom - pad)
+        val r = RectF(pad, pad, size - pad, size - pad)
         if (!inset) {
             c.save(); c.translate(-depth * 0.7f, -depth * 0.7f); c.drawRoundRect(r, radius, radius, light); c.restore()
             c.save(); c.translate(depth * 0.7f, depth * 0.7f); c.drawRoundRect(r, radius, radius, dark); c.restore()
             c.drawRoundRect(r, radius, radius, fill)
         } else {
+            light.style = Paint.Style.STROKE
+            dark.style = Paint.Style.STROKE
+            light.strokeWidth = depth * 1.6f
+            dark.strokeWidth = depth * 1.6f
             c.drawRoundRect(r, radius, radius, fill)
             val clip = Path()
             clip.addRoundRect(r, radius, radius, Path.Direction.CW)
@@ -379,6 +383,33 @@ class NeuDrawable(
             c.save(); c.translate(depth * 0.6f, depth * 0.6f); c.drawRoundRect(r, radius, radius, dark); c.restore()
             c.save(); c.translate(-depth * 0.6f, -depth * 0.6f); c.drawRoundRect(r, radius, radius, light); c.restore()
             c.restore()
+        }
+        return b
+    }
+
+    override fun draw(c: Canvas) {
+        val b = bounds
+        val w = b.width()
+        val h = b.height()
+        if (w <= 0 || h <= 0) return
+        val k = corner
+        val n = tile.width
+        // Juda kichik bo'lsa — burchaklarni kichraytiramiz
+        val kx = minOf(k, w / 2)
+        val ky = minOf(k, h / 2)
+        val sx = intArrayOf(0, k, k + 1, n)
+        val sy = intArrayOf(0, k, k + 1, n)
+        val dx = intArrayOf(b.left, b.left + kx, b.right - kx, b.right)
+        val dy = intArrayOf(b.top, b.top + ky, b.bottom - ky, b.bottom)
+        val src = Rect()
+        val dst = Rect()
+        for (iy in 0..2) {
+            for (ix in 0..2) {
+                if (dx[ix + 1] <= dx[ix] || dy[iy + 1] <= dy[iy]) continue
+                src.set(sx[ix], sy[iy], sx[ix + 1], sy[iy + 1])
+                dst.set(dx[ix], dy[iy], dx[ix + 1], dy[iy + 1])
+                c.drawBitmap(tile, src, dst, bp)
+            }
         }
     }
 
@@ -399,9 +430,8 @@ object Neu {
     val GREEN = 0xFF2E9B62.toInt()
     val ORANGE = 0xFFD9822B.toInt()
 
-    /** Ko'rinishga neumorfik fon berish (blur uchun dasturiy qatlam kerak) */
+    /** Ko'rinishga neumorfik fon berish (alohida qatlam kerak emas) */
     fun apply(v: View, radiusPx: Float, inset: Boolean, depthPx: Float, fill: Int = BG) {
-        v.setLayerType(View.LAYER_TYPE_SOFTWARE, null)
         v.background = NeuDrawable(radiusPx, inset, depthPx, fill)
     }
 }

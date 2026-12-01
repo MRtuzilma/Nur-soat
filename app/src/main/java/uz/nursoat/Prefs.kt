@@ -206,6 +206,15 @@ class Prefs(ctx: Context) {
         get() = p.getLong("tgLock", 0L)
         set(v) { p.edit().putLong("tgLock", v).apply() }
 
+    /** Ulanish oynasini ochish: 3 daqiqa ichida botga START bosgan kishi egasi bo'ladi */
+    fun startPairing() {
+        tgPairUntil = System.currentTimeMillis() + 3 * 60 * 1000L
+        tgFails = 0
+        tgLockUntil = 0L
+    }
+
+    fun pairingOpen(): Boolean = System.currentTimeMillis() < tgPairUntil
+
     /** Yangi ulanish kodini yaratish */
     fun newPairCode(): String {
         val c = (100000 + java.security.SecureRandom().nextInt(900000)).toString()

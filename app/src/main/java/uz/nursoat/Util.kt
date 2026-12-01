@@ -28,6 +28,7 @@ object State {
     @Volatile var prayer: IntArray? = null
     @Volatile var prayerSrc = ""
     @Volatile var tgStatus = "sozlanmagan"
+    @Volatile var tgBotName = ""
     @Volatile var camActive = false
     @Volatile var camError = ""
     /** Masofadan boshqarish serveri holati */

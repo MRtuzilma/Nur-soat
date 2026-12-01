@@ -375,7 +375,7 @@ class ClockService : Service() {
         } else if (tg == null || token != tgTokenUsed) {
             tg?.stop()
             State.tgStatus = "Ulanmoqda…"
-            val b = TgBot(token, { chat, text -> onTg(chat, text) }, { chat, fid, mime -> onTgVoice(chat, fid, mime) })
+            val b = TgBot(token, { chat, text, name -> onTg(chat, text, name) }, { chat, fid, mime -> onTgVoice(chat, fid, mime) })
             tg = b
             tgTokenUsed = token
             b.start()
@@ -466,38 +466,26 @@ class ClockService : Service() {
         }.start()
     }
 
-    private fun onTg(chat: Long, raw: String) {
+    private fun onTg(chat: Long, raw: String, name: String = "") {
         val bot = tg ?: return
         val text = raw.trim()
         val owner = prefs.tgOwner
-        if (text.startsWith("/start")) {
-            val code = text.removePrefix("/start").trim()
-            val now = System.currentTimeMillis()
-            if (owner != 0L && chat == owner) {
-                bot.send(chat, "Siz allaqachon ulangansiz \u2705\n\n" + helpText, true)
-                return
-            }
-            // Ko'p xato urinishdan keyin 1 soat hech qanday ulanish qabul qilinmaydi
-            if (now < prefs.tgLockUntil) return
-            val valid = prefs.activePairCode()
-            if (valid.isNotEmpty() && code == valid) {
+        // Ulanish: soat telefonida «Telegram'ni ulash» bosilgandan keyin 3 daqiqa ichida
+        // botga yozgan (START bosgan) birinchi kishi egasi bo'ladi. Boshqa paytda begonalarga javob yo'q.
+        if (owner == 0L || chat != owner) {
+            if (prefs.pairingOpen()) {
                 prefs.tgOwner = chat
-                prefs.tgPairCode = ""
-                prefs.tgFails = 0
+                prefs.tgPairUntil = 0L
                 State.prefsVersion++
-                bot.send(chat, "Assalomu alaykum! \uD83D\uDC4B\nNur Soat sizga ulandi. Endi uyni shu yerdan boshqarasiz.\n\n" + helpText, true)
-            } else {
-                if (code.isNotEmpty()) {
-                    val f = prefs.tgFails + 1
-                    prefs.tgFails = f
-                    if (f >= 5) {
-                        prefs.tgLockUntil = now + 3600 * 1000L
-                        prefs.tgFails = 0
-                        prefs.tgPairCode = ""
-                    }
-                }
-                bot.send(chat, "Ulash uchun soat telefonidagi Sozlamalar \u2192 Telegram bo'limida «Ulash kodini olish» ni bosing va kodni shunday yuboring:\n/start 123456")
+                val who = if (name.isEmpty()) "Telegram foydalanuvchisi" else name
+                showEvent(R.drawable.w_mic, "Telegram ulandi", "Egasi: " + who, 0xFF7FE3B0.toInt(), 30000L)
+                bot.send(chat, "Assalomu alaykum" + (if (name.isNotEmpty()) ", $name" else "") +
+                    "! \uD83D\uDC4B\nNur Soat sizga ulandi \u2705\n\n" + helpText, true)
             }
+            return
+        }
+        if (text.startsWith("/start")) {
+            bot.send(chat, "Siz ulangansiz \u2705\n\n" + helpText, true)
             return
         }
         // Begona odamlarga hech qanday javob berilmaydi

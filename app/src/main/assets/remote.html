@@ -51,6 +51,15 @@ select{max-width:60%}
 #login input{font-size:34px;width:190px;text-align:center;letter-spacing:.35em;margin:24px 0}
 #app{display:none}
 .logo{width:92px;height:92px;border-radius:28px;margin:0 auto 18px;display:flex;align-items:center;justify-content:center;font-size:44px;background:var(--bg);box-shadow:8px 8px 17px var(--sd),-8px -8px 17px var(--sl)}
+details.card{background:var(--bg);border-radius:24px;margin-top:18px;box-shadow:8px 8px 17px var(--sd),-8px -8px 17px var(--sl);overflow:hidden}
+details.card summary{list-style:none;display:flex;align-items:center;gap:14px;padding:18px 20px;cursor:pointer}
+details.card summary::-webkit-details-marker{display:none}
+.ic{font-size:26px;width:36px;text-align:center}
+.tt{flex:1;display:flex;flex-direction:column}.tt b{font-size:18px;font-weight:500}.tt small{color:var(--mu);font-size:13px;margin-top:2px}
+.ar{font-size:26px;color:var(--mu);transition:.2s}
+details[open] .ar{transform:rotate(90deg)}
+details.card .body{padding:0 20px 14px}
+.sub2{color:var(--ac);font-weight:600;font-size:12px;letter-spacing:.1em;text-transform:uppercase;margin:22px 0 4px}
 </style>
 </head>
 <body>
@@ -66,123 +75,112 @@ select{max-width:60%}
 
 <div id="app">
   <h1>Nur Soat</h1>
-  <div class="sub">O'zgarishlar darhol soatga yuboriladi</div>
+  <div class="sub">Bo'limni ochish uchun ustiga bosing · o'zgarishlar darhol soatga yuboriladi</div>
   <div class="info" id="info">Yuklanmoqda…</div>
 
-  <div class="sec">Ko'rinish</div>
-  <div class="box">
+  <details class="card">
+    <summary><span class="ic">🕰</span><span class="tt"><b>Soat ko'rinishi</b><small>Rang, soniyalar, 24 soat</small></span><span class="ar">›</span></summary>
+    <div class="body">
     <div class="lab">Soat rangi</div>
     <div class="colors" id="colors"></div>
     <div class="row">Soniyalarni ko'rsatish <label class="sw"><input type="checkbox" data-k="secs"><span></span></label></div>
     <div class="row">24 soatlik format <label class="sw"><input type="checkbox" data-k="h24"><span></span></label></div>
     <div class="row">Ekranni asrash (soat ozgina siljiydi) <label class="sw"><input type="checkbox" data-k="shift"><span></span></label></div>
-  </div>
-
-  <div class="sec">Ekran yorqinligi</div>
-  <div class="box">
+    </div>
+  </details>
+  <details class="card">
+    <summary><span class="ic">☀️</span><span class="tt"><b>Ekran yorqinligi</b><small>Kunduzi va kechasi</small></span><span class="ar">›</span></summary>
+    <div class="body">
     <div class="lab">Kunduzi: <b id="v_dayB"></b>%</div>
     <input type="range" min="5" max="100" data-k="dayB">
     <div class="lab">Kechasi: <b id="v_nightB"></b>%</div>
     <input type="range" min="1" max="60" data-k="nightB">
-    <div class="row">Quyosh botishi bo'yicha <label class="sw"><input type="checkbox" data-k="sun"><span></span></label></div>
     <div class="row">Kechki rejim boshlanishi <input type="time" data-k="nS" data-t="1"></div>
     <div class="row">Kunduzgi rejim boshlanishi <input type="time" data-k="nE" data-t="1"></div>
-  </div>
-
-  <div class="sec">Ovoz</div>
-  <div class="box">
-    <div class="row">Har soatni aytish <label class="sw"><input type="checkbox" data-k="chime"><span></span></label></div>
-    <div class="row">Ob-havo va tavsiyani aytish <label class="sw"><input type="checkbox" data-k="wVoice"><span></span></label></div>
-    <div class="row">Tunda jim turish <label class="sw"><input type="checkbox" data-k="quiet"><span></span></label></div>
-    <div class="row">Jimlik uxlash vaqtidan boshlansin <label class="sw"><input type="checkbox" data-k="qBed"><span></span></label></div>
-    <div class="row">Jimlik boshlanishi <input type="time" data-k="qS" data-t="1"></div>
-    <div class="row">Jimlik tugashi <input type="time" data-k="qE" data-t="1"></div>
+    <div class="row">Vaqt o'rniga quyosh botishi bo'yicha <label class="sw"><input type="checkbox" data-k="sun"><span></span></label></div>
+    </div>
+  </details>
+  <details class="card">
+    <summary><span class="ic">🔊</span><span class="tt"><b>Ovoz</b><small>Balandlik, nimalar aytilsin, tungi jimlik</small></span><span class="ar">›</span></summary>
+    <div class="body">
     <div class="lab">Ovoz balandligi: <b id="v_vol"></b>%</div>
     <input type="range" min="0" max="100" data-k="vol">
-    <div class="row">Ovoz tili
-      <select data-k="voice">
-        <option value="auto">Avto</option><option value="uz">O'zbek</option>
-        <option value="tr">Turk</option><option value="ru">Rus</option>
-      </select>
-    </div>
     <button class="btn" onclick="act('speak')">🔊 Soatni aytib ko'rish</button>
-  </div>
-
-  <div class="sec">Ob-havo</div>
-  <div class="box">
-    <div class="row">Ob-havo oynasi
-      <select data-k="card" data-n="1">
-        <option value="0">O'chiq</option><option value="15">Har 15 daqiqa</option>
-        <option value="30">Har 30 daqiqa</option><option value="60">Har soat</option>
-      </select>
+    <div class="sub2">Nimalar aytilsin</div>
+    <div class="row">Har soatni aytish <label class="sw"><input type="checkbox" data-k="chime"><span></span></label></div>
+    <div class="row">Ob-havo va tavsiyani aytish <label class="sw"><input type="checkbox" data-k="wVoice"><span></span></label></div>
+    <div class="row">Namoz vaqti kirganini aytish <label class="sw"><input type="checkbox" data-k="prayVoice"><span></span></label></div>
+    <div class="row">Zaryadlovchi uzilsa aytish <label class="sw"><input type="checkbox" data-k="chgOn"><span></span></label></div>
+    <div class="sub2">Tungi jimlik</div>
+    <div class="row">Tunda jim turish <label class="sw"><input type="checkbox" data-k="quiet"><span></span></label></div>
+    <div class="row">Jimlik bolalar uxlash vaqtidan boshlansin <label class="sw"><input type="checkbox" data-k="qBed"><span></span></label></div>
+    <div class="row">Jimlik boshlanishi (uxlash vaqti bo'lmasa) <input type="time" data-k="qS" data-t="1"></div>
+    <div class="row">Jimlik tugashi <input type="time" data-k="qE" data-t="1"></div>
+    <div class="row">Bomdod jimlikda ham aytilsin <label class="sw"><input type="checkbox" data-k="prayQuiet"><span></span></label></div>
+    <div class="row">Zaryadlovchi jimlikda ham aytilsin <label class="sw"><input type="checkbox" data-k="chgQuiet"><span></span></label></div>
+    <div class="note">Jimlik paytida faqat bolalar uxlash vaqti va Telegram'dan yuborilgan ovozli xabarlar eshitiladi.</div>
     </div>
-    <div class="lab">Shahar: <b id="city"></b></div>
-    <div class="flex"><input type="text" id="cityIn" placeholder="Masalan: Jizzax"><button class="btn" onclick="findCity()">Topish</button></div>
-    <button class="btn" onclick="act('weather')">☀️ Ob-havoni hozir ko'rsatish</button>
-  </div>
-
-  <div class="sec">Bolalar uxlash vaqti</div>
-  <div class="box">
+  </details>
+  <details class="card">
+    <summary><span class="ic">👶</span><span class="tt"><b>Bolalar</b><small>Uxlash va uyg'otish vaqtlari</small></span><span class="ar">›</span></summary>
+    <div class="body">
+    <div class="sub2">Uxlash vaqti</div>
     <div id="beds"></div>
     <div class="flex"><input type="time" id="bedIn" value="21:00"><button class="btn" onclick="addBed()">+ Qo'shish</button></div>
-    <button class="btn" onclick="act('bed')">🌙 Hozir sinab ko'rish</button>
-  </div>
-
-  <div class="sec">Ertalabki uyg'otish</div>
-  <div class="box">
+    <button class="btn" onclick="act('bed')">🌙 Sinab ko'rish</button>
+    <div class="sub2">Ertalabki uyg'otish</div>
     <div class="row">Uyg'otish <label class="sw"><input type="checkbox" data-k="wakeOn"><span></span></label></div>
     <div class="row">Uyg'otish vaqti <input type="time" data-k="wakeT" data-t="1"></div>
-    <div class="note">«Xayrli tong, bolajonlar! Turish vaqti bo'ldi.» va bugungi ob-havo aytiladi.</div>
-    <button class="btn" onclick="act('morning')">🌅 Hozir sinab ko'rish</button>
-  </div>
-
-  <div class="sec">Namoz vaqtlari</div>
-  <div class="box">
-    <div class="note" id="prayer">—</div>
-    <div class="row">Namoz vaqtini ko'rsatish <label class="sw"><input type="checkbox" data-k="prayOn"><span></span></label></div>
-    <div class="row">islom.uz'dan olish <label class="sw"><input type="checkbox" data-k="prayOnline"><span></span></label></div>
-    <div class="row">Hudud <select data-k="prayRegion" id="regionSel"></select></div>
-    <div class="row">Ovozda aytish <label class="sw"><input type="checkbox" data-k="prayVoice"><span></span></label></div>
-    <div class="row">Jimlik paytida ham aytish (Bomdod) <label class="sw"><input type="checkbox" data-k="prayQuiet"><span></span></label></div>
-    <div class="note">Vaqtlar islom.uz taqvimidan olinadi (oyiga bir marta yuklanib, telefonda saqlanadi). Internet bo'lmasa, shahar bo'yicha hisoblanadi.</div>
-    <button class="btn" onclick="act('prayer')">🕌 Sinab ko'rish</button>
-  </div>
-
-  <div class="sec">Ertangi ob-havo</div>
-  <div class="box">
+    <button class="btn" onclick="act('morning')">🌅 Sinab ko'rish</button>
+    </div>
+  </details>
+  <details class="card">
+    <summary><span class="ic">🌤</span><span class="tt"><b>Ob-havo</b><small>Shahar, oyna, ertangi ob-havo</small></span><span class="ar">›</span></summary>
+    <div class="body">
+    <div class="lab">Shahar: <b id="city"></b></div>
+    <div class="flex"><input type="text" id="cityIn" placeholder="Masalan: Xiva"><button class="btn" onclick="findCity()">Topish</button></div>
+    <div class="row">Ob-havo oynasi <select data-k="card" data-n="1"><option value="0">O'chiq</option><option value="15">Har 15 daqiqa</option><option value="30">Har 30 daqiqa</option><option value="60">Har soat</option></select></div>
+    <button class="btn" onclick="act('weather')">☀️ Ob-havoni hozir ko'rsatish</button>
+    <div class="sub2">Ertangi ob-havo</div>
     <div class="row">Kechqurun aytish <label class="sw"><input type="checkbox" data-k="tmrOn"><span></span></label></div>
     <div class="row">Aytish vaqti <input type="time" data-k="tmrT" data-t="1"></div>
-    <button class="btn" onclick="act('tomorrow')">🌤 Hozir sinab ko'rish</button>
-  </div>
-
-  <div class="sec">Zaryadlovchi</div>
-  <div class="box">
-    <div class="row">Uzilganda ogohlantirish <label class="sw"><input type="checkbox" data-k="chgOn"><span></span></label></div>
-    <div class="row">Jimlik paytida ham aytish <label class="sw"><input type="checkbox" data-k="chgQuiet"><span></span></label></div>
-    <button class="btn" onclick="act('charger')">🔌 Sinab ko'rish</button>
-  </div>
-
-  <div class="sec">Internet orqali (Telegram) va kamera</div>
-  <div class="box">
+    <button class="btn" onclick="act('tomorrow')">🌤 Sinab ko'rish</button>
+    </div>
+  </details>
+  <details class="card">
+    <summary><span class="ic">🕌</span><span class="tt"><b>Namoz vaqtlari</b><small>islom.uz taqvimi</small></span><span class="ar">›</span></summary>
+    <div class="body">
+    <div class="note" id="prayer">—</div>
+    <div class="row">Soat tagida ko'rsatish <label class="sw"><input type="checkbox" data-k="prayOn"><span></span></label></div>
+    <div class="row">islom.uz'dan olish <label class="sw"><input type="checkbox" data-k="prayOnline"><span></span></label></div>
+    <div class="row">Hudud <select data-k="prayRegion" id="regionSel"></select></div>
+    <button class="btn" onclick="act('prayer')">🕌 Sinab ko'rish</button>
+    </div>
+  </details>
+  <details class="card">
+    <summary><span class="ic">📱</span><span class="tt"><b>Telegram va kamera</b><small>Internet orqali boshqarish</small></span><span class="ar">›</span></summary>
+    <div class="body">
     <div class="note" id="tgInfo">—</div>
-    <div class="note">Xavfsizlik uchun Telegram tokeni va ulanish kodi faqat soat telefonining o'zida (Sozlamalar → Telegram) kiritiladi.</div>
+    <div class="note">Telegram'ni ulash soat telefonining o'zida qilinadi: Sozlamalar → Telegram va kamera → «Telegram'ni ulash», keyin botda START.</div>
+    <div class="sub2">Kamera</div>
     <div class="row">Old kamera (ekran tomondagi) <label class="sw"><input type="checkbox" data-k="camFront"><span></span></label></div>
     <div class="row">Harakat sezgich <label class="sw"><input type="checkbox" data-k="motionOn"><span></span></label></div>
-    <div class="row">Sezgirlik
-      <select data-k="motionSens" data-n="1"><option value="0">Past</option><option value="1">O'rta</option><option value="2">Yuqori</option></select>
+    <div class="row">Sezgirlik <select data-k="motionSens" data-n="1"><option value="0">Past</option><option value="1">O'rta</option><option value="2">Yuqori</option></select></div>
     </div>
-  </div>
-
-  <div class="sec">Qizib ketishdan himoya</div>
-  <div class="box">
-    <div class="row">Himoya yoqilgan <label class="sw"><input type="checkbox" data-k="heatOn"><span></span></label></div>
+  </details>
+  <details class="card">
+    <summary><span class="ic">🛡</span><span class="tt"><b>Himoya</b><small>Qizib ketishdan himoya</small></span><span class="ar">›</span></summary>
+    <div class="body">
+    <div class="row">Qizib ketishdan himoya <label class="sw"><input type="checkbox" data-k="heatOn"><span></span></label></div>
     <div class="lab">Yorug'likni kamaytirish: <b id="v_tDim"></b>°C</div>
     <input type="range" min="33" max="50" data-k="tDim">
     <div class="lab">Ekranni bloklash: <b id="v_tBlock"></b>°C</div>
     <input type="range" min="36" max="55" data-k="tBlock">
     <div class="lab">Blokdan qaytarish: <b id="v_tResume"></b>°C</div>
     <input type="range" min="28" max="45" data-k="tResume">
-  </div>
+    </div>
+  </details>
+  <div class="note" style="text-align:center;margin-top:22px">Nur Soat · uydagi Wi-Fi orqali boshqaruv</div>
 </div>
 
 <div id="toast"></div>
@@ -231,7 +229,7 @@ function renderInfo(){
   if (S.voiceName) info += "<br>🔊 " + S.voiceName;
   $("info").innerHTML = info;
   var ti = "Holat: " + (S.tgStatus || "—");
-  if (S.tgOwner) ti += " · egasi bog'langan ✓"; else if (S.tgHas) ti += " · ulash kodi soat telefonida olinadi";
+  if (S.tgOwner) ti += " · egasi bog'langan ✓"; else if (S.tgHas) ti += " · ulash soat telefonida: «Telegram'ni ulash»";
   if (S.camError) ti += "<br>Kamera: " + S.camError;
   if ($("tgInfo")) $("tgInfo").innerHTML = ti;
 }
