@@ -95,6 +95,8 @@ class ClockService : Service() {
             "bed" -> bedtime()
             "morning" -> { speaker?.applyLanguage(); morning() }
             "fpvideo" -> fingerprintVideo()
+            "lock" -> setScreenLock(true)
+            "unlock" -> setScreenLock(false)
             "reminder" -> {
                 val txt = Uz.REMINDERS[0]
                 showEvent(R.drawable.w_alarm, "Eslatma", txt, 0xFFFFB347.toInt(), 30000L)
@@ -653,6 +655,7 @@ class ClockService : Service() {
         if (beds.isNotEmpty()) sb.append("\uD83C\uDF19 Uxlash vaqti: ").append(beds.joinToString(", ") { Util.hm(it) }).append("\n")
         if (prefs.wakeOn) sb.append("\uD83C\uDF05 Uyg'otish: ").append(Util.hm(prefs.wakeTime)).append("\n")
         sb.append("\uD83D\uDC41 Harakat sezgich: ").append(if (prefs.motionOn) "yoqilgan" else "o'chiq").append("\n")
+        if (prefs.screenLock) sb.append("\uD83D\uDD12 Ekran bloklangan (/ochish)\n")
         if (State.usdRate.isNotEmpty()) sb.append("\uD83D\uDCB5 Dollar kursi: ").append(State.usdRate).append(" so'm\n")
         sb.append("\uD83D\uDCC5 Hijriy: ").append(Hijri.text(Hijri.of(Calendar.getInstance(), prefs.hijriAdj))).append("\n")
         sb.append("\uD83D\uDC76 Chaqaloq monitori: ").append(if (prefs.babyOn) "yoqilgan" else "o'chiq").append("\n")
@@ -665,6 +668,7 @@ class ClockService : Service() {
         "\uD83C\uDFA5 /video — 10 soniyalik video\n" +
         "\uD83D\uDCCA /holat — soat, ob-havo, zaryad, namoz\n" +
         "\uD83D\uDC41 /kuzatuv — harakat sezgichni yoqish/o'chirish\n" +
+        "\uD83D\uDD12 /blok — ekranni bloklash, /ochish — blokdan ochish\n" +
         "\uD83D\uDC76 /chaqaloq — chaqaloq monitorini yoqish/o'chirish\n" +
         "\u23F0 Ovozli xabar + izohda vaqt (19:00) — o'sha vaqtda eshittiriladi; /rejalar, /bekor\n" +
         "\uD83C\uDF99 Ovozli xabar yuboring — soatdan sizning ovozingiz eshitiladi\n" +
@@ -821,6 +825,12 @@ class ClockService : Service() {
                 if (prefs.babyOn) h.postDelayed({
                     if (State.babyStatus.startsWith("Mikrofon") || State.babyStatus.startsWith("xato")) bot.send(chat, "\u26A0\uFE0F Mikrofon: " + State.babyStatus)
                 }, 3000L)
+            }
+            low.startsWith("/blok") -> {
+                if (prefs.screenLock) bot.send(chat, "Ekran allaqachon bloklangan. Ochish: /ochish") else setScreenLock(true)
+            }
+            low.startsWith("/ochish") -> {
+                if (!prefs.screenLock) bot.send(chat, "Ekran bloklanmagan.") else setScreenLock(false)
             }
             low.startsWith("/rejalar") -> {
                 val l = prefs.schedVoice
@@ -1008,6 +1018,19 @@ class ClockService : Service() {
             wakeScreen()
         }
         updateNotif()
+    }
+
+    private fun setScreenLock(on: Boolean) {
+        if (prefs.screenLock == on) return
+        prefs.screenLock = on
+        State.prefsVersion++
+        if (on) {
+            notifyOwner("\uD83D\uDD12 Soat ekrani bloklandi. Ochish: /ochish")
+            h.postDelayed({ if (prefs.screenLock) lockNow() }, 1500L)
+        } else {
+            notifyOwner("\uD83D\uDD13 Soat ekrani blokdan ochildi.")
+            wakeScreen()
+        }
     }
 
     private fun lockNow() {

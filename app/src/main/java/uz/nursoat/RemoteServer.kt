@@ -278,6 +278,7 @@ class RemoteServer(ctx: Context, private val onAction: (String) -> Unit) {
         o.put("hijriShow", prefs.hijriShow)
         o.put("hijriAdj", prefs.hijriAdj)
         o.put("usdOn", prefs.usdOn)
+        o.put("locked", prefs.screenLock)
         o.put("tempValid", State.tempValid)
         o.put("tDim", prefs.dimTemp)
         o.put("tBlock", prefs.blockTemp)

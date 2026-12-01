@@ -77,6 +77,11 @@ details.card .body{padding:0 20px 14px}
   <h1>Nur Soat</h1>
   <div class="sub">Bo'limni ochish uchun ustiga bosing · o'zgarishlar darhol soatga yuboriladi</div>
   <div class="info" id="info">Yuklanmoqda…</div>
+  <div class="card" style="padding:16px 18px">
+    <div class="row" style="font-weight:600"><span id="lockSt">🔓 Ekran ochiq</span></div>
+    <div class="flex"><button class="btn" onclick="lockAct('lock')">🔒 Ekranni bloklash</button><button class="btn" onclick="lockAct('unlock')">🔓 Blokdan ochish</button></div>
+    <div class="note">Bloklanganda soat ekrani o'chadi va bolalar uni ishlata olmaydi. Ovozli xabarlar ishlashda davom etadi.</div>
+  </div>
 
   <details class="card">
     <summary><span class="ic">🕰</span><span class="tt"><b>Soat ko'rinishi</b><small>Rang, soniyalar, 24 soat</small></span><span class="ar">›</span></summary>
@@ -162,7 +167,6 @@ details.card .body{padding:0 20px 14px}
     <summary><span class="ic">🌙</span><span class="tt"><b>Ramazon, hijriy sana, kurs</b><small>Saharlik, iftorlik, dollar</small></span><span class="ar">›</span></summary>
     <div class="body">
     <div class="row">Ramazon rejimi <select data-k="ramMode" data-n="1"><option value="0">Avtomatik</option><option value="1">Yoqilgan</option><option value="2">O'chiq</option></select></div>
-    <div class="row">Hijriy sanani ko'rsatish <label class="sw"><input type="checkbox" data-k="hijriShow"><span></span></label></div>
     <div class="row">Hijriy sanani tuzatish <select data-k="hijriAdj" data-n="1"><option value="-2">-2 kun</option><option value="-1">-1 kun</option><option value="0">0</option><option value="1">+1 kun</option><option value="2">+2 kun</option></select></div>
     <div class="row">Dollar kursini ko'rsatish <label class="sw"><input type="checkbox" data-k="usdOn"><span></span></label></div>
     <div class="note">Kun tartibi eslatmalari va tug'ilgan kunlar ro'yxati soatning o'z sozlamalarida qo'shiladi.</div>
@@ -240,7 +244,9 @@ function load(){
   });
 }
 
+function renderLock(){ var e = $("lockSt"); if (e) e.textContent = S.locked ? "🔒 Ekran bloklangan" : "🔓 Ekran ochiq"; }
 function renderInfo(){
+  renderLock();
   var info = "🌡 Telefon harorati: " + (S.temp > 0 ? S.temp.toFixed(1) + "°C" : "—");
   if (S.heat == 1) info += " (qizigan)"; else if (S.heat == 2) info += " (bloklangan)";
   if (S.weather) info += "<br>🌤 " + S.weather + " · " + S.city;
@@ -291,6 +297,7 @@ function render(){
 }
 
 function save(obj){ api("/api/set", obj, function(d){ S = d; render(); toast("Saqlandi ✓"); }); }
+function lockAct(a){ api("/api/do", {a: a}, function(){ toast(a == "lock" ? "Ekran bloklandi 🔒" : "Ekran ochildi 🔓"); setTimeout(load, 800); }); }
 function act(a){ api("/api/do", {a: a}, function(){ toast("Soat telefoniga yuborildi"); }); }
 
 function findCity(){
@@ -324,7 +331,7 @@ document.querySelectorAll("[data-k]").forEach(function(el){
 
 $("pin").addEventListener("keydown", function(e){ if (e.key == "Enter") login(); });
 if (PIN) load(); else showLogin();
-setInterval(function(){ if ($("app").style.display == "block") api("/api/get", null, function(d){ S.temp = d.temp; S.heat = d.heat; S.weather = d.weather; S.voiceName = d.voiceName; S.tgStatus = d.tgStatus; S.tgOwner = d.tgOwner; S.tgHas = d.tgHas; S.camError = d.camError; renderInfo(); }); }, 15000);
+setInterval(function(){ if ($("app").style.display == "block") api("/api/get", null, function(d){ S.temp = d.temp; S.heat = d.heat; S.weather = d.weather; S.voiceName = d.voiceName; S.tgStatus = d.tgStatus; S.tgOwner = d.tgOwner; S.tgHas = d.tgHas; S.camError = d.camError; S.locked = d.locked; renderInfo(); }); }, 15000);
 </script>
 </body>
 </html>

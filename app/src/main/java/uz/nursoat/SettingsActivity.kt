@@ -531,7 +531,7 @@ class SettingsActivity : Activity() {
         chips(pb, "Ramazon rejimi", listOf("Avtomatik", "Yoqilgan", "O'chiq"), prefs.ramadanMode.coerceIn(0, 2)) { prefs.ramadanMode = it }
         note(pb, "Ramazonda soat tagida saharlik va iftorlikkacha qolgan vaqt ko'rinadi. Saharlikka 10 daqiqa qolganda, saharlik tugaganda va iftorlik vaqtida Madina aytadi. «Avtomatik» — hijriy taqvimda Ramazon oyi kelganda o'zi yoqiladi.")
         subTitle(pb, "Hijriy sana")
-        switchRow(pb, "Soat tagida hijriy sanani ko'rsatish", prefs.hijriShow) { prefs.hijriShow = it }
+        note(pb, "Hijriy sana ekranda ko'rsatilmaydi — faqat Ramazon va hayitlarni aniqlash uchun ishlatiladi.")
         val adjOpts = listOf(-2, -1, 0, 1, 2)
         chips(pb, "Tuzatish (kun)", adjOpts.map { if (it > 0) "+$it" else it.toString() }, adjOpts.indexOf(prefs.hijriAdj).coerceAtLeast(0)) {
             prefs.hijriAdj = adjOpts[it]

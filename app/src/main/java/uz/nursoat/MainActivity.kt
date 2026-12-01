@@ -60,6 +60,9 @@ class MainActivity : Activity() {
     private lateinit var pray: LinearLayout
     private lateinit var prayIcon: ImageView
     private lateinit var prayName: TextView
+    private var prayDim = 0x99FFFFFF.toInt()
+    private var prayHi = 0xFFFFFFFF.toInt()
+    private var heatBtn: TextView? = null
     private lateinit var prayUntil: TextView
     private var seenVersion = -1
 
@@ -216,8 +219,10 @@ class MainActivity : Activity() {
         prayIcon.scaleType = ImageView.ScaleType.FIT_CENTER
         pray.addView(prayIcon, lp(dp(24), dp(24)))
         prayName = tv(20f, Util.colors[0], "sans-serif-light")
-        prayName.letterSpacing = 0.04f
-        pray.addView(prayName, lp(WRAP, WRAP).apply { leftMargin = dp(6) })
+        prayName.letterSpacing = 0.03f
+        prayName.includeFontPadding = false
+        pray.addView(prayName, lp(WRAP, WRAP).apply { leftMargin = dp(8) })
+        pray.setPadding(dp(12), dp(5), dp(16), dp(5))
         prayUntil = tv(12f, 0x00FFFFFF)
         pray.visibility = View.GONE
 
@@ -230,7 +235,7 @@ class MainActivity : Activity() {
         bottomRow.gravity = Gravity.CENTER_VERTICAL
         bottomRow.addView(dateTv, lp(WRAP, WRAP))
         sepTv = tv(20f, Util.colors[0], "sans-serif-light")
-        sepTv.text = "   \u00B7   "
+        sepTv.text = "    "
         sepTv.visibility = View.GONE
         bottomRow.addView(sepTv, lp(WRAP, WRAP))
         bottomRow.addView(pray, lp(WRAP, WRAP))
@@ -301,7 +306,7 @@ class MainActivity : Activity() {
 
         // Chap pastda barmoq izi tugmasi: 15 soniyalik video Telegram'ga
         fp = FingerprintView(this)
-        fp.alpha = 0.55f
+        fp.alpha = 0.8f
         fp.setOnClickListener {
             if (prefs.tgOwner == 0L || prefs.tgToken.isEmpty()) {
                 android.widget.Toast.makeText(this, "Telegram ulanmagan (Sozlamalar → Telegram)", android.widget.Toast.LENGTH_LONG).show()
@@ -318,13 +323,13 @@ class MainActivity : Activity() {
                 State.recUntil = System.currentTimeMillis() + 17000L
             }
         }
-        root.addView(fp, FrameLayout.LayoutParams(dp(58), dp(58), Gravity.BOTTOM or Gravity.START).apply {
+        root.addView(fp, FrameLayout.LayoutParams(dp(64), dp(64), Gravity.BOTTOM or Gravity.START).apply {
             setMargins(dp(14), dp(10), dp(10), dp(12))
         })
         recTv = tv(16f, 0xFFFF5A5A.toInt(), "sans-serif-medium")
         recTv.visibility = View.GONE
         root.addView(recTv, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.BOTTOM or Gravity.START).apply {
-            setMargins(dp(80), dp(10), dp(10), dp(30))
+            setMargins(dp(86), dp(10), dp(10), dp(34))
         })
 
         root.setOnClickListener { showGear() }
@@ -504,6 +509,7 @@ class MainActivity : Activity() {
             setStroke(dp(1), 0x55FFFFFF)
         }
         b.setOnClickListener { openSettings() }
+        heatBtn = b
         l.addView(b, lp(WRAP, WRAP).apply { topMargin = dp(22) })
         f.addView(l, FrameLayout.LayoutParams(MATCH, MATCH))
         f.isClickable = true
@@ -524,13 +530,20 @@ class MainActivity : Activity() {
         val dsz = (shortSide * 0.05f).coerceIn(dp(15).toFloat(), dp(30).toFloat())
         dateTv.setTextSize(TypedValue.COMPLEX_UNIT_PX, dsz)
         sepTv.setTextSize(TypedValue.COMPLEX_UNIT_PX, dsz)
-        prayName.setTextSize(TypedValue.COMPLEX_UNIT_PX, dsz * 1.25f)
+        prayName.setTextSize(TypedValue.COMPLEX_UNIT_PX, dsz * 1.1f)
         val dcol = Util.mix(accent, 0xFFFFFFFF.toInt(), 0.25f)
         sepTv.setTextColor(Util.withAlpha(dcol, 0x88))
-        prayName.setTextColor(Util.withAlpha(dcol, 0xDD))
+        prayName.setTextColor(Util.withAlpha(dcol, 0xEE))
+        prayDim = Util.withAlpha(dcol, 0x99)
+        prayHi = Util.mix(accent, 0xFFFFFFFF.toInt(), 0.55f)
+        pray.background = GradientDrawable().apply {
+            cornerRadius = dsz * 2f
+            setColor(Util.withAlpha(Util.mix(accent, 0xFF000000.toInt(), 0.7f), 0x99))
+            setStroke(dp(1), Util.withAlpha(accent, 0x66))
+        }
         val icl = prayIcon.layoutParams as LinearLayout.LayoutParams
-        icl.width = (dsz * 1.7f).toInt()
-        icl.height = (dsz * 1.7f).toInt()
+        icl.width = (dsz * 1.5f).toInt()
+        icl.height = (dsz * 1.5f).toInt()
         prayIcon.layoutParams = icl
         // Soat pastki qatorga tegmasligi uchun joy
         val clp = clock.layoutParams as FrameLayout.LayoutParams
@@ -600,10 +613,7 @@ class MainActivity : Activity() {
         if (mm != lastMinute) {
             lastMinute = mm
             updatePrayerBadge(hh * 60 + mm)
-            val hj = Hijri.of(cal, prefs.hijriAdj)
-            dateTv.text = Uz.days[cal.get(Calendar.DAY_OF_WEEK) - 1] + ", " +
-                cal.get(Calendar.DAY_OF_MONTH) + "-" + Uz.months[cal.get(Calendar.MONTH)] +
-                (if (prefs.hijriShow) "  \u00B7  " + hj[2] + "-" + Hijri.MONTHS[(hj[1] - 1).coerceIn(0, 11)] else "")
+            dateTv.text = cal.get(Calendar.DAY_OF_MONTH).toString() + "-" + Uz.months[cal.get(Calendar.MONTH)]
             if (prefs.shiftOn) {
                 // Ekran "kuyib" qolmasligi uchun har daqiqada ozgina siljitish
                 clock.translationX = (rnd.nextInt(dp(16) + 1) - dp(8)).toFloat()
@@ -622,9 +632,14 @@ class MainActivity : Activity() {
             if (!first) applyPrefs()
         }
 
+        val rlock = prefs.screenLock
         val batt = State.battLow
-        val heat = if (batt) 2 else State.heat
-        if (batt) {
+        val heat = if (batt || rlock) 2 else State.heat
+        val hb = if (rlock) View.GONE else View.VISIBLE
+        if (heatBtn?.visibility != hb) heatBtn?.visibility = hb
+        if (rlock) {
+            heatTv.text = "\uD83D\uDD12\n\nEkran bloklangan\n\nOta-ona tomonidan masofadan bloklandi."
+        } else if (batt) {
             heatTv.text = "\uD83D\uDD0B Zaryad kam: " + State.batteryLevel + "%\n" +
                 "Ekran o'chirildi. Telefonni quvvatga ulang —\nzaryad olish boshlanganda soat o'zi qaytadi."
         } else if (heat == 2) {
@@ -632,7 +647,10 @@ class MainActivity : Activity() {
                 "°C)\nSovushi uchun ekran xiralashtirildi.\nHarorat tushgach soat o'zi qaytadi.\n\nHarorat noto'g'ri ko'rsatilayotgan bo'lsa,\nSozlamalarda himoyani o'chiring."
         }
         val hv = if (heat == 2) View.VISIBLE else View.GONE
-        if (heatLayer.visibility != hv) heatLayer.visibility = hv
+        if (heatLayer.visibility != hv) {
+            heatLayer.visibility = hv
+            if (hv == View.VISIBLE) heatLayer.bringToFront()
+        }
         setKeepOn(heat != 2)
 
         val bed = State.bedtimeUntil > now
@@ -680,19 +698,18 @@ class MainActivity : Activity() {
             sepTv.visibility = View.GONE
             return
         }
-        // t: [Bomdod, Quyosh, Peshin, Asr, Shom, Xufton]
-        val icon: Int
-        val text: String
-        when {
-            nowMin >= t[0] && nowMin < t[1] -> { icon = R.drawable.w_sunrise; text = "Bomdod — quyosh chiqishigacha " + Util.hm(t[1]) }
-            nowMin >= t[1] && nowMin < t[2] -> { icon = R.drawable.w_sun; text = "Peshin " + Util.hm(t[2]) + " da" }
-            nowMin >= t[2] && nowMin < t[3] -> { icon = R.drawable.w_sun; text = "Peshin — Asrgacha " + Util.hm(t[3]) }
-            nowMin >= t[3] && nowMin < t[4] -> { icon = R.drawable.w_sun_small_cloud; text = "Asr — Shomgacha " + Util.hm(t[4]) }
-            nowMin >= t[4] && nowMin < t[5] -> { icon = R.drawable.w_sunset; text = "Shom — Xuftongacha " + Util.hm(t[5]) }
-            else -> { icon = R.drawable.w_moon; text = "Xufton — Bomdodgacha " + Util.hm(t[0]) }
+        // t: [Bomdod, Quyosh, Peshin, Asr, Shom, Xufton] — keyingi vaqtni ko'rsatamiz
+        val names = arrayOf("Bomdod", "Quyosh", "Peshin", "Asr", "Shom", "Xufton")
+        val icons = intArrayOf(R.drawable.w_mosque, R.drawable.w_sunrise, R.drawable.w_sun,
+            R.drawable.w_sun_small_cloud, R.drawable.w_sunset, R.drawable.w_moon)
+        var idx = 0
+        for (i in t.indices) {
+            if (t[i] > nowMin) { idx = i; break }
+            if (i == t.size - 1) idx = 0
         }
-        var icon2 = icon
-        var text2 = text
+        var name = names[idx]
+        var at = t[idx]
+        var icon = icons[idx]
         val cal = Calendar.getInstance()
         val ram = when (prefs.ramadanMode) {
             1 -> true
@@ -701,16 +718,31 @@ class MainActivity : Activity() {
         }
         if (ram) {
             if (nowMin >= t[0] && nowMin < t[4]) {
-                val left = t[4] - nowMin
-                icon2 = R.drawable.w_sunset
-                text2 = "Iftorlik " + Util.hm(t[4]) + " · " + (left / 60) + " soat " + (left % 60) + " daqiqa qoldi"
+                name = "Iftorlik"; at = t[4]; icon = R.drawable.w_sunset
             } else {
-                icon2 = R.drawable.w_moon
-                text2 = "Saharlik " + Util.hm(t[0]) + " gacha"
+                name = "Saharlik"; at = t[0]; icon = R.drawable.w_moon
             }
         }
-        prayIcon.setImageResource(icon2)
-        prayName.text = text2
+        var left = at - nowMin
+        if (left <= 0) left += 1440
+        val leftTxt = if (left >= 60) (left / 60).toString() + " soat " + (left % 60) + " daq" else left.toString() + " daqiqa"
+
+        val sb = android.text.SpannableStringBuilder()
+        var st = sb.length
+        sb.append(name)
+        sb.setSpan(android.text.style.TypefaceSpan("sans-serif-medium"), st, sb.length, 0)
+        sb.append("  ")
+        st = sb.length
+        sb.append(Util.hm(at))
+        sb.setSpan(android.text.style.ForegroundColorSpan(prayHi), st, sb.length, 0)
+        sb.append("   ")
+        st = sb.length
+        sb.append(leftTxt + " qoldi")
+        sb.setSpan(android.text.style.RelativeSizeSpan(0.72f), st, sb.length, 0)
+        sb.setSpan(android.text.style.ForegroundColorSpan(prayDim), st, sb.length, 0)
+
+        prayIcon.setImageResource(icon)
+        prayName.text = sb
         pray.visibility = View.VISIBLE
         sepTv.visibility = View.VISIBLE
     }

@@ -164,6 +164,10 @@ class Prefs(ctx: Context) {
         set(v) = ps("sched", v.joinToString(";") { it.first.toString() + "|" + it.second })
 
     // Zaryad kam bo'lsa bloklash
+    var screenLock: Boolean
+        get() = gb("screenLock", false)
+        set(v) = pb("screenLock", v)
+
     var battLockOn: Boolean
         get() = gb("battLock", true)
         set(v) = pb("battLock", v)

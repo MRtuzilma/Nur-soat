@@ -436,36 +436,67 @@ object Neu {
     }
 }
 
-/** Barmoq izi ko'rinishidagi tugma (chizilgan, istalgan rangda) */
+/** Barmoq izi ko'rinishidagi tugma: dumaloq fon ichida haqiqiy barmoq izi chiziqlari */
 class FingerprintView(ctx: Context) : View(ctx) {
     var color: Int = Util.colors[0]
         set(v) { field = v; invalidate() }
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val r = RectF()
+    private val path = android.graphics.Path()
+    // [rx, ry, boshlanish, uzunlik, uzilish joyi, uzilish uzunligi]
+    private val ridges = arrayOf(
+        floatArrayOf(0.05f, 0.075f, 180f, 180f, -1f, 0f),
+        floatArrayOf(0.10f, 0.13f, 165f, 215f, 300f, 18f),
+        floatArrayOf(0.15f, 0.185f, 150f, 240f, 230f, 16f),
+        floatArrayOf(0.20f, 0.24f, 145f, 250f, 320f, 14f),
+        floatArrayOf(0.25f, 0.295f, 150f, 235f, 250f, 12f),
+        floatArrayOf(0.30f, 0.35f, 160f, 215f, 300f, 10f),
+        floatArrayOf(0.35f, 0.405f, 175f, 185f, 230f, 9f)
+    )
+
+    private fun arc(c: Canvas, cx: Float, cy: Float, s: Float, rx: Float, ry: Float, a: Float, sw: Float) {
+        if (sw <= 0f) return
+        r.set(cx - rx * s, cy - ry * s, cx + rx * s, cy + ry * s)
+        c.drawArc(r, a, sw, false, p)
+    }
 
     override fun onDraw(c: Canvas) {
         super.onDraw(c)
         val s = min(width, height).toFloat()
         if (s <= 0f) return
-        val cx = width / 2f
-        val cy = height / 2f + s * 0.04f
+        val mx = width / 2f
+        val my = height / 2f
+        // Fon doirasi
+        p.style = Paint.Style.FILL
+        p.color = Util.withAlpha(Util.mix(color, 0xFF000000.toInt(), 0.82f), 0xCC)
+        c.drawCircle(mx, my, s * 0.48f, p)
         p.style = Paint.Style.STROKE
+        p.strokeWidth = s * 0.014f
+        p.color = Util.withAlpha(color, 0x55)
+        c.drawCircle(mx, my, s * 0.48f, p)
+        // Barmoq izi chiziqlari
+        c.save()
+        path.reset()
+        path.addCircle(mx, my, s * 0.40f, android.graphics.Path.Direction.CW)
+        c.clipPath(path)
+        val cx = mx
+        val cy = my - s / 2f + s * 0.56f
         p.strokeCap = Paint.Cap.ROUND
-        p.strokeWidth = s * 0.045f
+        p.strokeWidth = s * 0.03f
         p.color = color
-        val r = RectF()
-        // Yuqori yoylar
-        for (i in 0..4) {
-            val rad = s * (0.08f + 0.085f * i)
-            r.set(cx - rad, cy - rad, cx + rad, cy + rad)
-            val start = 200f - i * 4f
-            c.drawArc(r, start, 140f + i * 8f, false, p)
+        for (g in ridges) {
+            if (g[4] < 0f) {
+                arc(c, cx, cy, s, g[0], g[1], g[2], g[3])
+            } else {
+                arc(c, cx, cy, s, g[0], g[1], g[2], g[4] - g[2])
+                arc(c, cx, cy, s, g[0], g[1], g[4] + g[5], g[2] + g[3] - g[4] - g[5])
+            }
         }
-        // Pastki qisqa yoylar (barmoq izi chiziqlari)
-        for (i in 1..3) {
-            val rad = s * (0.08f + 0.085f * i)
-            r.set(cx - rad, cy - rad, cx + rad, cy + rad)
-            c.drawArc(r, 20f + i * 6f, 70f - i * 12f, false, p)
-        }
-        c.drawLine(cx, cy - s * 0.02f, cx, cy + s * 0.12f, p)
+        c.drawLine(cx - s * 0.05f, cy, cx - s * 0.05f, cy + s * 0.12f, p)
+        path.reset()
+        path.moveTo(cx + s * 0.05f, cy)
+        path.quadTo(cx + s * 0.05f, cy + s * 0.1f, cx + s * 0.02f, cy + s * 0.16f)
+        c.drawPath(path, p)
+        c.restore()
     }
 }
