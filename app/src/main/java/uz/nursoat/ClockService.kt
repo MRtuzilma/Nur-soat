@@ -103,6 +103,7 @@ class ClockService : Service() {
                 speaker?.announce(listOf(Uz.CHARGER_OFF), true)
             }
             "reload" -> {
+                evaluateBattery()
                 updateTelegram()
                 prayFetchAt = 0L
                 prayerDay = ""
@@ -650,6 +651,7 @@ class ClockService : Service() {
         State.charging = if (plugged >= 0) plugged != 0 else
             (status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL)
         onChargingChanged(State.charging)
+        evaluateBattery()
         if (level >= 0 && scale > 0) State.batteryLevel = level * 100 / scale
         val t = i.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE)
         val present = i.getBooleanExtra(BatteryManager.EXTRA_PRESENT, true)
@@ -670,6 +672,24 @@ class ClockService : Service() {
     }
 
     private val startedAt = System.currentTimeMillis()
+
+    /** Zaryad kam bo'lsa ekranni bloklash, zaryad olish boshlanganda ochish */
+    private fun evaluateBattery() {
+        val lvl = State.batteryLevel
+        val was = State.battLow
+        val now = prefs.battLockOn && lvl in 0..100 && !State.charging && lvl <= prefs.battLockAt &&
+            System.currentTimeMillis() - startedAt > 60000L
+        val keep = was && prefs.battLockOn && !State.charging && lvl < prefs.battLockAt + 10
+        val nw = now || keep
+        if (nw == was) return
+        State.battLow = nw
+        if (nw) {
+            notifyOwner("\uD83D\uDD0B Soat telefonida zaryad " + lvl + "% qoldi — ekran bloklandi. Quvvatga ulang.")
+            h.postDelayed({ if (State.battLow) lockNow() }, 1500L)
+        } else {
+            wakeScreen()
+        }
+    }
 
     private fun resetHeat() {
         if (State.heat != 0) {

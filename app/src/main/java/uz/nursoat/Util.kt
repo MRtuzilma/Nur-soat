@@ -15,6 +15,8 @@ object State {
     @Volatile var tempValid = true
     @Volatile var batteryLevel = -1
     @Volatile var charging = false
+    /** Zaryad kam — ekran bloklangan */
+    @Volatile var battLow = false
     @Volatile var bedtimeUntil = 0L
     /** Ob-havo oynasi shu vaqtgacha ko'rinadi */
     @Volatile var cardUntil = 0L

@@ -53,6 +53,7 @@ class MainActivity : Activity() {
     private lateinit var camTv: TextView
     private var camAsked = false
     private lateinit var gear: TextView
+    private lateinit var appsBtn: TextView
     private lateinit var ipTv: TextView
     private lateinit var pray: LinearLayout
     private lateinit var prayIcon: ImageView
@@ -105,6 +106,7 @@ class MainActivity : Activity() {
     }
     private val hideGear = Runnable {
         gear.visibility = View.GONE
+        appsBtn.visibility = View.GONE
         ipTv.visibility = View.GONE
     }
 
@@ -260,6 +262,21 @@ class MainActivity : Activity() {
             setMargins(dp(12), dp(12), dp(12), dp(12))
         })
 
+        // Launcher: boshqa ilovalarni ochish
+        appsBtn = tv(15f, 0xFFFFFFFF.toInt(), "sans-serif")
+        appsBtn.text = "\u25A6  Ilovalar"
+        appsBtn.setPadding(dp(16), dp(10), dp(16), dp(10))
+        appsBtn.background = GradientDrawable().apply {
+            cornerRadius = dp(22).toFloat()
+            setColor(0x33FFFFFF)
+            setStroke(dp(1), 0x44FFFFFF)
+        }
+        appsBtn.visibility = View.GONE
+        appsBtn.setOnClickListener { startActivity(Intent(this, AppsActivity::class.java)) }
+        root.addView(appsBtn, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.TOP or Gravity.START).apply {
+            setMargins(dp(12), dp(12), dp(12), dp(12))
+        })
+
         ipTv = tv(15f, 0xDDFFFFFF.toInt(), "sans-serif")
         ipTv.gravity = Gravity.CENTER
         ipTv.setPadding(dp(16), dp(10), dp(16), dp(10))
@@ -290,6 +307,7 @@ class MainActivity : Activity() {
 
     private fun showGear() {
         gear.visibility = View.VISIBLE
+        appsBtn.visibility = View.VISIBLE
         if (prefs.remoteOn) {
             ipTv.text = "Boshqa telefondan sozlash:  " + RemoteServer.address() + "   ·   PIN: " + prefs.pin
             ipTv.visibility = View.VISIBLE
@@ -475,14 +493,18 @@ class MainActivity : Activity() {
         val dsz = (shortSide * 0.05f).coerceIn(dp(15).toFloat(), dp(30).toFloat())
         dateTv.setTextSize(TypedValue.COMPLEX_UNIT_PX, dsz)
         sepTv.setTextSize(TypedValue.COMPLEX_UNIT_PX, dsz)
-        prayName.setTextSize(TypedValue.COMPLEX_UNIT_PX, dsz)
+        prayName.setTextSize(TypedValue.COMPLEX_UNIT_PX, dsz * 1.25f)
         val dcol = Util.mix(accent, 0xFFFFFFFF.toInt(), 0.25f)
         sepTv.setTextColor(Util.withAlpha(dcol, 0x88))
         prayName.setTextColor(Util.withAlpha(dcol, 0xDD))
         val icl = prayIcon.layoutParams as LinearLayout.LayoutParams
-        icl.width = (dsz * 1.35f).toInt()
-        icl.height = (dsz * 1.35f).toInt()
+        icl.width = (dsz * 1.7f).toInt()
+        icl.height = (dsz * 1.7f).toInt()
         prayIcon.layoutParams = icl
+        // Soat pastki qatorga tegmasligi uchun joy
+        val clp = clock.layoutParams as FrameLayout.LayoutParams
+        clp.bottomMargin = (dsz * 1.8f).toInt() + dp(22)
+        clock.layoutParams = clp
         val dm = resources.displayMetrics
         val g = GradientDrawable()
         g.gradientType = GradientDrawable.RADIAL_GRADIENT
@@ -567,8 +589,12 @@ class MainActivity : Activity() {
             if (!first) applyPrefs()
         }
 
-        val heat = State.heat
-        if (heat == 2) {
+        val batt = State.battLow
+        val heat = if (batt) 2 else State.heat
+        if (batt) {
+            heatTv.text = "\uD83D\uDD0B Zaryad kam: " + State.batteryLevel + "%\n" +
+                "Ekran o'chirildi. Telefonni quvvatga ulang —\nzaryad olish boshlanganda soat o'zi qaytadi."
+        } else if (heat == 2) {
             heatTv.text = "Telefon qizib ketdi (" + String.format(Locale.US, "%.0f", State.batteryTemp) +
                 "°C)\nSovushi uchun ekran xiralashtirildi.\nHarorat tushgach soat o'zi qaytadi.\n\nHarorat noto'g'ri ko'rsatilayotgan bo'lsa,\nSozlamalarda himoyani o'chiring."
         }

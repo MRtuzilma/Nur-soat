@@ -169,8 +169,11 @@ details.card .body{padding:0 20px 14px}
     </div>
   </details>
   <details class="card">
-    <summary><span class="ic">🛡</span><span class="tt"><b>Himoya</b><small>Qizib ketishdan himoya</small></span><span class="ar">›</span></summary>
+    <summary><span class="ic">🛡</span><span class="tt"><b>Himoya</b><small>Zaryad kam bo'lsa, qizib ketish</small></span><span class="ar">›</span></summary>
     <div class="body">
+    <div class="row">Zaryad kam bo'lsa ekranni bloklash <label class="sw"><input type="checkbox" data-k="battLock"><span></span></label></div>
+    <div class="row">Bloklash chegarasi <select data-k="battAt" data-n="1"><option value="10">10%</option><option value="15">15%</option><option value="20">20%</option><option value="25">25%</option><option value="30">30%</option></select></div>
+    <div class="note">Zaryad olish boshlanishi bilan ekran o'zi yonadi va soat ko'rinadi.</div>
     <div class="row">Qizib ketishdan himoya <label class="sw"><input type="checkbox" data-k="heatOn"><span></span></label></div>
     <div class="lab">Yorug'likni kamaytirish: <b id="v_tDim"></b>°C</div>
     <input type="range" min="33" max="50" data-k="tDim">

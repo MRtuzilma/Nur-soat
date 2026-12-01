@@ -85,13 +85,25 @@ class SettingsActivity : Activity() {
         build()
     }
 
+    // 1 daqiqa hech narsa bosilmasa — sozlamalar yopilib, soat qaytadi
+    private val idle = Runnable { finish() }
+
+    override fun onUserInteraction() {
+        super.onUserInteraction()
+        h.removeCallbacks(idle)
+        h.postDelayed(idle, 60000L)
+    }
+
     override fun onResume() {
         super.onResume()
+        h.removeCallbacks(idle)
+        h.postDelayed(idle, 60000L)
         h.post(live)
         updateAdmin()
     }
 
     override fun onPause() {
+        h.removeCallbacks(idle)
         h.removeCallbacks(live)
         super.onPause()
     }
@@ -583,7 +595,26 @@ class SettingsActivity : Activity() {
         seekRow(hb, "Yorug'likni kamaytirish", 33, 50, prefs.dimTemp, "°C") { prefs.dimTemp = it; reload() }
         seekRow(hb, "Ekranni bloklash", 36, 55, prefs.blockTemp, "°C") { prefs.blockTemp = it; reload() }
         seekRow(hb, "Blokdan qaytarish", 28, 45, prefs.resumeTemp, "°C") { prefs.resumeTemp = it; reload() }
+        subTitle(hb, "Zaryad kam bo'lsa")
+        switchRow(hb, "Zaryad kam bo'lsa ekranni bloklash", prefs.battLockOn) { prefs.battLockOn = it; reload() }
+        val battOpts = listOf(10, 15, 20, 25, 30)
+        chips(hb, "Bloklash chegarasi", battOpts.map { "$it%" }, battOpts.indexOf(prefs.battLockAt).coerceAtLeast(0)) {
+            prefs.battLockAt = battOpts[it]
+            reload()
+        }
+        note(hb, "Zaryadlovchi uzilgan va zaryad shu foizga tushsa, ekran bloklanadi. Zaryad olish boshlanishi bilan ekran o'zi yonadi va soat ko'rinadi.")
         adminBtn = button(hb, "Ekranni qulflash ruxsatini berish") { askAdmin() }
+        subTitle(hb, "Launcher (asosiy ekran)")
+        note(hb, "Nur Soat asosiy ekran bo'lsa, uy tugmasi bosilganda doim soat chiqadi. Boshqa ilovalar — soat ekraniga bir marta bosib «Ilovalar» orqali.")
+        button(hb, "\uD83C\uDFE0  Nur Soat'ni asosiy ekran qilish") {
+            try {
+                startActivity(Intent(Settings.ACTION_HOME_SETTINGS))
+            } catch (e: Exception) {
+                try { startActivity(Intent(Settings.ACTION_SETTINGS)) } catch (x: Exception) { }
+                toast("Sozlamalar → Ilovalar → Standart ilovalar → Asosiy ekran → Nur Soat")
+            }
+        }
+        button(hb, "\u25A6  Ilovalar ro'yxati") { startActivity(Intent(this, AppsActivity::class.java)) }
         subTitle(hb, "Doimiy ishlashi uchun")
         if (Build.VERSION.SDK_INT >= 23) {
             button(hb, "Batareya tejash cheklovini olib tashlash") {

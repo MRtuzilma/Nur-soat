@@ -103,6 +103,14 @@ class Prefs(ctx: Context) {
         get() = gs("bed", "1260").split(",").mapNotNull { it.trim().toIntOrNull() }.distinct().sorted()
         set(v) = ps("bed", v.distinct().sorted().joinToString(","))
 
+    // Zaryad kam bo'lsa bloklash
+    var battLockOn: Boolean
+        get() = gb("battLock", true)
+        set(v) = pb("battLock", v)
+    var battLockAt: Int
+        get() = gi("battAt", 20)
+        set(v) = pi("battAt", v)
+
     // Harorat himoyasi (°C)
     var heatOn: Boolean
         get() = gb("heatOn", true)
