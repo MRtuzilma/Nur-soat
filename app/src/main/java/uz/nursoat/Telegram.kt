@@ -16,7 +16,7 @@ import java.net.URLEncoder
 class TgBot(
     private val token: String,
     private val onMsg: (Long, String, String) -> Unit,
-    private val onVoice: (Long, String, String) -> Unit
+    private val onVoice: (Long, String, String, String) -> Unit
 ) {
     @Volatile private var running = false
     private var offset = 0L
@@ -99,7 +99,8 @@ class TgBot(
                     if (v != null) {
                         val fid = v.optString("file_id", "")
                         val mime = v.optString("mime_type", "audio/ogg")
-                        if (fid.isNotEmpty()) main.post { onVoice(chat, fid, mime) }
+                        val cap = m.optString("caption", "")
+                        if (fid.isNotEmpty()) main.post { onVoice(chat, fid, mime, cap) }
                     } else if (text.isNotEmpty()) {
                         val from = m.optJSONObject("from")
                         val name = ((from?.optString("first_name", "") ?: "") + " " + (from?.optString("last_name", "") ?: "")).trim()
@@ -144,7 +145,7 @@ class TgBot(
         val kb = JSONArray()
         kb.put(JSONArray().put("📷 Rasm").put("🎥 Video"))
         kb.put(JSONArray().put("📊 Holat").put("👁 Kuzatuv"))
-        kb.put(JSONArray().put("❓ Yordam"))
+        kb.put(JSONArray().put("👶 Chaqaloq").put("❓ Yordam"))
         return JSONObject().put("keyboard", kb).put("resize_keyboard", true).toString()
     }
 

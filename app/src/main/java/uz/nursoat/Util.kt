@@ -17,6 +17,11 @@ object State {
     @Volatile var charging = false
     /** Zaryad kam — ekran bloklangan */
     @Volatile var battLow = false
+    @Volatile var usdRate = ""
+    @Volatile var speaking = false
+    @Volatile var speakEndAt = 0L
+    @Volatile var recUntil = 0L
+    @Volatile var babyStatus = ""
     @Volatile var bedtimeUntil = 0L
     /** Ob-havo oynasi shu vaqtgacha ko'rinadi */
     @Volatile var cardUntil = 0L
@@ -111,6 +116,35 @@ object Uz {
     const val CHARGER_ON = "Zaryadlovchi ulandi. Rahmat!"
     const val TOMORROW_DAY = "Ertaga kunduzi havo harorati"
     const val TOMORROW_NIGHT = "Kechasi"
+    // Kun tartibi eslatmalari (Madina ovozida yozib olinadi)
+    val REMINDERS = arrayOf(
+        "Nonushta vaqti bo'ldi.", "Tushlik vaqti bo'ldi.", "Kechki ovqat vaqti bo'ldi.",
+        "Tish yuvish vaqti bo'ldi.", "Dars qilish vaqti bo'ldi.", "Uy vazifasini qilish vaqti bo'ldi.",
+        "Kitob o'qish vaqti bo'ldi.", "Sayr qilish vaqti bo'ldi.", "Dori ichish vaqti bo'ldi.",
+        "Bog'chaga borish vaqti bo'ldi.", "Maktabga borish vaqti bo'ldi.", "Uxlashga tayyorlaning.",
+        "Telefon va televizorni o'chirish vaqti bo'ldi.", "Namozga tayyorlaning.", "Suv ichishni unutmang."
+    )
+    const val SAHAR_10 = "Saharlikka o'n daqiqa qoldi."
+    const val SAHAR_END = "Saharlik vaqti tugadi. Ro'zangiz qabul bo'lsin."
+    const val IFTOR = "Iftorlik vaqti bo'ldi. Ro'zangiz qabul bo'lsin."
+    const val BIRTHDAY = "Bugun oilamizda tug'ilgan kun! Tug'ilgan kuningiz muborak bo'lsin!"
+    /** g: — milodiy, h: — hijriy sana; oy-kun|matn */
+    val HOLIDAYS = arrayOf(
+        "g:1-1|Yangi yil bayramingiz muborak bo'lsin!",
+        "g:3-8|Bugun Xalqaro xotin-qizlar kuni. Bayramingiz muborak!",
+        "g:3-21|Navro'z bayramingiz muborak bo'lsin!",
+        "g:5-9|Bugun Xotira va qadrlash kuni.",
+        "g:9-1|Mustaqillik bayramingiz muborak bo'lsin!",
+        "g:10-1|Bugun O'qituvchi va murabbiylar kuni. Bayramingiz muborak!",
+        "g:12-8|Bugun Konstitutsiya kuni. Bayramingiz muborak!",
+        "h:9-1|Ramazon oyi muborak bo'lsin!",
+        "h:10-1|Ramazon hayiti muborak bo'lsin!",
+        "h:12-10|Qurbon hayiti muborak bo'lsin!"
+    )
+    val HOLIDAY_TITLES = arrayOf(
+        "Yangi yil", "8-mart", "Navro'z", "Xotira kuni", "Mustaqillik kuni",
+        "O'qituvchilar kuni", "Konstitutsiya kuni", "Ramazon oyi", "Ramazon hayiti", "Qurbon hayiti"
+    )
     val PRAYER_TEXT = arrayOf(
         "Bomdod namozi vaqti kirdi.", "Quyosh chiqdi.", "Peshin namozi vaqti kirdi.",
         "Asr namozi vaqti kirdi.", "Shom namozi vaqti kirdi.", "Xufton namozi vaqti kirdi."

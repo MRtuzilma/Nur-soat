@@ -110,6 +110,7 @@ details.card .body{padding:0 20px 14px}
     <div class="row">Har soatni aytish <label class="sw"><input type="checkbox" data-k="chime"><span></span></label></div>
     <div class="row">Ob-havo va tavsiyani aytish <label class="sw"><input type="checkbox" data-k="wVoice"><span></span></label></div>
     <div class="row">Namoz vaqti kirganini aytish <label class="sw"><input type="checkbox" data-k="prayVoice"><span></span></label></div>
+    <div class="row">Bayram va tug'ilgan kunlarda tabriklash <label class="sw"><input type="checkbox" data-k="holOn"><span></span></label></div>
     <div class="row">Zaryadlovchi uzilsa aytish <label class="sw"><input type="checkbox" data-k="chgOn"><span></span></label></div>
     <div class="sub2">Tungi jimlik</div>
     <div class="row">Tunda jim turish <label class="sw"><input type="checkbox" data-k="quiet"><span></span></label></div>
@@ -158,10 +159,24 @@ details.card .body{padding:0 20px 14px}
     </div>
   </details>
   <details class="card">
+    <summary><span class="ic">🌙</span><span class="tt"><b>Ramazon, hijriy sana, kurs</b><small>Saharlik, iftorlik, dollar</small></span><span class="ar">›</span></summary>
+    <div class="body">
+    <div class="row">Ramazon rejimi <select data-k="ramMode" data-n="1"><option value="0">Avtomatik</option><option value="1">Yoqilgan</option><option value="2">O'chiq</option></select></div>
+    <div class="row">Hijriy sanani ko'rsatish <label class="sw"><input type="checkbox" data-k="hijriShow"><span></span></label></div>
+    <div class="row">Hijriy sanani tuzatish <select data-k="hijriAdj" data-n="1"><option value="-2">-2 kun</option><option value="-1">-1 kun</option><option value="0">0</option><option value="1">+1 kun</option><option value="2">+2 kun</option></select></div>
+    <div class="row">Dollar kursini ko'rsatish <label class="sw"><input type="checkbox" data-k="usdOn"><span></span></label></div>
+    <div class="note">Kun tartibi eslatmalari va tug'ilgan kunlar ro'yxati soatning o'z sozlamalarida qo'shiladi.</div>
+    </div>
+  </details>
+  <details class="card">
     <summary><span class="ic">📱</span><span class="tt"><b>Telegram va kamera</b><small>Internet orqali boshqarish</small></span><span class="ar">›</span></summary>
     <div class="body">
     <div class="note" id="tgInfo">—</div>
     <div class="note">Telegram'ni ulash soat telefonining o'zida qilinadi: Sozlamalar → Telegram va kamera → «Telegram'ni ulash», keyin botda START.</div>
+    <div class="row">Namoz vaqtlarini Telegram'ga yuborish <label class="sw"><input type="checkbox" data-k="prayTg"><span></span></label></div>
+    <div class="row">Chaqaloq monitori (yig'i bo'lsa xabar) <label class="sw"><input type="checkbox" data-k="babyOn"><span></span></label></div>
+    <div class="row">Monitor sezgirligi <select data-k="babySens" data-n="1"><option value="0">Past</option><option value="1">O'rta</option><option value="2">Yuqori</option></select></div>
+    <div class="note">Soat ekranining chap pastidagi barmoq izi tugmasi bosilsa — 15 soniyalik video Telegram'ga yuboriladi. Botga ovozli xabar yuborib, izohiga vaqt yozsangiz (masalan 19:00), xabar o'sha vaqtda eshittiriladi.</div>
     <div class="sub2">Kamera</div>
     <div class="row">Old kamera (ekran tomondagi) <label class="sw"><input type="checkbox" data-k="camFront"><span></span></label></div>
     <div class="row">Harakat sezgich <label class="sw"><input type="checkbox" data-k="motionOn"><span></span></label></div>

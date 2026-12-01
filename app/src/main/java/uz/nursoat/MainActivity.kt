@@ -54,6 +54,8 @@ class MainActivity : Activity() {
     private var camAsked = false
     private lateinit var gear: TextView
     private lateinit var appsBtn: TextView
+    private lateinit var fp: FingerprintView
+    private lateinit var recTv: TextView
     private lateinit var ipTv: TextView
     private lateinit var pray: LinearLayout
     private lateinit var prayIcon: ImageView
@@ -297,6 +299,34 @@ class MainActivity : Activity() {
             setMargins(dp(12), dp(12), dp(16), dp(14))
         })
 
+        // Chap pastda barmoq izi tugmasi: 15 soniyalik video Telegram'ga
+        fp = FingerprintView(this)
+        fp.alpha = 0.55f
+        fp.setOnClickListener {
+            if (prefs.tgOwner == 0L || prefs.tgToken.isEmpty()) {
+                android.widget.Toast.makeText(this, "Telegram ulanmagan (Sozlamalar → Telegram)", android.widget.Toast.LENGTH_LONG).show()
+            } else if (State.recUntil <= System.currentTimeMillis()) {
+                fp.animate().scaleX(0.85f).scaleY(0.85f).setDuration(120L).withEndAction {
+                    fp.animate().scaleX(1f).scaleY(1f).setDuration(160L).start()
+                }.start()
+                val i = Intent(this, ClockService::class.java)
+                i.setAction(ClockService.ACT_DO)
+                i.putExtra("a", "fpvideo")
+                try {
+                    if (Build.VERSION.SDK_INT >= 26) startForegroundService(i) else startService(i)
+                } catch (e: Exception) { }
+                State.recUntil = System.currentTimeMillis() + 17000L
+            }
+        }
+        root.addView(fp, FrameLayout.LayoutParams(dp(58), dp(58), Gravity.BOTTOM or Gravity.START).apply {
+            setMargins(dp(14), dp(10), dp(10), dp(12))
+        })
+        recTv = tv(16f, 0xFFFF5A5A.toInt(), "sans-serif-medium")
+        recTv.visibility = View.GONE
+        root.addView(recTv, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.BOTTOM or Gravity.START).apply {
+            setMargins(dp(80), dp(10), dp(10), dp(30))
+        })
+
         root.setOnClickListener { showGear() }
         root.setOnLongClickListener { openSettings(); true }
     }
@@ -486,6 +516,7 @@ class MainActivity : Activity() {
     private fun applyPrefs() {
         accent = Util.color(prefs.colorIndex)
         clock.glowColor = accent
+        fp.color = Util.mix(accent, 0xFFFFFFFF.toInt(), 0.2f)
         clock.showSeconds = prefs.showSeconds
         dateTv.setTextColor(Util.mix(accent, 0xFFFFFFFF.toInt(), 0.25f))
         val dmx = resources.displayMetrics
@@ -569,8 +600,10 @@ class MainActivity : Activity() {
         if (mm != lastMinute) {
             lastMinute = mm
             updatePrayerBadge(hh * 60 + mm)
+            val hj = Hijri.of(cal, prefs.hijriAdj)
             dateTv.text = Uz.days[cal.get(Calendar.DAY_OF_WEEK) - 1] + ", " +
-                cal.get(Calendar.DAY_OF_MONTH) + "-" + Uz.months[cal.get(Calendar.MONTH)]
+                cal.get(Calendar.DAY_OF_MONTH) + "-" + Uz.months[cal.get(Calendar.MONTH)] +
+                (if (prefs.hijriShow) "  \u00B7  " + hj[2] + "-" + Hijri.MONTHS[(hj[1] - 1).coerceIn(0, 11)] else "")
             if (prefs.shiftOn) {
                 // Ekran "kuyib" qolmasligi uchun har daqiqada ozgina siljitish
                 clock.translationX = (rnd.nextInt(dp(16) + 1) - dp(8)).toFloat()
@@ -630,6 +663,13 @@ class MainActivity : Activity() {
 
         val cv = if (State.camActive) View.VISIBLE else View.GONE
         if (camTv.visibility != cv) camTv.visibility = cv
+        val left = (State.recUntil - now) / 1000
+        if (left > 0) {
+            recTv.text = "\u25CF Video yozilmoqda " + minOf(left, 15L)
+            if (recTv.visibility != View.VISIBLE) recTv.visibility = View.VISIBLE
+        } else if (recTv.visibility != View.GONE) {
+            recTv.visibility = View.GONE
+        }
     }
 
     /** Hozirgi namoz: belgisi, nomi va qachongacha o'qish mumkin (sana yonida) */
@@ -651,8 +691,26 @@ class MainActivity : Activity() {
             nowMin >= t[4] && nowMin < t[5] -> { icon = R.drawable.w_sunset; text = "Shom — Xuftongacha " + Util.hm(t[5]) }
             else -> { icon = R.drawable.w_moon; text = "Xufton — Bomdodgacha " + Util.hm(t[0]) }
         }
-        prayIcon.setImageResource(icon)
-        prayName.text = text
+        var icon2 = icon
+        var text2 = text
+        val cal = Calendar.getInstance()
+        val ram = when (prefs.ramadanMode) {
+            1 -> true
+            2 -> false
+            else -> Hijri.of(cal, prefs.hijriAdj)[1] == 9
+        }
+        if (ram) {
+            if (nowMin >= t[0] && nowMin < t[4]) {
+                val left = t[4] - nowMin
+                icon2 = R.drawable.w_sunset
+                text2 = "Iftorlik " + Util.hm(t[4]) + " · " + (left / 60) + " soat " + (left % 60) + " daqiqa qoldi"
+            } else {
+                icon2 = R.drawable.w_moon
+                text2 = "Saharlik " + Util.hm(t[0]) + " gacha"
+            }
+        }
+        prayIcon.setImageResource(icon2)
+        prayName.text = text2
         pray.visibility = View.VISIBLE
         sepTv.visibility = View.VISIBLE
     }
@@ -723,7 +781,8 @@ class MainActivity : Activity() {
         sp.setSpan(ForegroundColorSpan(Util.mix(pal[2], 0xFFFFFFFF.toInt(), 0.35f)), n, n + 2, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         cTemp.text = sp
 
-        cDesc.text = Weather.desc(w.code, day) + "  ·  " + w.place
+        cDesc.text = Weather.desc(w.code, day) + "  ·  " + w.place +
+            (if (prefs.usdOn && State.usdRate.isNotEmpty()) "\n\uD83D\uDCB5 1 $ = " + State.usdRate + " so'm" else "")
         cAdvice.text = Weather.advice(w)
         cAdvice.setTextColor(Util.mix(pal[2], 0xFFFFFFFF.toInt(), 0.55f))
         cAdvice.background = GradientDrawable().apply {

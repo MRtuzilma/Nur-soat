@@ -148,9 +148,15 @@ class Speaker(ctx: Context) : TextToSpeech.OnInitListener {
         }
     }
 
+    private fun speakingDone() {
+        State.speaking = false
+        State.speakEndAt = System.currentTimeMillis()
+    }
+
     fun announce(texts: List<String>, chime: Boolean, pauseMs: Long = 450L) {
         if (prefs.volume <= 0) return
         stop()
+        State.speaking = true
         val my = ++gen
         setVolume()
         val delay = if (chime) Chime.play() else 0L
@@ -158,8 +164,13 @@ class Speaker(ctx: Context) : TextToSpeech.OnInitListener {
     }
 
     /** Ovozli xabar faylini ijro etish (Telegram'dan kelgan) */
-    fun playFile(f: java.io.File, onEnd: (Boolean) -> Unit) {
+    fun playFile(f: java.io.File, onEnd0: (Boolean) -> Unit) {
         stop()
+        State.speaking = true
+        val onEnd: (Boolean) -> Unit = { ok ->
+            speakingDone()
+            onEnd0(ok)
+        }
         val my = ++gen
         setVolume()
         val delay = Chime.play()
@@ -199,6 +210,7 @@ class Speaker(ctx: Context) : TextToSpeech.OnInitListener {
 
     private fun stop() {
         OpusPlayer.stop()
+        if (State.speaking) speakingDone()
         gen++
         ttsNext = null
         try { player?.release() } catch (e: Exception) { }
@@ -207,7 +219,11 @@ class Speaker(ctx: Context) : TextToSpeech.OnInitListener {
     }
 
     private fun playAt(texts: List<String>, i: Int, pauseMs: Long, my: Int) {
-        if (my != gen || i >= texts.size) return
+        if (my != gen) return
+        if (i >= texts.size) {
+            speakingDone()
+            return
+        }
         val next = Runnable { h.postDelayed({ playAt(texts, i + 1, pauseMs, my) }, pauseMs) }
         val file = clips[key(texts[i])]
         if (file != null && playClip(file, next, my)) return

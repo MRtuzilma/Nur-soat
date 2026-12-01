@@ -435,3 +435,37 @@ object Neu {
         v.background = NeuDrawable(radiusPx, inset, depthPx, fill)
     }
 }
+
+/** Barmoq izi ko'rinishidagi tugma (chizilgan, istalgan rangda) */
+class FingerprintView(ctx: Context) : View(ctx) {
+    var color: Int = Util.colors[0]
+        set(v) { field = v; invalidate() }
+    private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+
+    override fun onDraw(c: Canvas) {
+        super.onDraw(c)
+        val s = min(width, height).toFloat()
+        if (s <= 0f) return
+        val cx = width / 2f
+        val cy = height / 2f + s * 0.04f
+        p.style = Paint.Style.STROKE
+        p.strokeCap = Paint.Cap.ROUND
+        p.strokeWidth = s * 0.045f
+        p.color = color
+        val r = RectF()
+        // Yuqori yoylar
+        for (i in 0..4) {
+            val rad = s * (0.08f + 0.085f * i)
+            r.set(cx - rad, cy - rad, cx + rad, cy + rad)
+            val start = 200f - i * 4f
+            c.drawArc(r, start, 140f + i * 8f, false, p)
+        }
+        // Pastki qisqa yoylar (barmoq izi chiziqlari)
+        for (i in 1..3) {
+            val rad = s * (0.08f + 0.085f * i)
+            r.set(cx - rad, cy - rad, cx + rad, cy + rad)
+            c.drawArc(r, 20f + i * 6f, 70f - i * 12f, false, p)
+        }
+        c.drawLine(cx, cy - s * 0.02f, cx, cy + s * 0.12f, p)
+    }
+}

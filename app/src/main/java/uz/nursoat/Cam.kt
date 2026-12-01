@@ -294,7 +294,7 @@ class Cam(ctx: Context) {
 
     // ---------------- Video ----------------
 
-    fun recordVideo(seconds: Int, cb: (File?, String) -> Unit) {
+    fun recordVideo(seconds: Int, withAudio: Boolean, cb: (File?, String) -> Unit) {
         h.post {
             if (busy) {
                 cb(null, "Kamera band, birozdan keyin urinib ko'ring")
@@ -324,8 +324,16 @@ class Cam(ctx: Context) {
                 val r = MediaRecorder()
                 rec = r
                 r.setCamera(c)
+                val audio = withAudio && (Build.VERSION.SDK_INT < 23 ||
+                    app.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)
+                if (audio) r.setAudioSource(MediaRecorder.AudioSource.MIC)
                 r.setVideoSource(MediaRecorder.VideoSource.CAMERA)
                 r.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
+                if (audio) {
+                    r.setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
+                    r.setAudioSamplingRate(44100)
+                    r.setAudioEncodingBitRate(64000)
+                }
                 r.setVideoEncoder(MediaRecorder.VideoEncoder.H264)
                 if (vs != null) r.setVideoSize(vs.width, vs.height)
                 r.setVideoEncodingBitRate(1_500_000)

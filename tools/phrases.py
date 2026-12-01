@@ -43,6 +43,15 @@ for name in ("MORNING", "CHARGER_OFF", "CHARGER_ON"):
 pr = re.search(r'PRAYER_TEXT = arrayOf\((.*?)\)', U, re.S).group(1)
 for s_ in re.findall(r'"([^"]+)"', pr):
     add(s_)
+# Eslatmalar, Ramazon, bayramlar
+rm = re.search(r'REMINDERS = arrayOf\((.*?)\n    \)', U, re.S).group(1)
+for s_ in re.findall(r'"([^"]+)"', rm):
+    add(s_)
+for name in ("SAHAR_10", "SAHAR_END", "IFTOR", "BIRTHDAY"):
+    add(re.search(name + r' = "([^"]+)"', U).group(1))
+hol = re.search(r'HOLIDAYS = arrayOf\((.*?)\n    \)', U, re.S).group(1)
+for s_ in re.findall(r'"[gh]:[0-9-]+\|([^"]+)"', hol):
+    add(s_)
 # Ertangi ob-havo
 td = re.search(r'TOMORROW_DAY = "([^"]+)"', U).group(1)
 tn = re.search(r'TOMORROW_NIGHT = "([^"]+)"', U).group(1)

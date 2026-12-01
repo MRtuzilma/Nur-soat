@@ -71,6 +71,8 @@ class ClockService : Service() {
         updateRemote()
         try { prayerTimes(Calendar.getInstance()) } catch (e: Exception) { }
         updateTelegram()
+        updateBaby()
+        if (prefs.usdOn) refreshUsd()
     }
 
     /** Boshqa telefondan boshqarish serverini yoqish/o'chirish */
@@ -92,6 +94,16 @@ class ClockService : Service() {
             "weather" -> { speaker?.applyLanguage(); testWeather() }
             "bed" -> bedtime()
             "morning" -> { speaker?.applyLanguage(); morning() }
+            "fpvideo" -> fingerprintVideo()
+            "reminder" -> {
+                val txt = Uz.REMINDERS[0]
+                showEvent(R.drawable.w_alarm, "Eslatma", txt, 0xFFFFB347.toInt(), 30000L)
+                speaker?.announce(listOf(txt), true)
+            }
+            "greeting" -> {
+                showEvent(R.drawable.w_party, Uz.HOLIDAY_TITLES[2], Uz.HOLIDAYS[2].substringAfter('|'), 0xFFFFC44D.toInt(), 30000L)
+                speaker?.announce(listOf(Uz.HOLIDAYS[2].substringAfter('|')), true)
+            }
             "tomorrow" -> { speaker?.applyLanguage(); tomorrow(true) }
             "prayer" -> {
                 val pt = prayerTimes(Calendar.getInstance())
@@ -103,6 +115,7 @@ class ClockService : Service() {
                 speaker?.announce(listOf(Uz.CHARGER_OFF), true)
             }
             "reload" -> {
+                updateBaby()
                 evaluateBattery()
                 updateTelegram()
                 prayFetchAt = 0L
@@ -128,6 +141,7 @@ class ClockService : Service() {
                 testWeather()
             }
             ACT_RELOAD -> {
+                updateBaby()
                 updateRemote()
                 updateTelegram()
                 prayFetchAt = 0L
@@ -147,6 +161,7 @@ class ClockService : Service() {
         speaker?.shutdown()
         remote?.stop()
         tg?.stop()
+        baby?.stop()
         cam?.shutdown()
         super.onDestroy()
     }
@@ -169,6 +184,11 @@ class ClockService : Service() {
         val bat = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
         if (bat != null) onBattery(bat)
 
+        // Vaqtga qo'yilgan ovozli xabarlar
+        playDueScheduled()
+        // Dollar kursi (6 soatda bir marta)
+        if (prefs.usdOn && System.currentTimeMillis() - usdAt > 6 * 3600 * 1000L) refreshUsd()
+
         val beds = prefs.bedtimes
         val bedNow = beds.contains(nowMin)
         val slotKey = "$dayKey-$nowMin"
@@ -184,14 +204,55 @@ class ClockService : Service() {
         val qStart = if (prefs.quietFromBed) (beds.minOrNull() ?: prefs.quietStart) else prefs.quietStart
         val quiet = prefs.quietOn && Util.inRange(nowMin, qStart, prefs.quietEnd)
 
-        // Ertalabki uyg'otish
+        // Ertalabki uyg'otish (bayram/tug'ilgan kun tabrigi bilan birga)
         if (prefs.wakeOn && nowMin == prefs.wakeTime) {
             morning()
             return
         }
+        // Uyg'otish o'chiq bo'lsa — bayram tabrigi soat 08:00 da
+        if (!prefs.wakeOn && nowMin == 8 * 60) {
+            val g = greeting(cal)
+            if (g != null) {
+                showEvent(g.first, g.second, g.third, 0xFFFFC44D.toInt(), 60000L)
+                speaker?.announce(greetingTexts(cal), true)
+                return
+            }
+        }
+
+        // Kun tartibi eslatmalari
+        for (r in prefs.reminders) {
+            if (r[0] != nowMin) continue
+            val txt = Uz.REMINDERS[r[1]]
+            showEvent(R.drawable.w_alarm, "Eslatma", txt, 0xFFFFB347.toInt(), 60000L)
+            speaker?.announce(listOf(txt), true)
+            return
+        }
+
+        val pt = prayerTimes(cal)
+
+        // Ramazon: saharlik va iftorlik
+        if (ramadanActive(cal)) {
+            if (nowMin == (pt[0] - 10 + 1440) % 1440) {
+                showEvent(R.drawable.w_moon, "Saharlik", Uz.SAHAR_10 + "\nSaharlik " + Util.hm(pt[0]) + " gacha", 0xFFFFE08A.toInt(), 60000L)
+                speaker?.announce(listOf(Uz.SAHAR_10), true)
+                notifyOwner("\uD83C\uDF19 Saharlikka 10 daqiqa qoldi (" + Util.hm(pt[0]) + " gacha)")
+                return
+            }
+            if (nowMin == pt[0]) {
+                showEvent(R.drawable.w_moon, "Saharlik tugadi", Uz.SAHAR_END, 0xFFFFE08A.toInt(), 60000L)
+                speaker?.announce(listOf(Uz.SAHAR_END), true)
+                if (prefs.prayerTg) notifyOwner("\uD83C\uDF19 Saharlik vaqti tugadi · " + Util.hm(pt[0]) + "\n\uD83D\uDD4C " + Prayer.summary(pt))
+                return
+            }
+            if (nowMin == pt[4]) {
+                showEvent(R.drawable.w_sunset, "Iftorlik vaqti", Uz.IFTOR, 0xFFFFB347.toInt(), 60000L)
+                speaker?.announce(listOf(Uz.IFTOR), true)
+                notifyOwner("\uD83C\uDF07 Iftorlik vaqti bo'ldi · " + Util.hm(pt[4]))
+                return
+            }
+        }
 
         // Namoz vaqtlari
-        val pt = prayerTimes(cal)
         if (prefs.prayerOn) {
             for (i in pt.indices) {
                 if (i == 1 || pt[i] != nowMin) continue
@@ -199,6 +260,10 @@ class ClockService : Service() {
                     Uz.PRAYER_TEXT[i] + "\n" + Prayer.summary(pt), 0xFF7FE3B0.toInt(), 30000L)
                 if (prefs.prayerVoice && (!quiet || prefs.prayerInQuiet)) {
                     speaker?.announce(listOf(Uz.PRAYER_TEXT[i]), true)
+                }
+                if (prefs.prayerTg) {
+                    notifyOwner("\uD83D\uDD4C " + Prayer.NAMES[i] + " vaqti kirdi · " + Util.hm(pt[i]) +
+                        (if (i == 0) "\n\nBugungi vaqtlar:\n" + Prayer.summary(pt) else ""))
                 }
                 return
             }
@@ -305,8 +370,171 @@ class ClockService : Service() {
             sub += "\nHozir " + w.temp + "°C, " + Weather.desc(w.code, w.isDay).lowercase(Locale.ROOT)
             texts.addAll(Weather.phraseParts(w))
         }
-        showEvent(R.drawable.w_sunrise, "Xayrli tong!", sub, 0xFFFFB347.toInt(), 30000L)
+        if (prefs.usdOn && State.usdRate.isNotEmpty()) sub += "\n\uD83D\uDCB5 1 $ = " + State.usdRate + " so'm"
+        val cal = Calendar.getInstance()
+        val g = greeting(cal)
+        if (g != null) {
+            texts.addAll(greetingTexts(cal))
+            showEvent(g.first, g.second, g.third + "\n" + sub.replace("\n", " · "), 0xFFFFC44D.toInt(), 60000L)
+        } else {
+            showEvent(R.drawable.w_sunrise, "Xayrli tong!", sub, 0xFFFFB347.toInt(), 30000L)
+        }
         speaker?.announce(texts, true)
+    }
+
+    // ---------------- Bayramlar, tug'ilgan kunlar, Ramazon ----------------
+
+    private fun hijri(cal: Calendar): IntArray = Hijri.of(cal, prefs.hijriAdj)
+
+    fun ramadanActive(cal: Calendar): Boolean = when (prefs.ramadanMode) {
+        1 -> true
+        2 -> false
+        else -> hijri(cal)[1] == 9
+    }
+
+    /** Bugungi bayram matnlari (indeks ro'yxati) */
+    private fun todayHolidays(cal: Calendar): List<Int> {
+        if (!prefs.holidaysOn) return emptyList()
+        val gm = cal.get(Calendar.MONTH) + 1
+        val gd = cal.get(Calendar.DAY_OF_MONTH)
+        val h = hijri(cal)
+        val out = ArrayList<Int>()
+        for (i in Uz.HOLIDAYS.indices) {
+            val e = Uz.HOLIDAYS[i]
+            val md = e.substring(2, e.indexOf('|')).split("-")
+            val m = md[0].toInt()
+            val d = md[1].toInt()
+            val hit = if (e.startsWith("g:")) (m == gm && d == gd) else (m == h[1] && d == h[2])
+            if (hit) out.add(i)
+        }
+        return out
+    }
+
+    private fun todayBirthdays(cal: Calendar): List<String> {
+        val key = (cal.get(Calendar.MONTH) + 1).toString() + "-" + cal.get(Calendar.DAY_OF_MONTH)
+        return prefs.birthdays.filter { it.first == key }.map { it.second }
+    }
+
+    /** (belgi, sarlavha, matn) — bugun tabrik bo'lsa */
+    private fun greeting(cal: Calendar): Triple<Int, String, String>? {
+        val bd = todayBirthdays(cal)
+        val hol = todayHolidays(cal)
+        if (bd.isNotEmpty()) {
+            return Triple(R.drawable.w_cake, "\uD83C\uDF82 " + bd.joinToString(", "),
+                "Tug'ilgan kuningiz muborak bo'lsin!" + (if (hol.isNotEmpty()) "\n" + Uz.HOLIDAYS[hol[0]].substringAfter('|') else ""))
+        }
+        if (hol.isNotEmpty()) {
+            val i = hol[0]
+            return Triple(if (Uz.HOLIDAYS[i].startsWith("h:")) R.drawable.w_moon else R.drawable.w_party,
+                Uz.HOLIDAY_TITLES[i], Uz.HOLIDAYS[i].substringAfter('|'))
+        }
+        return null
+    }
+
+    private fun greetingTexts(cal: Calendar): List<String> {
+        val t = ArrayList<String>()
+        for (i in todayHolidays(cal)) t.add(Uz.HOLIDAYS[i].substringAfter('|'))
+        if (todayBirthdays(cal).isNotEmpty()) t.add(Uz.BIRTHDAY)
+        return t
+    }
+
+    // ---------------- Dollar kursi (O'zbekiston Markaziy banki) ----------------
+
+    private var usdAt = 0L
+
+    private fun refreshUsd() {
+        usdAt = System.currentTimeMillis()
+        Thread {
+            try {
+                val js = Weather.get("https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/")
+                val o = org.json.JSONArray(js).getJSONObject(0)
+                val rate = o.getString("Rate").toDouble()
+                val txt = String.format(Locale.US, "%,.0f", rate).replace(",", " ")
+                h.post { State.usdRate = txt }
+            } catch (e: Exception) {
+                h.post { usdAt = System.currentTimeMillis() - 5 * 3600 * 1000L }
+            }
+        }.start()
+    }
+
+    // ---------------- Chaqaloq monitori ----------------
+
+    private var baby: BabyMonitor? = null
+
+    private fun updateBaby() {
+        if (prefs.babyOn) {
+            var b = baby
+            if (b == null) {
+                b = BabyMonitor(this) { f -> onBabyAlert(f) }
+                baby = b
+            }
+            b.setOn(true)
+        } else {
+            baby?.setOn(false)
+        }
+    }
+
+    private fun onBabyAlert(f: java.io.File?) {
+        val owner = prefs.tgOwner
+        if (owner == 0L) return
+        tg?.send(owner, "\uD83D\uDC76 Xonada uzoq davom etgan ovoz sezildi (yig'i bo'lishi mumkin) · " + nowHm())
+        if (f != null) {
+            tg?.sendFile(owner, "sendVoice", "voice", "xona.m4a", "audio/mp4", f.readBytes(), "\uD83C\uDFA7 Xonadagi ovoz (10 soniya)")
+        }
+    }
+
+    // ---------------- Vaqtga qo'yilgan ovozli xabarlar ----------------
+
+    private fun schedDir(): java.io.File {
+        val d = java.io.File(filesDir, "rejalar")
+        d.mkdirs()
+        return d
+    }
+
+    private fun playDueScheduled() {
+        val now = System.currentTimeMillis()
+        val list = prefs.schedVoice
+        val due = list.firstOrNull { it.first <= now } ?: return
+        prefs.schedVoice = list.filter { it !== due }
+        val f = java.io.File(schedDir(), due.second)
+        if (!f.exists()) return
+        showEvent(R.drawable.w_mic, "Ovozli xabar", "Rejalashtirilgan xabar · " + nowHm(), 0xFF8FA8FF.toInt(), 60000L)
+        speaker?.playFile(f) { ok ->
+            State.eventUntil = 0L
+            notifyOwner(if (ok) "\u2705 Rejalashtirilgan ovozli xabar eshittirildi (" + nowHm() + ")" else "\u26A0\uFE0F Rejalashtirilgan xabarni eshittirib bo'lmadi")
+            f.delete()
+        }
+    }
+
+    /** "19:00" kabi vaqtdan keyingi shu vaqtni topish */
+    private fun nextTime(min: Int): Long {
+        val c = Calendar.getInstance()
+        c.set(Calendar.HOUR_OF_DAY, min / 60)
+        c.set(Calendar.MINUTE, min % 60)
+        c.set(Calendar.SECOND, 0)
+        c.set(Calendar.MILLISECOND, 0)
+        if (c.timeInMillis <= System.currentTimeMillis() + 30000L) c.add(Calendar.DAY_OF_MONTH, 1)
+        return c.timeInMillis
+    }
+
+    // ---------------- Barmoq izi tugmasi: 15 soniyalik video ----------------
+
+    private fun fingerprintVideo() {
+        val owner = prefs.tgOwner
+        val bot = tg
+        if (owner == 0L || bot == null) return
+        if (State.recUntil > System.currentTimeMillis()) return
+        State.recUntil = System.currentTimeMillis() + 17000L
+        baby?.pause()
+        camera().recordVideo(15, true) { f, err ->
+            h.post {
+                State.recUntil = 0L
+                baby?.resume()
+                if (f != null) bot.sendFile(owner, "sendVideo", "video", "soat_video.mp4", "video/mp4", f.readBytes(),
+                    "\uD83D\uDCF9 Soatdan video xabar · " + nowHm())
+                else bot.send(owner, "\u26A0\uFE0F Video yozilmadi: " + err)
+            }
+        }
     }
 
     private fun tomorrow(speak: Boolean) {
@@ -376,7 +604,7 @@ class ClockService : Service() {
         } else if (tg == null || token != tgTokenUsed) {
             tg?.stop()
             State.tgStatus = "Ulanmoqda…"
-            val b = TgBot(token, { chat, text, name -> onTg(chat, text, name) }, { chat, fid, mime -> onTgVoice(chat, fid, mime) })
+            val b = TgBot(token, { chat, text, name -> onTg(chat, text, name) }, { chat, fid, mime, cap -> onTgVoice(chat, fid, mime, cap) })
             tg = b
             tgTokenUsed = token
             b.start()
@@ -425,6 +653,9 @@ class ClockService : Service() {
         if (beds.isNotEmpty()) sb.append("\uD83C\uDF19 Uxlash vaqti: ").append(beds.joinToString(", ") { Util.hm(it) }).append("\n")
         if (prefs.wakeOn) sb.append("\uD83C\uDF05 Uyg'otish: ").append(Util.hm(prefs.wakeTime)).append("\n")
         sb.append("\uD83D\uDC41 Harakat sezgich: ").append(if (prefs.motionOn) "yoqilgan" else "o'chiq").append("\n")
+        if (State.usdRate.isNotEmpty()) sb.append("\uD83D\uDCB5 Dollar kursi: ").append(State.usdRate).append(" so'm\n")
+        sb.append("\uD83D\uDCC5 Hijriy: ").append(Hijri.text(Hijri.of(Calendar.getInstance(), prefs.hijriAdj))).append("\n")
+        sb.append("\uD83D\uDC76 Chaqaloq monitori: ").append(if (prefs.babyOn) "yoqilgan" else "o'chiq").append("\n")
         sb.append("\uD83D\uDD0A Ovoz: ").append(prefs.volume).append("%")
         return sb.toString()
     }
@@ -434,6 +665,8 @@ class ClockService : Service() {
         "\uD83C\uDFA5 /video — 10 soniyalik video\n" +
         "\uD83D\uDCCA /holat — soat, ob-havo, zaryad, namoz\n" +
         "\uD83D\uDC41 /kuzatuv — harakat sezgichni yoqish/o'chirish\n" +
+        "\uD83D\uDC76 /chaqaloq — chaqaloq monitorini yoqish/o'chirish\n" +
+        "\u23F0 Ovozli xabar + izohda vaqt (19:00) — o'sha vaqtda eshittiriladi; /rejalar, /bekor\n" +
         "\uD83C\uDF99 Ovozli xabar yuboring — soatdan sizning ovozingiz eshitiladi\n" +
         "\uD83D\uDCAC /ayt Matn — yozuvni soat ekranida ko'rsatish\n" +
         "\uD83D\uDD0A /ovoz 70 — ovoz balandligi (0–100)\n" +
@@ -442,9 +675,33 @@ class ClockService : Service() {
         "\u2600\uFE0F /obhavo — ob-havoni soatda ko'rsatib aytish"
 
     /** Egasining ovozli xabarini soat telefonidan eshittirish */
-    private fun onTgVoice(chat: Long, fileId: String, mime: String) {
+    private fun onTgVoice(chat: Long, fileId: String, mime: String, caption: String = "") {
         val bot = tg ?: return
         if (prefs.tgOwner == 0L || chat != prefs.tgOwner) {
+            return
+        }
+        // Izohda vaqt bo'lsa (masalan «19:00») — o'sha vaqtda eshittiriladi
+        val at = parseHm(caption)
+        if (at != null) {
+            val ext0 = if (mime.contains("mpeg") || mime.contains("mp3")) ".mp3" else if (mime.contains("mp4") || mime.contains("m4a")) ".m4a" else ".ogg"
+            val name = "x" + System.currentTimeMillis() + ext0
+            val dest = java.io.File(schedDir(), name)
+            Thread {
+                val ok = bot.download(fileId, dest)
+                h.post {
+                    if (!ok) {
+                        bot.send(chat, "\u26A0\uFE0F Xabarni yuklab bo'lmadi, qayta yuboring.")
+                    } else {
+                        val t = nextTime(at)
+                        prefs.schedVoice = prefs.schedVoice + Pair(t, name)
+                        val c = Calendar.getInstance()
+                        c.timeInMillis = t
+                        val today = c.get(Calendar.DAY_OF_YEAR) == Calendar.getInstance().get(Calendar.DAY_OF_YEAR)
+                        bot.send(chat, "\u23F0 Ovozli xabar " + (if (today) "bugun" else "ertaga") + " " + Util.hm(at) +
+                            " da eshittiriladi.\nBarcha rejalar: /rejalar · bekor qilish: /bekor")
+                    }
+                }
+            }.start()
             return
         }
         bot.send(chat, "\uD83C\uDF99 Ovozli xabar qabul qilindi, eshittirilmoqda…")
@@ -511,7 +768,9 @@ class ClockService : Service() {
             }
             low.startsWith("/video") || low.contains("video") -> {
                 bot.send(chat, "\uD83C\uDFA5 10 soniyalik video yozilmoqda…")
-                camera().recordVideo(10) { f, err ->
+                baby?.pause()
+                camera().recordVideo(10, true) { f, err ->
+                    h.post { baby?.resume() }
                     if (f != null) bot.sendFile(chat, "sendVideo", "video", "uy.mp4", "video/mp4", f.readBytes(), "\uD83C\uDFE0 Uy · " + nowHm())
                     else bot.send(chat, "\u26A0\uFE0F Video: " + err)
                 }
@@ -553,6 +812,28 @@ class ClockService : Service() {
                     State.prefsVersion++
                     bot.send(chat, "\uD83C\uDF05 Uyg'otish vaqti: " + Util.hm(m))
                 }
+            }
+            low.startsWith("/chaqaloq") || low.contains("chaqaloq") -> {
+                prefs.babyOn = !prefs.babyOn
+                State.prefsVersion++
+                updateBaby()
+                bot.send(chat, if (prefs.babyOn) "\uD83D\uDC76 Chaqaloq monitori YOQILDI. Xonada uzoq yig'i/ovoz bo'lsa, ovoz yozuvi bilan xabar beraman." else "Chaqaloq monitori o'chirildi.", true)
+                if (prefs.babyOn) h.postDelayed({
+                    if (State.babyStatus.startsWith("Mikrofon") || State.babyStatus.startsWith("xato")) bot.send(chat, "\u26A0\uFE0F Mikrofon: " + State.babyStatus)
+                }, 3000L)
+            }
+            low.startsWith("/rejalar") -> {
+                val l = prefs.schedVoice
+                bot.send(chat, if (l.isEmpty()) "Rejalashtirilgan ovozli xabar yo'q.\nOvozli xabar yuborib, izohiga vaqt yozing (masalan 19:00)."
+                else "\u23F0 Rejalashtirilgan xabarlar:\n" + l.joinToString("\n") {
+                    val c = Calendar.getInstance(); c.timeInMillis = it.first
+                    "• " + Util.hm(c.get(Calendar.HOUR_OF_DAY) * 60 + c.get(Calendar.MINUTE))
+                } + "\n\nHammasini bekor qilish: /bekor")
+            }
+            low.startsWith("/bekor") -> {
+                for (it in prefs.schedVoice) java.io.File(schedDir(), it.second).delete()
+                prefs.schedVoice = emptyList()
+                bot.send(chat, "Barcha rejalashtirilgan xabarlar bekor qilindi.")
             }
             low.startsWith("/obhavo") -> {
                 testWeather()

@@ -103,6 +103,66 @@ class Prefs(ctx: Context) {
         get() = gs("bed", "1260").split(",").mapNotNull { it.trim().toIntOrNull() }.distinct().sorted()
         set(v) = ps("bed", v.distinct().sorted().joinToString(","))
 
+    // Kun tartibi eslatmalari: "daqiqa|eslatma raqami" ro'yxati
+    var reminders: List<IntArray>
+        get() = gs("rem", "").split(";").mapNotNull {
+            val p2 = it.split("|")
+            val m = p2.getOrNull(0)?.toIntOrNull()
+            val i = p2.getOrNull(1)?.toIntOrNull()
+            if (m != null && i != null && i in Uz.REMINDERS.indices) intArrayOf(m, i) else null
+        }.sortedBy { it[0] }
+        set(v) = ps("rem", v.joinToString(";") { it[0].toString() + "|" + it[1] })
+
+    // Tug'ilgan kunlar: "oy-kun|Ism"
+    var birthdays: List<Pair<String, String>>
+        get() = gs("bday", "").split(";").mapNotNull {
+            val i = it.indexOf('|')
+            if (i <= 0) null else Pair(it.substring(0, i), it.substring(i + 1))
+        }
+        set(v) = ps("bday", v.joinToString(";") { it.first + "|" + it.second.replace(";", " ").replace("|", " ") })
+    var holidaysOn: Boolean
+        get() = gb("holOn", true)
+        set(v) = pb("holOn", v)
+
+    /** Ramazon rejimi: 0 — avtomatik (hijriy oy bo'yicha), 1 — yoqilgan, 2 — o'chiq */
+    var ramadanMode: Int
+        get() = gi("ramMode", 0)
+        set(v) = pi("ramMode", v)
+    var hijriAdj: Int
+        get() = gi("hijriAdj", 0)
+        set(v) = pi("hijriAdj", v)
+    var hijriShow: Boolean
+        get() = gb("hijriShow", true)
+        set(v) = pb("hijriShow", v)
+
+    // Dollar kursi
+    var usdOn: Boolean
+        get() = gb("usdOn", true)
+        set(v) = pb("usdOn", v)
+
+    // Chaqaloq monitori
+    var babyOn: Boolean
+        get() = gb("babyOn", false)
+        set(v) = pb("babyOn", v)
+    /** 0 — past, 1 — o'rta, 2 — yuqori sezgirlik */
+    var babySens: Int
+        get() = gi("babySens", 1)
+        set(v) = pi("babySens", v)
+
+    // Namoz vaqtlarini Telegram'ga yuborish
+    var prayerTg: Boolean
+        get() = gb("prayTg", true)
+        set(v) = pb("prayTg", v)
+
+    // Vaqtga qo'yilgan ovozli xabarlar: "vaqt(ms)|fayl nomi"
+    var schedVoice: List<Pair<Long, String>>
+        get() = gs("sched", "").split(";").mapNotNull {
+            val i = it.indexOf('|')
+            val t = if (i > 0) it.substring(0, i).toLongOrNull() else null
+            if (t == null) null else Pair(t, it.substring(i + 1))
+        }.sortedBy { it.first }
+        set(v) = ps("sched", v.joinToString(";") { it.first.toString() + "|" + it.second })
+
     // Zaryad kam bo'lsa bloklash
     var battLockOn: Boolean
         get() = gb("battLock", true)

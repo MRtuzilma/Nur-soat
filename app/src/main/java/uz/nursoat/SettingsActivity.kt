@@ -37,11 +37,15 @@ class SettingsActivity : Activity() {
     private val h = Handler(Looper.getMainLooper())
     private lateinit var list: LinearLayout
     private lateinit var bedBox: LinearLayout
+    private lateinit var remBox: LinearLayout
+    private lateinit var bdayBox: LinearLayout
     private lateinit var tempNow: TextView
     private lateinit var voiceTv: TextView
     private lateinit var adminBtn: Button
     private var tgStatusTv: TextView? = null
     private var pairTv: TextView? = null
+    private var babyTv: TextView? = null
+    private var hijriTv: TextView? = null
     private var gpsSwitch: Switch? = null
     private var accent = Util.colors[0]
 
@@ -67,6 +71,8 @@ class SettingsActivity : Activity() {
                 (if (prefs.tgOwner != 0L) " · egasi bog'langan ✓" else if (prefs.tgToken.isNotEmpty()) " · «Telegram'ni ulash» ni bosing" else "") +
                 (if (State.camError.isNotEmpty()) "\nKamera: " + State.camError else "")
             voiceTv.text = "Ovoz: Madina (ilova ichida, internet kerak emas)"
+            hijriTv?.text = "Bugun hijriy: " + Hijri.text(Hijri.of(java.util.Calendar.getInstance(), prefs.hijriAdj))
+            babyTv?.text = "Holat: " + (if (prefs.babyOn) State.babyStatus.ifEmpty { "ishga tushmoqda…" } else "o'chiq")
             h.postDelayed(this, 1000L)
         }
     }
@@ -394,6 +400,37 @@ class SettingsActivity : Activity() {
         timeRow(kids, "Uyg'otish vaqti", prefs.wakeTime) { prefs.wakeTime = it }
         note(kids, "«Xayrli tong, bolajonlar! Turish vaqti bo'ldi.» va bugungi ob-havo aytiladi.")
         button(kids, "\uD83C\uDF05  Sinab ko'rish") { remoteAct("morning") }
+        subTitle(kids, "Kun tartibi eslatmalari")
+        note(kids, "Belgilangan vaqtda Madina ovozida aytiladi, masalan «Tish yuvish vaqti bo'ldi».")
+        remBox = LinearLayout(this)
+        remBox.orientation = LinearLayout.VERTICAL
+        kids.addView(remBox, lp(MATCH, WRAP))
+        refreshReminders()
+        button(kids, "+  Eslatma qo'shish") {
+            pickTime(19 * 60) { m ->
+                @Suppress("DEPRECATION")
+                android.app.AlertDialog.Builder(this, android.R.style.Theme_Material_Light_Dialog_Alert)
+                    .setTitle(Util.hm(m) + " — nima deyilsin?")
+                    .setItems(Uz.REMINDERS) { _, which ->
+                        prefs.reminders = prefs.reminders + intArrayOf(m, which)
+                        refreshReminders()
+                    }
+                    .show()
+            }
+        }
+        button(kids, "\u23F0  Sinab ko'rish") { remoteAct("reminder") }
+        subTitle(kids, "Chaqaloq monitori")
+        switchRow(kids, "Chaqaloq monitori", prefs.babyOn) { on ->
+            prefs.babyOn = on
+            if (on && Build.VERSION.SDK_INT >= 23 &&
+                checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED
+            ) requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 9)
+            reload()
+        }
+        chips(kids, "Sezgirlik", listOf("Past", "O'rta", "Yuqori"), prefs.babySens.coerceIn(0, 2)) { prefs.babySens = it }
+        babyTv = tv(14f, Neu.MUTED)
+        kids.addView(babyTv, lp(MATCH, WRAP))
+        note(kids, "Xonada 2 soniyadan ko'p baland ovoz (yig'i) bo'lsa, Telegram'ga xabar va 10 soniyalik ovoz yozuvi keladi. Soatning o'z ovozi hisobga olinmaydi.")
 
         // ---------- 5. Ob-havo ----------
         val wb = section("\uD83C\uDF24", "Ob-havo", "Shahar, oyna, ertangi ob-havo")
@@ -458,6 +495,7 @@ class SettingsActivity : Activity() {
         chips(wb, "Ob-havo oynasini ko'rsatish", cardOpts, cardVals.indexOf(prefs.cardEvery).coerceAtLeast(0)) {
             prefs.cardEvery = cardVals[it]
         }
+        switchRow(wb, "Dollar kursini ko'rsatish (Markaziy bank)", prefs.usdOn) { prefs.usdOn = it; reload() }
         button(wb, "\u2600\uFE0F  Ob-havoni hozir ko'rsatish") { ClockService.start(this, ClockService.ACT_TEST_WEATHER) }
         subTitle(wb, "Ertangi ob-havo")
         switchRow(wb, "Kechqurun aytish", prefs.tomorrowOn) { prefs.tomorrowOn = it }
@@ -487,7 +525,32 @@ class SettingsActivity : Activity() {
                 .show()
         }
         note(pb, "Vaqtlar islom.uz taqvimidan olinadi (oyiga bir marta yuklanib, telefonda saqlanadi). Internet bo'lmasa, shahar bo'yicha hisoblanadi. Ovozda aytish — «Ovoz» bo'limida.")
+        switchRow(pb, "Namoz vaqtlarini Telegram'ga yuborish", prefs.prayerTg) { prefs.prayerTg = it }
         button(pb, "\uD83D\uDD4C  Sinab ko'rish") { remoteAct("prayer") }
+        subTitle(pb, "Ramazon")
+        chips(pb, "Ramazon rejimi", listOf("Avtomatik", "Yoqilgan", "O'chiq"), prefs.ramadanMode.coerceIn(0, 2)) { prefs.ramadanMode = it }
+        note(pb, "Ramazonda soat tagida saharlik va iftorlikkacha qolgan vaqt ko'rinadi. Saharlikka 10 daqiqa qolganda, saharlik tugaganda va iftorlik vaqtida Madina aytadi. «Avtomatik» — hijriy taqvimda Ramazon oyi kelganda o'zi yoqiladi.")
+        subTitle(pb, "Hijriy sana")
+        switchRow(pb, "Soat tagida hijriy sanani ko'rsatish", prefs.hijriShow) { prefs.hijriShow = it }
+        val adjOpts = listOf(-2, -1, 0, 1, 2)
+        chips(pb, "Tuzatish (kun)", adjOpts.map { if (it > 0) "+$it" else it.toString() }, adjOpts.indexOf(prefs.hijriAdj).coerceAtLeast(0)) {
+            prefs.hijriAdj = adjOpts[it]
+        }
+        hijriTv = tv(14f, Neu.MUTED)
+        pb.addView(hijriTv, lp(MATCH, WRAP))
+
+        // ---------- Bayramlar va tug'ilgan kunlar ----------
+        val hol = section("\uD83C\uDF89", "Bayram va tug'ilgan kunlar", "Ertalab tabriklash")
+        switchRow(hol, "Bayramlarda tabriklash", prefs.holidaysOn) { prefs.holidaysOn = it }
+        note(hol, "Yangi yil, 8-mart, Navro'z, Mustaqillik, Ramazon va Qurbon hayiti va boshqalar. Tabrik uyg'otish vaqtida (uyg'otish o'chiq bo'lsa 08:00 da) aytiladi.")
+        subTitle(hol, "Tug'ilgan kunlar")
+        bdayBox = LinearLayout(this)
+        bdayBox.orientation = LinearLayout.VERTICAL
+        hol.addView(bdayBox, lp(MATCH, WRAP))
+        refreshBirthdays()
+        button(hol, "+  Tug'ilgan kun qo'shish") { addBirthday() }
+        button(hol, "\uD83C\uDF89  Sinab ko'rish") { remoteAct("greeting") }
+        note(hol, "Tug'ilgan kun egasining ismi ekranda yoziladi, Madina esa «Bugun oilamizda tug'ilgan kun! Tug'ilgan kuningiz muborak bo'lsin!» deydi.")
 
         // ---------- 7. Telegram va kamera ----------
         val tgb = section("\uD83D\uDCF1", "Telegram va kamera", "Internet orqali boshqarish")
@@ -542,6 +605,8 @@ class SettingsActivity : Activity() {
                 toast("Endi telefoningizda botni oching va START ni bosing")
             }
         }
+        note(tgb, "\u2022 Soat ekranining chap pastidagi barmoq izi tugmasi bosilsa — 15 soniyalik video sizga yuboriladi.\n" +
+            "\u2022 Ovozli xabar yuborib, izohiga vaqt yozsangiz (masalan 19:00) — xabar o'sha vaqtda uyda eshittiriladi.")
         subTitle(tgb, "Kamera")
         switchRow(tgb, "Old kamera (ekran tomondagi)", prefs.camFront) { prefs.camFront = it; reload() }
         switchRow(tgb, "Harakat sezgich", prefs.motionOn) { prefs.motionOn = it; reload() }
@@ -639,6 +704,80 @@ class SettingsActivity : Activity() {
             try { startActivity(Intent(Settings.ACTION_SETTINGS)) } catch (e: Exception) { }
         }
         note(hb, "Maslahat: Uy tugmasi bosilganda ham soat chiqishi uchun telefon so'rasa «Nur Soat» ni asosiy ekran qilib tanlang.")
+    }
+
+    private fun listRow(box: LinearLayout, text: String, onDel: () -> Unit) {
+        val row = LinearLayout(this)
+        row.orientation = LinearLayout.HORIZONTAL
+        row.gravity = Gravity.CENTER_VERTICAL
+        row.minimumHeight = dp(52)
+        val t = tv(16f, Neu.TEXT)
+        t.text = text
+        row.addView(t, LinearLayout.LayoutParams(0, WRAP, 1f))
+        val del = tv(15f, Neu.RED)
+        del.text = "O'chirish"
+        del.setPadding(dp(12), dp(8), dp(12), dp(8))
+        del.setOnClickListener { onDel() }
+        row.addView(del, lp(WRAP, WRAP))
+        box.addView(row, lp(MATCH, WRAP))
+    }
+
+    private fun refreshReminders() {
+        remBox.removeAllViews()
+        val l = prefs.reminders
+        if (l.isEmpty()) {
+            val t = tv(15f, Neu.MUTED)
+            t.text = "Hali eslatma qo'shilmagan"
+            remBox.addView(t, lp(MATCH, WRAP).apply { topMargin = dp(6); bottomMargin = dp(6) })
+            return
+        }
+        for (r in l) {
+            listRow(remBox, "\u23F0  " + Util.hm(r[0]) + "  " + Uz.REMINDERS[r[1]]) {
+                prefs.reminders = prefs.reminders.filter { !(it[0] == r[0] && it[1] == r[1]) }
+                refreshReminders()
+            }
+        }
+    }
+
+    private fun refreshBirthdays() {
+        bdayBox.removeAllViews()
+        val l = prefs.birthdays
+        if (l.isEmpty()) {
+            val t = tv(15f, Neu.MUTED)
+            t.text = "Hali qo'shilmagan"
+            bdayBox.addView(t, lp(MATCH, WRAP).apply { topMargin = dp(6); bottomMargin = dp(6) })
+            return
+        }
+        for (b in l) {
+            val md = b.first.split("-")
+            val txt = (md.getOrNull(1) ?: "") + "-" + (Uz.months.getOrNull((md.getOrNull(0)?.toIntOrNull() ?: 1) - 1) ?: "")
+            listRow(bdayBox, "\uD83C\uDF82  " + b.second + " — " + txt) {
+                prefs.birthdays = prefs.birthdays.filter { it != b }
+                refreshBirthdays()
+            }
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun addBirthday() {
+        val et = EditText(this)
+        et.hint = "Ism (masalan: Ali)"
+        et.setSingleLine(true)
+        et.setPadding(dp(20), dp(16), dp(20), dp(16))
+        android.app.AlertDialog.Builder(this, android.R.style.Theme_Material_Light_Dialog_Alert)
+            .setTitle("Kimning tug'ilgan kuni?")
+            .setView(et)
+            .setPositiveButton("Keyingi") { _, _ ->
+                val name = et.text.toString().trim()
+                if (name.isEmpty()) return@setPositiveButton
+                val c = java.util.Calendar.getInstance()
+                android.app.DatePickerDialog(this, android.R.style.Theme_Material_Light_Dialog_Alert, { _, _, m, d ->
+                    prefs.birthdays = prefs.birthdays + Pair((m + 1).toString() + "-" + d, name)
+                    refreshBirthdays()
+                }, c.get(java.util.Calendar.YEAR), c.get(java.util.Calendar.MONTH), c.get(java.util.Calendar.DAY_OF_MONTH)).show()
+            }
+            .setNegativeButton("Bekor", null)
+            .show()
     }
 
     private fun refreshBeds() {
