@@ -521,22 +521,35 @@ class ClockService : Service() {
 
     // ---------------- Barmoq izi tugmasi: 15 soniyalik video ----------------
 
+    private var fpBusy = false
+
     private fun fingerprintVideo() {
         val owner = prefs.tgOwner
         val bot = tg
-        if (owner == 0L || bot == null) return
-        if (State.recUntil > System.currentTimeMillis()) return
-        State.recUntil = System.currentTimeMillis() + 17000L
-        baby?.pause()
-        camera().recordVideo(15, true) { f, err ->
-            h.post {
-                State.recUntil = 0L
-                baby?.resume()
-                if (f != null) bot.sendFile(owner, "sendVideo", "video", "soat_video.mp4", "video/mp4", f.readBytes(),
-                    "\uD83D\uDCF9 Soatdan video xabar · " + nowHm())
-                else bot.send(owner, "\u26A0\uFE0F Video yozilmadi: " + err)
-            }
+        if (owner == 0L || bot == null) {
+            State.recUntil = 0L
+            return
         }
+        if (fpBusy) return
+        fpBusy = true
+        State.recUntil = System.currentTimeMillis() + 17000L
+        bot.send(owner, "\uD83C\uDFA5 Barmoq izi bosildi — 15 soniyalik video yozilmoqda…")
+        baby?.pause()
+        // Mikrofon chaqaloq monitoridan bo'shashi uchun biroz kutamiz
+        h.postDelayed({
+            camera().recordVideo(15, true) { f, err ->
+                h.post {
+                    fpBusy = false
+                    State.recUntil = 0L
+                    baby?.resume()
+                    if (f != null) bot.sendFile(owner, "sendVideo", "video", "soat_video.mp4", "video/mp4", f.readBytes(),
+                        "\uD83D\uDCF9 Soatdan video xabar · " + nowHm())
+                    else bot.send(owner, "\u26A0\uFE0F Video yozilmadi: " + err)
+                }
+            }
+        }, 800L)
+        // Biror sabab bilan javob kelmasa — 60 soniyadan keyin qulfni bo'shatish
+        h.postDelayed({ if (fpBusy) { fpBusy = false; State.recUntil = 0L } }, 60000L)
     }
 
     private fun tomorrow(speak: Boolean) {

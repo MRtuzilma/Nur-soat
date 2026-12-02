@@ -294,6 +294,57 @@ class Cam(ctx: Context) {
 
     // ---------------- Video ----------------
 
+    private fun attempt(f: File, seconds: Int, withAudio: Boolean): String {
+        var c: Camera? = null
+        var rec: MediaRecorder? = null
+        var st: SurfaceTexture? = null
+        var err = ""
+        try {
+            f.delete()
+            c = open()
+            val p = c.parameters
+            val vs = closest(p.supportedVideoSizes ?: p.supportedPreviewSizes, 640, 480)
+            val pre = closest(p.supportedPreviewSizes, 640, 480)
+            if (pre != null) p.setPreviewSize(pre.width, pre.height)
+            c.parameters = p
+            st = SurfaceTexture(13)
+            c.setPreviewTexture(st)
+            c.startPreview()
+            c.unlock()
+            val r = MediaRecorder()
+            rec = r
+            r.setCamera(c)
+            val audio = withAudio && (Build.VERSION.SDK_INT < 23 ||
+                app.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)
+            if (audio) r.setAudioSource(MediaRecorder.AudioSource.MIC)
+            r.setVideoSource(MediaRecorder.VideoSource.CAMERA)
+            r.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
+            if (audio) {
+                r.setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
+                r.setAudioSamplingRate(44100)
+                r.setAudioEncodingBitRate(64000)
+            }
+            r.setVideoEncoder(MediaRecorder.VideoEncoder.H264)
+            if (vs != null) r.setVideoSize(vs.width, vs.height)
+            r.setVideoEncodingBitRate(1_500_000)
+            r.setOrientationHint(angle(camId))
+            r.setOutputFile(f.absolutePath)
+            r.setPreviewDisplay(Surface(st))
+            r.prepare()
+            r.start()
+            Thread.sleep(seconds * 1000L)
+            r.stop()
+        } catch (e: Exception) {
+            err = e.message ?: "Video yozilmadi"
+        }
+        try { rec?.release() } catch (e: Exception) { }
+        try { c?.lock() } catch (e: Exception) { }
+        try { c?.stopPreview() } catch (e: Exception) { }
+        try { c?.release() } catch (e: Exception) { }
+        try { st?.release() } catch (e: Exception) { }
+        return if (err.isEmpty() && f.exists() && f.length() > 1000) "" else (if (err.isEmpty()) "Video yozilmadi" else err)
+    }
+
     fun recordVideo(seconds: Int, withAudio: Boolean, cb: (File?, String) -> Unit) {
         h.post {
             if (busy) {
@@ -304,54 +355,12 @@ class Cam(ctx: Context) {
             stopMon()
             busy = true
             updateActive()
-            var c: Camera? = null
-            var rec: MediaRecorder? = null
-            var st: SurfaceTexture? = null
             val f = File(app.cacheDir, "uy_video.mp4")
-            var err = ""
-            try {
-                f.delete()
-                c = open()
-                val p = c.parameters
-                val vs = closest(p.supportedVideoSizes ?: p.supportedPreviewSizes, 640, 480)
-                val pre = closest(p.supportedPreviewSizes, 640, 480)
-                if (pre != null) p.setPreviewSize(pre.width, pre.height)
-                c.parameters = p
-                st = SurfaceTexture(13)
-                c.setPreviewTexture(st)
-                c.startPreview()
-                c.unlock()
-                val r = MediaRecorder()
-                rec = r
-                r.setCamera(c)
-                val audio = withAudio && (Build.VERSION.SDK_INT < 23 ||
-                    app.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)
-                if (audio) r.setAudioSource(MediaRecorder.AudioSource.MIC)
-                r.setVideoSource(MediaRecorder.VideoSource.CAMERA)
-                r.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
-                if (audio) {
-                    r.setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
-                    r.setAudioSamplingRate(44100)
-                    r.setAudioEncodingBitRate(64000)
-                }
-                r.setVideoEncoder(MediaRecorder.VideoEncoder.H264)
-                if (vs != null) r.setVideoSize(vs.width, vs.height)
-                r.setVideoEncodingBitRate(1_500_000)
-                r.setOrientationHint(angle(camId))
-                r.setOutputFile(f.absolutePath)
-                r.setPreviewDisplay(Surface(st))
-                r.prepare()
-                r.start()
-                Thread.sleep(seconds * 1000L)
-                r.stop()
-            } catch (e: Exception) {
-                err = e.message ?: "Video yozilmadi"
+            var err = attempt(f, seconds, withAudio)
+            if (err.isNotEmpty() && withAudio) {
+                // Mikrofon band bo'lsa — ovozsiz qayta urinish
+                err = attempt(f, seconds, false)
             }
-            try { rec?.release() } catch (e: Exception) { }
-            try { c?.lock() } catch (e: Exception) { }
-            try { c?.stopPreview() } catch (e: Exception) { }
-            try { c?.release() } catch (e: Exception) { }
-            try { st?.release() } catch (e: Exception) { }
             busy = false
             updateActive()
             if (err.isEmpty() && f.exists() && f.length() > 1000) cb(f, "") else cb(null, if (err.isEmpty()) "Video yozilmadi" else err)

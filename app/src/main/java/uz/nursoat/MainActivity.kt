@@ -320,7 +320,7 @@ class MainActivity : Activity() {
                 try {
                     if (Build.VERSION.SDK_INT >= 26) startForegroundService(i) else startService(i)
                 } catch (e: Exception) { }
-                State.recUntil = System.currentTimeMillis() + 17000L
+                android.widget.Toast.makeText(this, "\uD83C\uDFA5 15 soniya video yozilmoqda — keyin Telegram'ga yuboriladi", android.widget.Toast.LENGTH_LONG).show()
             }
         }
         root.addView(fp, FrameLayout.LayoutParams(dp(64), dp(64), Gravity.BOTTOM or Gravity.START).apply {
