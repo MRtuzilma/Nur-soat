@@ -164,6 +164,39 @@ details.card .body{padding:0 20px 14px}
     </div>
   </details>
   <details class="card">
+    <summary><span class="ic">⭐</span><span class="tt"><b>Yulduzchalar</b><small>Bolalarni rag'batlantirish</small></span><span class="ar">›</span></summary>
+    <div class="body">
+    <div id="kids"></div>
+    <div class="flex"><input type="text" id="kidIn" placeholder="Bolaning ismi" maxlength="20"><button class="btn" onclick="kidAct('kidadd:' + $('kidIn').value.trim()); $('kidIn').value='';">+ Qo'shish</button></div>
+    <button class="btn" onclick="act('weekwin')">🏆 Hafta g'olibini hozir aytish</button>
+    <div class="note">«+1» bosilsa soat Madina ovozida bolani maqtaydi, yulduzchalar sonini va o'rnini aytadi. Yakshanba 19:00 da hafta g'olibi tabriklanadi va yangi hafta boshlanadi.</div>
+    </div>
+  </details>
+  <details class="card">
+    <summary><span class="ic">🖼</span><span class="tt"><b>Oila albomi va slayd-shou</b><small>Telegram'dan yuborilgan suratlar</small></span><span class="ar">›</span></summary>
+    <div class="body">
+    <div class="row" id="albumCnt">Albomda 0 ta surat</div>
+    <div class="row">Slayd-shou <label class="sw"><input type="checkbox" data-k="slideOn"><span></span></label></div>
+    <div class="row">Boshlanishi <input type="time" data-k="slideFrom" data-t="1"></div>
+    <div class="row">Tugashi <input type="time" data-k="slideTo" data-t="1"></div>
+    <div class="row">Har bir surat <select data-k="slideSec" data-n="1"><option value="10">10 s</option><option value="15">15 s</option><option value="30">30 s</option><option value="60">60 s</option></select></div>
+    <div class="row">Faqat dam olish kunlari <label class="sw"><input type="checkbox" data-k="slideWe"><span></span></label></div>
+    <div class="flex"><button class="btn" onclick="act('fx:slide')">🖼 30 soniya sinash</button><button class="btn" onclick="if(confirm('Albom tozalansinmi?')){act('albumclear'); setTimeout(load, 800);}">🗑 Tozalash</button></div>
+    <div class="note">Suratlarni Telegram botga yuboring — albomga qo'shiladi (ko'pi bilan 80 ta).</div>
+    </div>
+  </details>
+  <details class="card">
+    <summary><span class="ic">❄️</span><span class="tt"><b>Jonli fon va bezaklar</b><small>Qor, yomg'ir, bayramlar</small></span><span class="ar">›</span></summary>
+    <div class="body">
+    <div class="row">Jonli fon (ob-havoga qarab) <label class="sw"><input type="checkbox" data-k="fxOn"><span></span></label></div>
+    <div class="row">Bayram bezaklari <label class="sw"><input type="checkbox" data-k="decorOn"><span></span></label></div>
+    <div class="row">Juma, Arafa, Qadr kechasini eslatish <label class="sw"><input type="checkbox" data-k="holyOn"><span></span></label></div>
+    <div class="flex"><button class="btn" onclick="act('fx:snow')">❄️ Qor</button><button class="btn" onclick="act('fx:rain')">🌧 Yomg'ir</button><button class="btn" onclick="act('fx:night')">🌙 Tun</button></div>
+    <div class="flex"><button class="btn" onclick="act('fx:newyear')">🎄 Yangi yil</button><button class="btn" onclick="act('fx:navroz')">🌸 Navro'z</button><button class="btn" onclick="act('fx:ramadan')">🏮 Ramazon</button></div>
+    <button class="btn" onclick="act('juma')">🕌 Juma tabrigini sinash</button>
+    </div>
+  </details>
+  <details class="card">
     <summary><span class="ic">🌙</span><span class="tt"><b>Ramazon, hijriy sana, kurs</b><small>Saharlik, iftorlik, dollar</small></span><span class="ar">›</span></summary>
     <div class="body">
     <div class="row">Ramazon rejimi <select data-k="ramMode" data-n="1"><option value="0">Avtomatik</option><option value="1">Yoqilgan</option><option value="2">O'chiq</option></select></div>
@@ -286,6 +319,7 @@ function render(){
     var lab = $("v_" + k); if (lab) lab.textContent = v;
   });
 
+  renderKids();
   var b = $("beds"); b.innerHTML = "";
   if (!S.bed || !S.bed.length) b.innerHTML = '<div class="note">Hali vaqt qo\'shilmagan</div>';
   (S.bed || []).forEach(function(m){
@@ -296,6 +330,24 @@ function render(){
   });
 }
 
+function kidAct(a){ if (/^kid(add|del):$/.test(a)) return; api("/api/do", {a: a}, function(){ setTimeout(load, 600); }); }
+function renderKids(){
+  var b = $("kids"); if (!b) return; b.innerHTML = "";
+  $("albumCnt").textContent = "Albomda " + (S.albumCnt || 0) + " ta surat";
+  if (!S.kids || !S.kids.length) { b.innerHTML = '<div class="note">Hali bola qo\'shilmagan</div>'; return; }
+  S.kids.forEach(function(k){
+    var r = document.createElement("div"); r.className = "bed";
+    var n = document.createElement("span"); n.textContent = k.name + "  ⭐ " + k.week + "  (jami " + k.total + ")";
+    r.appendChild(n);
+    var g = document.createElement("span");
+    [["+1", "star:+:"], ["−1", "star:-:"], ["✕", "kiddel:"]].forEach(function(x){
+      var bt = document.createElement("button"); bt.className = "del"; bt.textContent = x[0]; bt.style.marginLeft = "6px";
+      bt.onclick = function(){ if (x[1] == "kiddel:" && !confirm(k.name + " o'chirilsinmi?")) return; kidAct(x[1] + k.name); };
+      g.appendChild(bt);
+    });
+    r.appendChild(g); b.appendChild(r);
+  });
+}
 function save(obj){ api("/api/set", obj, function(d){ S = d; render(); toast("Saqlandi ✓"); }); }
 function lockAct(a){ api("/api/do", {a: a}, function(){ toast(a == "lock" ? "Ekran bloklandi 🔒" : "Ekran ochildi 🔓"); setTimeout(load, 800); }); }
 function act(a){ api("/api/do", {a: a}, function(){ toast("Soat telefoniga yuborildi"); }); }

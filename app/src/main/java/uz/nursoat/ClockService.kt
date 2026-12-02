@@ -89,7 +89,27 @@ class ClockService : Service() {
     }
 
     private fun onRemote(a: String) {
+        if (a.startsWith("star:")) {
+            // star:+:Ism yoki star:-:Ism
+            val p = a.split(":", limit = 3)
+            if (p.size == 3) starChange(p[2], if (p[1] == "-") -1 else 1, "web")
+            return
+        }
+        if (a.startsWith("kidadd:")) { addKid(a.substring(7)); return }
+        if (a.startsWith("kiddel:")) { delKid(a.substring(7)); return }
+        if (a.startsWith("fx:")) {
+            State.fxPreview = a.substring(3)
+            State.fxPreviewUntil = System.currentTimeMillis() + 30000L
+            return
+        }
         when (a) {
+            "albumclear" -> Album.clear(this)
+            "weekwin" -> announceWeek(false)
+            "juma" -> {
+                val t = listOf(Uz.hourPhrase(8), Uz.JUMA)
+                showEvent(R.drawable.w_mosque, "Juma", Uz.JUMA, 0xFF7FE3B0.toInt(), 30000L)
+                speaker?.announce(t, true)
+            }
             "speak" -> { speaker?.applyLanguage(); testSpeak() }
             "weather" -> { speaker?.applyLanguage(); testWeather() }
             "bed" -> bedtime()
@@ -188,6 +208,8 @@ class ClockService : Service() {
 
         // Vaqtga qo'yilgan ovozli xabarlar
         playDueScheduled()
+        // Hafta g'olibi: yakshanba 19:00 dan keyin bir marta
+        checkWeekWinner()
         // Dollar kursi (6 soatda bir marta)
         if (prefs.usdOn && System.currentTimeMillis() - usdAt > 6 * 3600 * 1000L) refreshUsd()
 
@@ -288,7 +310,17 @@ class ClockService : Service() {
                 if (prefs.weatherVoice) texts.addAll(Weather.phraseParts(w))
             }
         }
-        if (hourNow) texts.add(Uz.VALUE_TIME)
+        if (hourNow) {
+            val holy = if (hh == 8) holyTexts(cal) else emptyList()
+            if (holy.isNotEmpty()) {
+                texts.addAll(holy)
+                if (!(every > 0 && nowMin % every == 0)) {
+                    showEvent(R.drawable.w_mosque, holyTitle(cal), holy.joinToString("\n"), 0xFF7FE3B0.toInt(), 60000L)
+                }
+            } else {
+                texts.add(Uz.VALUE_TIME)
+            }
+        }
         if (texts.isNotEmpty() && !quiet) speaker?.announce(texts, true)
 
         // Ob-havo oynasi chiqishidan 5 daqiqa oldin yangilanadi
@@ -374,6 +406,7 @@ class ClockService : Service() {
         }
         if (prefs.usdOn && State.usdRate.isNotEmpty()) sub += "\n\uD83D\uDCB5 1 $ = " + State.usdRate + " so'm"
         val cal = Calendar.getInstance()
+        if (prefs.wakeTime == 8 * 60) texts.addAll(holyTexts(cal))
         val g = greeting(cal)
         if (g != null) {
             texts.addAll(greetingTexts(cal))
@@ -519,6 +552,180 @@ class ClockService : Service() {
         return c.timeInMillis
     }
 
+    // ---------------- Juma va muborak kunlar ----------------
+
+    private fun holyTexts(cal: Calendar): List<String> {
+        if (!prefs.holyOn) return emptyList()
+        val t = ArrayList<String>()
+        val h = hijri(cal)
+        if (h[1] == 12 && h[2] == 9) t.add(Uz.ARAFA)
+        if (h[1] == 9 && h[2] == 26) t.add(Uz.QADR)
+        if (cal.get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY) t.add(Uz.JUMA)
+        return t
+    }
+
+    private fun holyTitle(cal: Calendar): String {
+        val h = hijri(cal)
+        return when {
+            h[1] == 12 && h[2] == 9 -> "Arafa kuni"
+            h[1] == 9 && h[2] == 26 -> "Qadr kechasi"
+            else -> "Juma muborak!"
+        }
+    }
+
+    // ---------------- Bolalar va yulduzchalar ----------------
+
+    private val rnd = java.util.Random()
+
+    private fun cleanName(n: String): String =
+        n.replace(";", " ").replace("|", " ").replace(":", " ").trim().replace(Regex("\\s+"), " ").take(20)
+            .replaceFirstChar { it.uppercaseChar() }
+
+    fun addKid(n0: String): String {
+        val n = cleanName(n0)
+        if (n.isEmpty()) return "Ism bo'sh"
+        val l = prefs.kids
+        if (l.any { it.name.equals(n, true) }) return n + " allaqachon bor"
+        if (l.size >= 8) return "Ko'pi bilan 8 ta bola qo'shish mumkin"
+        prefs.kids = l + Kid(n, 0, 0)
+        State.prefsVersion++
+        return n + " qo'shildi \u2705" + (if (hasNameVoice(n)) "" else "\n(Bu ism Madina ovozida yo'q — ekranda yoziladi, ovozda ismsiz aytiladi)")
+    }
+
+    fun delKid(n0: String): String {
+        val n = n0.trim()
+        val l = prefs.kids
+        if (l.none { it.name.equals(n, true) }) return n + " topilmadi"
+        prefs.kids = l.filter { !it.name.equals(n, true) }
+        State.prefsVersion++
+        return n + " o'chirildi"
+    }
+
+    private fun hasNameVoice(n: String): Boolean = Uz.NAMES.any { it.equals(n, true) }
+
+    fun leaderboard(): String {
+        val l = prefs.kids.sortedByDescending { it.week }
+        if (l.isEmpty()) return "Bolalar qo'shilmagan"
+        val medals = arrayOf("\uD83E\uDD47", "\uD83E\uDD48", "\uD83E\uDD49")
+        val sb = StringBuilder()
+        var place = 0
+        var prev = -1
+        for ((i, k) in l.withIndex()) {
+            if (k.week != prev) { place = i; prev = k.week }
+            val m = if (k.week > 0 && place < 3) medals[place] else "\u2022"
+            sb.append(m).append(" ").append(k.name).append(" — ").append(k.week).append(" \u2B50\n")
+        }
+        return sb.toString().trimEnd()
+    }
+
+    /** Yulduzcha qo'shish/olish: ekranda ko'rsatish, Madina ovozida aytish */
+    fun starChange(n0: String, delta: Int, from: String): String {
+        val l = prefs.kids
+        val k = l.firstOrNull { it.name.equals(n0.trim(), true) } ?: return n0 + " topilmadi"
+        if (delta < 0 && k.week <= 0) return k.name + "da yulduzcha yo'q"
+        k.week += delta
+        k.total = maxOf(0, k.total + delta)
+        prefs.kids = l
+        State.prefsVersion++
+        val others = l.filter { it !== k }
+        val best = others.maxOfOrNull { it.week } ?: -1
+        val texts = ArrayList<String>()
+        texts.add(k.name + "!")
+        val sub: String
+        if (delta > 0) {
+            texts.add(Uz.STAR_ADD)
+            texts.add(Uz.starCount(k.week))
+            when {
+                others.isEmpty() -> texts.add(Uz.STAR_PRAISE[rnd.nextInt(Uz.STAR_PRAISE.size)])
+                k.week > best -> texts.add(Uz.STAR_FIRST[rnd.nextInt(Uz.STAR_FIRST.size)])
+                k.week == best -> texts.add(Uz.STAR_TIE)
+                else -> {
+                    texts.add(Uz.STAR_PRAISE[rnd.nextInt(Uz.STAR_PRAISE.size)])
+                    val need = best - k.week + 1
+                    if (need <= 30) texts.add(Uz.starNeed(need))
+                }
+            }
+            sub = "+1 \u2B50  Endi " + k.week + " ta yulduzcha!\n\n" + leaderboard()
+            showEvent(R.drawable.w_star, k.name + ", barakalla!", sub, 0xFFFFD34D.toInt(), 30000L)
+        } else {
+            texts.add(Uz.STAR_DEL)
+            texts.add(Uz.starCount(k.week))
+            texts.add(Uz.STAR_SAD)
+            sub = "\u22121 \u2B50  Endi " + k.week + " ta yulduzcha\n\n" + leaderboard()
+            showEvent(R.drawable.w_star, k.name, sub, 0xFFFFB347.toInt(), 30000L)
+        }
+        speaker?.announce(texts, true)
+        val msg = (if (delta > 0) "\u2B50 " + k.name + " +1 → " else "\u2796 " + k.name + " −1 → ") + k.week + " ta\n\n" + leaderboard()
+        if (from != "tg") notifyOwner(msg)
+        return msg
+    }
+
+    private fun weekId(cal: Calendar): Int = cal.get(Calendar.YEAR) * 1000 + cal.get(Calendar.DAY_OF_YEAR)
+
+    private fun checkWeekWinner() {
+        val cal = Calendar.getInstance()
+        if (cal.get(Calendar.DAY_OF_WEEK) != Calendar.SUNDAY) return
+        if (cal.get(Calendar.HOUR_OF_DAY) < 19) return
+        val id = weekId(cal)
+        if (prefs.starWeekDone == id) return
+        prefs.starWeekDone = id
+        announceWeek(true)
+    }
+
+    /** Hafta g'olibini e'lon qilish; reset=true bo'lsa yulduzchalar yangi haftaga 0 dan boshlanadi */
+    private fun announceWeek(reset: Boolean) {
+        val l = prefs.kids
+        val best = l.maxOfOrNull { it.week } ?: 0
+        if (l.isEmpty() || best <= 0) {
+            if (!reset) notifyOwner("Bu hafta hali yulduzcha yig'ilmagan.")
+            return
+        }
+        val win = l.filter { it.week == best }
+        val board = leaderboard()
+        val texts = ArrayList<String>()
+        texts.add(if (win.size == 1) Uz.WEEK_WIN else Uz.WEEK_WIN2)
+        for (k in win) texts.add(k.name + "!")
+        texts.add(if (win.size == 1) Uz.WEEK_CONG else Uz.WEEK_CONG2)
+        if (l.size > win.size) texts.add(Uz.WEEK_OTHERS)
+        if (reset) texts.add(Uz.WEEK_NEW)
+        showEvent(R.drawable.w_trophy, "\uD83C\uDFC6 Hafta g'olibi: " + win.joinToString(", ") { it.name },
+            best.toString() + " ta yulduzcha!\n\n" + board, 0xFFFFD34D.toInt(), 120000L)
+        speaker?.announce(texts, true)
+        notifyOwner("\uD83C\uDFC6 Hafta g'olibi: " + win.joinToString(", ") { it.name } + " (" + best + " \u2B50)\n\n" + board +
+            (if (reset) "\n\nYangi hafta boshlandi, yulduzchalar 0 dan yig'iladi." else ""))
+        if (reset) {
+            for (k in l) k.week = 0
+            prefs.kids = l
+            State.prefsVersion++
+        }
+    }
+
+    private fun starKeyboard(): List<List<String>> {
+        val rows = ArrayList<List<String>>()
+        for (k in prefs.kids) rows.add(listOf("\u2B50 " + k.name + " +1", "\u2796 " + k.name + " -1"))
+        rows.add(listOf("\uD83C\uDFC6 Reyting", "\u2B05\uFE0F Menyu"))
+        return rows
+    }
+
+    // ---------------- Oila albomi (Telegram suratlari) ----------------
+
+    private fun onTgPhoto(chat: Long, fileId: String) {
+        val bot = tg ?: return
+        if (prefs.tgOwner == 0L || chat != prefs.tgOwner) return
+        Thread {
+            val tmp = java.io.File(cacheDir, "tg_rasm.jpg")
+            val ok = bot.download(fileId, tmp) && Album.add(this, tmp)
+            tmp.delete()
+            val n = Album.count(this)
+            h.post {
+                if (!ok) bot.send(chat, "\u26A0\uFE0F Suratni saqlab bo'lmadi, qayta yuboring.")
+                else bot.send(chat, "\uD83D\uDDBC Surat albomga qo'shildi (" + n + " ta).\n" +
+                    (if (prefs.slideOn) "Slayd-shou: " + Util.hm(prefs.slideFrom) + "–" + Util.hm(prefs.slideTo) + (if (prefs.slideWeekend) ", dam olish kunlari" else "")
+                    else "Slayd-shou o'chiq — /slayd buyrug'i bilan yoqing.") + "\nAlbomni tozalash: /albom_tozala")
+            }
+        }.start()
+    }
+
     // ---------------- Barmoq izi tugmasi: 15 soniyalik video ----------------
 
     private var fpBusy = false
@@ -619,7 +826,7 @@ class ClockService : Service() {
         } else if (tg == null || token != tgTokenUsed) {
             tg?.stop()
             State.tgStatus = "Ulanmoqda…"
-            val b = TgBot(token, { chat, text, name -> onTg(chat, text, name) }, { chat, fid, mime, cap -> onTgVoice(chat, fid, mime, cap) })
+            val b = TgBot(token, { chat, text, name -> onTg(chat, text, name) }, { chat, fid, mime, cap -> onTgVoice(chat, fid, mime, cap) }, { chat, fid -> onTgPhoto(chat, fid) })
             tg = b
             tgTokenUsed = token
             b.start()
@@ -681,6 +888,8 @@ class ClockService : Service() {
         "\uD83C\uDFA5 /video — 10 soniyalik video\n" +
         "\uD83D\uDCCA /holat — soat, ob-havo, zaryad, namoz\n" +
         "\uD83D\uDC41 /kuzatuv — harakat sezgichni yoqish/o'chirish\n" +
+        "\u2B50 /yulduz — yulduzchalar, /bola Ism — bola qo'shish, /bolalar, /reyting\n" +
+        "\uD83D\uDDBC Surat yuboring — oila albomiga; /albom, /slayd\n" +
         "\uD83D\uDD12 /blok — ekranni bloklash, /ochish — blokdan ochish\n" +
         "\uD83D\uDC76 /chaqaloq — chaqaloq monitorini yoqish/o'chirish\n" +
         "\u23F0 Ovozli xabar + izohda vaqt (19:00) — o'sha vaqtda eshittiriladi; /rejalar, /bekor\n" +
@@ -766,7 +975,45 @@ class ClockService : Service() {
         // Begona odamlarga hech qanday javob berilmaydi
         if (owner == 0L || chat != owner) return
         val low = text.lowercase(Locale.ROOT)
+        // Yulduzcha tugmalari: «⭐ Ali +1» / «➖ Ali -1»
+        if (text.startsWith("\u2B50 ") && text.endsWith(" +1")) {
+            bot.sendKb(chat, starChange(text.substring(2, text.length - 3), 1, "tg"), starKeyboard())
+            return
+        }
+        if (text.startsWith("\u2796 ") && text.endsWith(" -1")) {
+            bot.sendKb(chat, starChange(text.substring(2, text.length - 3), -1, "tg"), starKeyboard())
+            return
+        }
         when {
+            low.startsWith("/yulduz") || low.contains("yulduzcha") -> {
+                if (prefs.kids.isEmpty()) bot.send(chat, "Avval bolalarni qo'shing:\n/bola Ali\n/bola Madina")
+                else bot.sendKb(chat, "\u2B50 Yulduzchalar (shu hafta):\n\n" + leaderboard() +
+                    "\n\nPastdagi tugmalar bilan qo'shing yoki oling.", starKeyboard())
+            }
+            low.startsWith("/reyting") || low.contains("reyting") -> bot.sendKb(chat, "\uD83C\uDFC6 Shu hafta:\n\n" + leaderboard() +
+                "\n\nJami (barcha vaqt):\n" + prefs.kids.sortedByDescending { it.total }.joinToString("\n") { "\u2022 " + it.name + " — " + it.total + " \u2B50" }, starKeyboard())
+            low.contains("menyu") -> bot.send(chat, "Asosiy menyu", true)
+            low.startsWith("/bola_ochir") -> bot.send(chat, delKid(text.substringAfter(' ', "")))
+            low.startsWith("/bolalar") -> bot.send(chat, if (prefs.kids.isEmpty()) "Bolalar qo'shilmagan.\nQo'shish: /bola Ali"
+                else "\uD83D\uDC67\uD83D\uDC66 Bolalar:\n" + prefs.kids.joinToString("\n") { "\u2022 " + it.name } + "\n\nQo'shish: /bola Ism\nO'chirish: /bola_ochir Ism")
+            low.startsWith("/bola ") || low == "/bola" -> {
+                val n = text.substringAfter(' ', "").trim()
+                if (n.isEmpty()) bot.send(chat, "Masalan: /bola Ali")
+                else bot.sendKb(chat, addKid(n), starKeyboard())
+            }
+            low.startsWith("/hafta") -> announceWeek(false)
+            low.startsWith("/albom_tozala") -> {
+                Album.clear(this)
+                bot.send(chat, "Albom tozalandi.")
+            }
+            low.startsWith("/albom") -> bot.send(chat, "\uD83D\uDDBC Albomda " + Album.count(this) + " ta surat.\n" +
+                "Suratni shu botga yuboring — albomga qo'shiladi.\nTozalash: /albom_tozala")
+            low.startsWith("/slayd") -> {
+                prefs.slideOn = !prefs.slideOn
+                State.prefsVersion++
+                bot.send(chat, if (prefs.slideOn) "\uD83D\uDDBC Slayd-shou yoqildi: " + Util.hm(prefs.slideFrom) + "–" + Util.hm(prefs.slideTo) +
+                    "\nVaqtini soat sozlamalarida yoki Wi-Fi sahifasida o'zgartiring." else "Slayd-shou o'chirildi.")
+            }
             low.startsWith("/ayt") -> {
                 val msg = text.removePrefix("/ayt").trim()
                 if (msg.isEmpty()) bot.send(chat, "Masalan: /ayt Bolalar, ovqat tayyor!")

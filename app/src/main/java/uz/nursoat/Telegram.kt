@@ -16,7 +16,8 @@ import java.net.URLEncoder
 class TgBot(
     private val token: String,
     private val onMsg: (Long, String, String) -> Unit,
-    private val onVoice: (Long, String, String, String) -> Unit
+    private val onVoice: (Long, String, String, String) -> Unit,
+    private val onPhoto: (Long, String) -> Unit = { _, _ -> }
 ) {
     @Volatile private var running = false
     private var offset = 0L
@@ -96,7 +97,15 @@ class TgBot(
                     val text = m.optString("text", "")
                     // Ovozli xabar yoki audio fayl
                     val v = m.optJSONObject("voice") ?: m.optJSONObject("audio")
-                    if (v != null) {
+                    val ph = m.optJSONArray("photo")
+                    val doc = m.optJSONObject("document")
+                    if (ph != null && ph.length() > 0) {
+                        val fid = ph.getJSONObject(ph.length() - 1).optString("file_id", "")
+                        if (fid.isNotEmpty()) main.post { onPhoto(chat, fid) }
+                    } else if (doc != null && doc.optString("mime_type", "").startsWith("image/")) {
+                        val fid = doc.optString("file_id", "")
+                        if (fid.isNotEmpty()) main.post { onPhoto(chat, fid) }
+                    } else if (v != null) {
                         val fid = v.optString("file_id", "")
                         val mime = v.optString("mime_type", "audio/ogg")
                         val cap = m.optString("caption", "")
@@ -145,12 +154,28 @@ class TgBot(
         val kb = JSONArray()
         kb.put(JSONArray().put("📷 Rasm").put("🎥 Video"))
         kb.put(JSONArray().put("📊 Holat").put("👁 Kuzatuv"))
-        kb.put(JSONArray().put("👶 Chaqaloq").put("❓ Yordam"))
+        kb.put(JSONArray().put("⭐ Yulduzcha").put("👶 Chaqaloq"))
+        kb.put(JSONArray().put("❓ Yordam"))
         return JSONObject().put("keyboard", kb).put("resize_keyboard", true).toString()
+    }
+
+    /** Maxsus tugmalar bilan xabar */
+    fun sendKb(chat: Long, text: String, rows: List<List<String>>) {
+        val kb = JSONArray()
+        for (r in rows) {
+            val a = JSONArray()
+            for (b in r) a.put(b)
+            kb.put(a)
+        }
+        sendRaw(chat, text, JSONObject().put("keyboard", kb).put("resize_keyboard", true).toString())
     }
 
     /** Matnli xabar yuborish */
     fun send(chat: Long, text: String, keyboard: Boolean = false) {
+        sendRaw(chat, text, if (keyboard) keyboardJson() else null)
+    }
+
+    private fun sendRaw(chat: Long, text: String, markup: String?) {
         Thread {
             try {
                 val c = URL(base + "sendMessage").openConnection() as HttpURLConnection
@@ -160,7 +185,7 @@ class TgBot(
                 c.requestMethod = "POST"
                 c.setRequestProperty("Content-Type", "application/x-www-form-urlencoded; charset=utf-8")
                 var body = "chat_id=" + chat + "&text=" + URLEncoder.encode(text, "UTF-8")
-                if (keyboard) body += "&reply_markup=" + URLEncoder.encode(keyboardJson(), "UTF-8")
+                if (markup != null) body += "&reply_markup=" + URLEncoder.encode(markup, "UTF-8")
                 c.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
                 read(c)
                 c.disconnect()

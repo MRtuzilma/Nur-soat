@@ -46,6 +46,16 @@ class MainActivity : Activity() {
 
     private lateinit var root: FrameLayout
     private lateinit var glowBg: View
+    private lateinit var amb: AmbientView
+    private lateinit var slide: FrameLayout
+    private lateinit var slideTime: TextView
+    private var slideShown = false
+    private var slidePauseUntil = 0L
+    private var slideNextAt = 0L
+    private var slideIdx = 0
+    private var slideFiles: List<java.io.File> = emptyList()
+    private var slideAlbumVer = -1
+    private var slideCur: View? = null
     private lateinit var clock: GlowClockView
     private lateinit var dateTv: TextView
     private lateinit var bottomRow: LinearLayout
@@ -205,6 +215,10 @@ class MainActivity : Activity() {
         glowBg = View(this)
         root.addView(glowBg, FrameLayout.LayoutParams(MATCH, MATCH))
 
+        // Jonli fon va bayram bezaklari (soat orqasida)
+        amb = AmbientView(this)
+        root.addView(amb, FrameLayout.LayoutParams(MATCH, MATCH))
+
         // Faqat soat — butun ekran bo'ylab
         clock = GlowClockView(this)
         root.addView(clock, FrameLayout.LayoutParams(MATCH, MATCH).apply {
@@ -242,6 +256,23 @@ class MainActivity : Activity() {
         root.addView(bottomRow, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply {
             setMargins(dp(10), dp(4), dp(10), dp(14))
         })
+
+        // Oila suratlari slayd-shousi (soat ustida, xabar oynalari ostida)
+        slide = FrameLayout(this)
+        slide.setBackgroundColor(0xFF000000.toInt())
+        slide.visibility = View.GONE
+        slideTime = tv(34f, 0xFFFFFFFF.toInt(), "sans-serif-light")
+        slideTime.setShadowLayer(dp(8).toFloat(), 0f, 0f, 0xCC000000.toInt())
+        slideTime.gravity = Gravity.END
+        slide.addView(slideTime, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.BOTTOM or Gravity.END).apply {
+            setMargins(dp(16), dp(16), dp(22), dp(16))
+        })
+        slide.setOnClickListener {
+            // Bosilsa — 10 daqiqaga soatga qaytadi
+            slidePauseUntil = System.currentTimeMillis() + 10 * 60 * 1000L
+            hideSlide()
+        }
+        root.addView(slide, FrameLayout.LayoutParams(MATCH, MATCH))
 
         card = buildCard()
         root.addView(card, FrameLayout.LayoutParams(MATCH, MATCH))
@@ -677,6 +708,9 @@ class MainActivity : Activity() {
         val wantCard = State.cardUntil > now && State.weather != null && heat == 0 && !bed && !wantEv
         if (wantCard && !cardShown) showCard() else if (!wantCard && cardShown) hideCard()
 
+        updateAmbient(now, heat)
+        updateSlide(now, hh * 60 + mm, heat == 0 && !bed && !wantEv && !wantCard)
+
         applyBrightness(hh * 60 + mm, heat)
 
         val cv = if (State.camActive) View.VISIBLE else View.GONE
@@ -688,6 +722,141 @@ class MainActivity : Activity() {
         } else if (recTv.visibility != View.GONE) {
             recTv.visibility = View.GONE
         }
+    }
+
+    // ---------------- Jonli fon va bezaklar ----------------
+
+    private fun updateAmbient(now: Long, heat: Int) {
+        var wfx = ""
+        var dec = ""
+        val w = State.weather
+        if (prefs.fxOn && w != null) {
+            val c = w.code
+            wfx = when {
+                c in 71..77 || c == 85 || c == 86 -> "snow"
+                c in 51..67 || c in 80..82 || c >= 95 -> "rain"
+                !w.isDay && c <= 2 -> "night"
+                else -> ""
+            }
+        }
+        if (prefs.decorOn) {
+            val cal = Calendar.getInstance()
+            val m = cal.get(Calendar.MONTH) + 1
+            val d = cal.get(Calendar.DAY_OF_MONTH)
+            val hj = Hijri.of(cal, prefs.hijriAdj)
+            dec = when {
+                (m == 12 && d >= 20) || (m == 1 && d <= 10) -> "newyear"
+                m == 3 && d in 14..25 -> "navroz"
+                (hj[1] == 10 && hj[2] <= 3) || (hj[1] == 12 && hj[2] in 10..13) -> "hayit"
+                hj[1] == 9 -> "ramadan"
+                else -> ""
+            }
+        }
+        if (State.fxPreviewUntil > now) {
+            val pv = State.fxPreview
+            if (pv == "snow" || pv == "rain" || pv == "night") { wfx = pv; dec = "" } else { dec = pv; wfx = "" }
+        }
+        // Ramazon/hayit bezagida tungi osmon o'zi chiziladi
+        if (dec == "ramadan" || dec == "hayit") { if (wfx == "night") wfx = "" }
+        amb.weather = wfx
+        amb.decor = dec
+        val v = if (heat == 0 && (wfx.isNotEmpty() || dec.isNotEmpty())) View.VISIBLE else View.GONE
+        if (amb.visibility != v) {
+            amb.visibility = v
+            if (v == View.VISIBLE) amb.invalidate()
+        }
+    }
+
+    // ---------------- Slayd-shou ----------------
+
+    private fun slideTimeNow(nowMin: Int): Boolean {
+        if (!prefs.slideOn) return false
+        if (prefs.slideWeekend) {
+            val dw = Calendar.getInstance().get(Calendar.DAY_OF_WEEK)
+            if (dw != Calendar.SATURDAY && dw != Calendar.SUNDAY) return false
+        }
+        val a = prefs.slideFrom
+        val b = prefs.slideTo
+        return if (a == b) true else if (a < b) nowMin in a until b else (nowMin >= a || nowMin < b)
+    }
+
+    private fun updateSlide(now: Long, nowMin: Int, free: Boolean) {
+        if (slideAlbumVer != State.albumVersion || slideFiles.isEmpty() && slideAlbumVer == -1) {
+            slideAlbumVer = State.albumVersion
+            slideFiles = Album.list(this)
+        }
+        val want = (slideTimeNow(nowMin) || (State.fxPreview == "slide" && State.fxPreviewUntil > now)) &&
+            slideFiles.isNotEmpty() && free && now > slidePauseUntil
+        if (!want) {
+            if (slideShown) hideSlide()
+            return
+        }
+        val cal = Calendar.getInstance()
+        slideTime.text = Util.hm(nowMin) + "\n" + cal.get(Calendar.DAY_OF_MONTH) + "-" + Uz.months[cal.get(Calendar.MONTH)]
+        if (!slideShown) {
+            slideShown = true
+            slide.alpha = 0f
+            slide.visibility = View.VISIBLE
+            slide.animate().alpha(1f).setDuration(900L).start()
+            slideNextAt = 0L
+        }
+        if (now >= slideNextAt) {
+            slideNextAt = now + prefs.slideSec.coerceIn(5, 300) * 1000L
+            showNextPhoto()
+        }
+    }
+
+    private fun hideSlide() {
+        slideShown = false
+        slide.animate().cancel()
+        slide.animate().alpha(0f).setDuration(700L).withEndAction {
+            slide.visibility = View.GONE
+            slideCur?.let { slide.removeView(it) }
+            slideCur = null
+        }.start()
+    }
+
+    private fun showNextPhoto() {
+        val files = slideFiles
+        if (files.isEmpty()) return
+        slideIdx = (slideIdx + 1) % files.size
+        val f = files[slideIdx]
+        val sw = maxOf(root.width, 480)
+        val sh = maxOf(root.height, 320)
+        Thread {
+            val bm = Album.load(f, sw, sh)
+            val blur = if (bm != null) try {
+                android.graphics.Bitmap.createScaledBitmap(bm, 24, maxOf(1, 24 * bm.height / maxOf(1, bm.width)), true)
+            } catch (e: Throwable) { null } else null
+            h.post {
+                if (bm == null || !slideShown) return@post
+                val slot = FrameLayout(this)
+                val back = ImageView(this)
+                back.scaleType = ImageView.ScaleType.CENTER_CROP
+                if (blur != null) back.setImageBitmap(blur)
+                back.alpha = 0.55f
+                slot.addView(back, FrameLayout.LayoutParams(MATCH, MATCH))
+                val front = ImageView(this)
+                front.scaleType = ImageView.ScaleType.FIT_CENTER
+                front.setImageBitmap(bm)
+                slot.addView(front, FrameLayout.LayoutParams(MATCH, MATCH))
+                slot.alpha = 0f
+                slide.addView(slot, 0, FrameLayout.LayoutParams(MATCH, MATCH))
+                // yangi surat eskisining ustida paydo bo'lsin, vaqt yozuvi esa eng ustida
+                slot.bringToFront()
+                slideTime.bringToFront()
+                val old = slideCur
+                slideCur = slot
+                slot.animate().alpha(1f).setDuration(1200L).withEndAction {
+                    if (old != null) slide.removeView(old)
+                }.start()
+                // sekin yaqinlashish (Ken Burns)
+                front.scaleX = 1f
+                front.scaleY = 1f
+                front.animate().scaleX(1.06f).scaleY(1.06f).setDuration(prefs.slideSec.coerceIn(5, 300) * 1000L + 1500L)
+                    .setInterpolator(android.view.animation.LinearInterpolator()).start()
+            }
+        }.start()
     }
 
     /** Hozirgi namoz: belgisi, nomi va qachongacha o'qish mumkin (sana yonida) */

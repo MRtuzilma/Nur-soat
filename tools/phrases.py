@@ -63,6 +63,22 @@ tm = re.search(r'fun tomorrowList\(.*?\n(.*?)\n    }', W, re.S).group(1)
 for s_ in re.findall(r'"([^"]+)"', tm):
     add(s_)
 
+# Juma, yulduzchalar
+for name in ("JUMA", "ARAFA", "QADR", "STAR_ADD", "STAR_DEL", "STAR_ZERO", "STAR_TIE", "STAR_SAD",
+             "WEEK_WIN", "WEEK_WIN2", "WEEK_CONG", "WEEK_CONG2", "WEEK_OTHERS", "WEEK_NEW"):
+    add(re.search(name + r' = "([^"]+)"', U).group(1))
+for name in ("STAR_FIRST", "STAR_PRAISE"):
+    for s_ in re.findall(r'"([^"]+)"', re.search(name + r' = arrayOf\((.*?)\n    \)', U, re.S).group(1)):
+        add(s_)
+ca = re.search(r'STAR_COUNT_A = "([^"]*)"', U).group(1); cb = re.search(r'STAR_COUNT_B = "([^"]*)"', U).group(1)
+for n in range(1, 101):
+    add(ca + num(n) + cb)
+na = re.search(r'STAR_NEED_A = "([^"]*)"', U).group(1); nb = re.search(r'STAR_NEED_B = "([^"]*)"', U).group(1)
+for n in range(1, 31):
+    add(na + num(n) + nb)
+for s_ in re.findall(r'"([^"]+)"', re.search(r'val NAMES = arrayOf\((.*?)\n    \)', U, re.S).group(1)):
+    add(s_ + "!")
+
 # Xizmat xabarlari
 for s in re.findall(r'listOf\("([^"]+)"\)', C):
     add(s)

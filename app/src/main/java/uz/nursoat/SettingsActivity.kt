@@ -38,6 +38,8 @@ class SettingsActivity : Activity() {
     private lateinit var list: LinearLayout
     private lateinit var bedBox: LinearLayout
     private lateinit var remBox: LinearLayout
+    private lateinit var kidBox: LinearLayout
+    private var albumTv: TextView? = null
     private lateinit var bdayBox: LinearLayout
     private lateinit var tempNow: TextView
     private lateinit var voiceTv: TextView
@@ -72,6 +74,7 @@ class SettingsActivity : Activity() {
                 (if (State.camError.isNotEmpty()) "\nKamera: " + State.camError else "")
             voiceTv.text = "Ovoz: Madina (ilova ichida, internet kerak emas)"
             hijriTv?.text = "Bugun hijriy: " + Hijri.text(Hijri.of(java.util.Calendar.getInstance(), prefs.hijriAdj))
+            albumTv?.text = "Albomda " + Album.count(this) + " ta surat"
             babyTv?.text = "Holat: " + (if (prefs.babyOn) State.babyStatus.ifEmpty { "ishga tushmoqda…" } else "o'chiq")
             h.postDelayed(this, 1000L)
         }
@@ -351,6 +354,14 @@ class SettingsActivity : Activity() {
         switchRow(look, "Soniyalarni ko'rsatish", prefs.showSeconds) { prefs.showSeconds = it }
         switchRow(look, "24 soatlik format", prefs.use24) { prefs.use24 = it }
         switchRow(look, "Ekranni asrash (soat ozgina siljib turadi)", prefs.shiftOn) { prefs.shiftOn = it }
+        subTitle(look, "Jonli fon va bezaklar")
+        switchRow(look, "Jonli fon (qor, yomg'ir, tungi osmon — ob-havoga qarab)", prefs.fxOn) { prefs.fxOn = it }
+        switchRow(look, "Bayram bezaklari (Yangi yil, Navro'z, Ramazon, hayit)", prefs.decorOn) { prefs.decorOn = it }
+        val fxKeys = listOf("snow", "rain", "night", "newyear", "navroz", "ramadan", "hayit")
+        chips(look, "30 soniya sinab ko'rish", listOf("Qor", "Yomg'ir", "Tun", "Yangi yil", "Navro'z", "Ramazon", "Hayit"), -1) {
+            remoteAct("fx:" + fxKeys[it])
+            toast("Soat ekraniga qarang — 30 soniya ko'rinadi")
+        }
 
         // ---------- 2. Ekran yorqinligi ----------
         val br = section("\u2600\uFE0F", "Ekran yorqinligi", "Kunduzi va kechasi")
@@ -552,6 +563,38 @@ class SettingsActivity : Activity() {
         button(hol, "\uD83C\uDF89  Sinab ko'rish") { remoteAct("greeting") }
         note(hol, "Tug'ilgan kun egasining ismi ekranda yoziladi, Madina esa «Bugun oilamizda tug'ilgan kun! Tug'ilgan kuningiz muborak bo'lsin!» deydi.")
 
+        subTitle(hol, "Juma va muborak kunlar")
+        switchRow(hol, "Juma, Arafa kuni va Qadr kechasini eslatish", prefs.holyOn) { prefs.holyOn = it }
+        note(hol, "Juma kunlari soat 08:00 da «Iltimos, vaqtni qadrlang» o'rniga «Juma muborak!» deyiladi. Arafa kuni va Qadr kechasi ham ertalab 08:00 da eslatiladi.")
+        button(hol, "\uD83D\uDD4C  Juma tabrigini sinash") { remoteAct("juma") }
+
+        // ---------- Yulduzchalar ----------
+        val st = section("\u2B50", "Yulduzchalar", "Bolalarni rag'batlantirish")
+        note(st, "Bolalarni qo'shing. Yaxshi ish qilganda «+1» bosing — soat Madina ovozida maqtaydi, nechta yulduzchasi borligini va nechanchi o'rinda ekanini aytadi. Yakshanba kuni 19:00 da hafta g'olibi tabriklanadi va yangi hafta boshlanadi. Telegram'da: «⭐ Yulduzcha» tugmasi.")
+        kidBox = LinearLayout(this)
+        kidBox.orientation = LinearLayout.VERTICAL
+        st.addView(kidBox, lp(MATCH, WRAP))
+        refreshKids()
+        button(st, "+  Bola qo'shish") { addKidDialog() }
+        button(st, "\uD83C\uDFC6  Hafta g'olibini hozir aytish (sinov)") { remoteAct("weekwin") }
+
+        // ---------- Oila albomi ----------
+        val al = section("\uD83D\uDDBC", "Oila albomi va slayd-shou", "Telegram'dan yuborilgan suratlar")
+        albumTv = tv(15f, Neu.TEXT)
+        al.addView(albumTv, lp(MATCH, WRAP).apply { topMargin = dp(6); bottomMargin = dp(6) })
+        note(al, "Suratlarni Telegram botga yuboring — ular albomga qo'shiladi (ko'pi bilan 80 ta). Belgilangan vaqtda soat ekranida suratlar almashinib turadi, burchakda soat ko'rinadi. Ekranga bosilsa, 10 daqiqaga soatga qaytadi.")
+        switchRow(al, "Slayd-shou", prefs.slideOn) { prefs.slideOn = it }
+        timeRow(al, "Boshlanishi", prefs.slideFrom) { prefs.slideFrom = it }
+        timeRow(al, "Tugashi", prefs.slideTo) { prefs.slideTo = it }
+        val secs = listOf(10, 15, 30, 60)
+        chips(al, "Har bir surat", secs.map { "$it s" }, secs.indexOf(prefs.slideSec).coerceAtLeast(0)) { prefs.slideSec = secs[it] }
+        switchRow(al, "Faqat dam olish kunlari (shanba, yakshanba)", prefs.slideWeekend) { prefs.slideWeekend = it }
+        button(al, "\uD83D\uDDBC  30 soniya sinab ko'rish") { remoteAct("fx:slide") }
+        button(al, "\uD83D\uDDD1  Albomni tozalash") {
+            Album.clear(this)
+            albumTv?.text = "Albomda 0 ta surat"
+        }
+
         // ---------- 7. Telegram va kamera ----------
         val tgb = section("\uD83D\uDCF1", "Telegram va kamera", "Internet orqali boshqarish")
         tgStatusTv = tv(15f, Neu.ACCENT, "sans-serif-medium")
@@ -720,6 +763,76 @@ class SettingsActivity : Activity() {
         del.setOnClickListener { onDel() }
         row.addView(del, lp(WRAP, WRAP))
         box.addView(row, lp(MATCH, WRAP))
+    }
+
+    private fun refreshKids() {
+        kidBox.removeAllViews()
+        val l = prefs.kids
+        if (l.isEmpty()) {
+            val t = tv(15f, Neu.MUTED)
+            t.text = "Hali bola qo'shilmagan"
+            kidBox.addView(t, lp(MATCH, WRAP).apply { topMargin = dp(6); bottomMargin = dp(6) })
+            return
+        }
+        for (k in l) {
+            val row = LinearLayout(this)
+            row.orientation = LinearLayout.HORIZONTAL
+            row.gravity = Gravity.CENTER_VERTICAL
+            row.minimumHeight = dp(56)
+            val t = tv(17f, Neu.TEXT)
+            t.text = k.name + "   \u2B50 " + k.week + "   (jami " + k.total + ")"
+            row.addView(t, LinearLayout.LayoutParams(0, WRAP, 1f))
+            fun btn(txt: String, col: Int, act: () -> Unit) {
+                val b = tv(17f, col, "sans-serif-medium")
+                b.text = txt
+                b.gravity = Gravity.CENTER
+                b.setPadding(dp(12), dp(8), dp(12), dp(8))
+                b.background = NeuDrawable(dp(14).toFloat(), false, dp(3).toFloat())
+                b.setOnClickListener { act() }
+                row.addView(b, lp(WRAP, WRAP).apply { leftMargin = dp(8) })
+            }
+            btn("+1", 0xFFE0A100.toInt()) {
+                remoteAct("star:+:" + k.name)
+                h.postDelayed({ refreshKids() }, 500L)
+            }
+            btn("\u22121", Neu.MUTED) {
+                remoteAct("star:-:" + k.name)
+                h.postDelayed({ refreshKids() }, 500L)
+            }
+            btn("\u2715", Neu.RED) {
+                @Suppress("DEPRECATION")
+                android.app.AlertDialog.Builder(this, android.R.style.Theme_Material_Light_Dialog_Alert)
+                    .setMessage(k.name + " ro'yxatdan o'chirilsinmi?")
+                    .setPositiveButton("O'chirish") { _, _ ->
+                        remoteAct("kiddel:" + k.name)
+                        h.postDelayed({ refreshKids() }, 500L)
+                    }
+                    .setNegativeButton("Bekor", null)
+                    .show()
+            }
+            kidBox.addView(row, lp(MATCH, WRAP))
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun addKidDialog() {
+        val et = EditText(this)
+        et.hint = "Ism (masalan: Ali)"
+        et.setSingleLine(true)
+        et.setPadding(dp(20), dp(16), dp(20), dp(16))
+        android.app.AlertDialog.Builder(this, android.R.style.Theme_Material_Light_Dialog_Alert)
+            .setTitle("Bolaning ismi")
+            .setView(et)
+            .setPositiveButton("Qo'shish") { _, _ ->
+                val n = et.text.toString().trim()
+                if (n.isNotEmpty()) {
+                    remoteAct("kidadd:" + n)
+                    if (Uz.NAMES.none { it.equals(n, true) }) toast("«$n» ismi Madina ovozida yo'q — ekranda yoziladi, ovozda ismsiz aytiladi")
+                    h.postDelayed({ refreshKids() }, 500L)
+                }
+            }
+            .setNegativeButton("Bekor", null)
+            .show()
     }
 
     private fun refreshReminders() {

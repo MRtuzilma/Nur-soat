@@ -21,6 +21,9 @@ object State {
     @Volatile var speaking = false
     @Volatile var speakEndAt = 0L
     @Volatile var recUntil = 0L
+    @Volatile var albumVersion = 0
+    @Volatile var fxPreview = ""
+    @Volatile var fxPreviewUntil = 0L
     @Volatile var babyStatus = ""
     @Volatile var bedtimeUntil = 0L
     /** Ob-havo oynasi shu vaqtgacha ko'rinadi */
@@ -111,6 +114,71 @@ object Uz {
     }
 
     const val VALUE_TIME = "Iltimos, vaqtni qadrlang."
+
+    // Juma va muborak kunlar
+    const val JUMA = "Juma muborak!"
+    const val ARAFA = "Bugun Arafa kuni. Arafa kuni muborak bo'lsin!"
+    const val QADR = "Bugun kechasi Qadr kechasi. Duolaringiz qabul bo'lsin!"
+
+    // Yulduzchalar (bola ismi alohida aytiladi, keyin «sen» deb murojaat qilinadi)
+    const val STAR_ADD = "Senga bitta yulduzcha qo'shildi."
+    const val STAR_DEL = "Sendan bitta yulduzcha olindi."
+    const val STAR_COUNT_A = "Endi senda "
+    const val STAR_COUNT_B = " ta yulduzcha bor."
+    const val STAR_ZERO = "Hozircha senda yulduzcha yo'q."
+    const val STAR_NEED_A = "Yana "
+    const val STAR_NEED_B = " ta yulduzcha yig'sang, birinchi bo'lasan!"
+    const val STAR_TIE = "Sen ham birinchilar qatoridasan! Zo'r!"
+    const val STAR_SAD = "Xafa bo'lma! Yaxshi ish qilsang, yana yulduzcha olasan!"
+    const val WEEK_WIN = "Hafta yakunlandi! Bu haftaning g'olibi:"
+    const val WEEK_WIN2 = "Hafta yakunlandi! Bu haftaning g'oliblari:"
+    const val WEEK_CONG = "Tabriklaymiz! Sen haftaning yulduzisan!"
+    const val WEEK_CONG2 = "Tabriklaymiz! Sizlar haftaning yulduzlarisiz!"
+    const val WEEK_OTHERS = "Boshqa bolalar ham zo'r harakat qildi. Keyingi hafta sizlar ham g'olib bo'lishingiz mumkin!"
+    const val WEEK_NEW = "Yangi hafta boshlandi. Yulduzchalar qaytadan yig'iladi. Omad!"
+    val STAR_FIRST = arrayOf(
+        "Sen birinchisan! Barakalla!",
+        "Sen birinchi o'rindasan! Ofarin!",
+        "Sen hammadan oldindasan! Zo'r!"
+    )
+    val STAR_PRAISE = arrayOf(
+        "Barakalla! Shunday davom et!",
+        "Ofarin! Sen bunga loyiqsan!",
+        "Juda yaxshi! Harakatingdan xursandmiz!",
+        "Zo'r! Sen uddalaysan!"
+    )
+    fun starCount(n: Int): String = if (n <= 0) STAR_ZERO else STAR_COUNT_A + num(n) + STAR_COUNT_B
+    fun starNeed(n: Int): String = STAR_NEED_A + num(n) + STAR_NEED_B
+
+    /** Ovozi ilova ichida bor ismlar (boshqa ismlar faqat ekranda yoziladi) */
+    val NAMES = arrayOf(
+        "Ali", "Vali", "Hasan", "Husan", "Husayn", "Hasanboy", "Muhammad", "Muhammadali", "Muhammadamin", "Muhammadaziz",
+        "Muhammadyusuf", "Abdulloh", "Abdurahmon", "Abubakr", "Umar", "Usmon", "Bilol", "Yusuf", "Ibrohim", "Ismoil",
+        "Ilyos", "Iso", "Muso", "Dovud", "Sulaymon", "Yahyo", "Zakariyo", "Idris", "Ayub", "Yunus",
+        "Amir", "Amirxon", "Asadbek", "Azizbek", "Akbar", "Akmal", "Alisher", "Anvar", "Asilbek", "Bekzod",
+        "Behruz", "Bobur", "Botir", "Bunyod", "Davron", "Diyorbek", "Doniyor", "Dilshod", "Elbek", "Elyor",
+        "Eldor", "Farrux", "Firdavs", "Faxriyor", "Hamza", "Islom", "Islombek", "Jahongir", "Jasur", "Javohir",
+        "Jamshid", "Kamron", "Komil", "Laziz", "Mansur", "Mirzo", "Murod", "Nodir", "Nurali", "Nurbek",
+        "Otabek", "Oybek", "Rustam", "Ravshan", "Sardor", "Sanjar", "Sarvar", "Shohruh", "Shoxrux", "Sherzod",
+        "Temur", "Timur", "Tohir", "Ulug'bek", "Umid", "Xurshid", "Xojiakbar", "Zafar", "Abror", "Abdulaziz",
+        "Mirjalol", "Ozodbek", "Sobir", "Shamsiddin", "Ilhom", "Iskandar", "Ahmad", "Ahmadjon", "Salohiddin", "Rayyon",
+        "Solih", "Muslim", "Mustafo", "Zayd", "Hamid", "Rasul", "Shahzod", "Nurmuhammad", "Asror", "Fayzulloh",
+        "Mehroj", "Mironshoh", "Samandar", "Behzod", "Shahboz", "Xusniddin", "Jaloliddin", "Najmiddin", "Abdulla", "Umarali",
+        "Sayfulloh", "Ruslan", "Rahmon", "Ixtiyor", "Muhammadrizo", "Muhammadqodir", "Saidakbar", "Abdurauf", "Mahmud", "Odil",
+        "Qodir", "Sanjarbek", "Shukurullo", "Valijon", "Alijon", "Azamat", "Bahrom", "Dostonbek", "Hikmat", "Jahon",
+        "Nurislom", "Oisha", "Fotima", "Zahro", "Zaynab", "Xadicha", "Hadicha", "Maryam", "Asal", "Aziza",
+        "Barno", "Dilnoza", "Dildora", "Durdona", "Feruza", "Gulnoza", "Gulsanam", "Hilola", "Iroda", "Kamola",
+        "Laylo", "Lola", "Madina", "Malika", "Marjona", "Mohinur", "Mohira", "Muslima", "Mubina", "Munisa",
+        "Nargiza", "Nigora", "Nilufar", "Nodira", "Nozima", "Odina", "Omina", "Ominaxon", "Robiya", "Ruxshona",
+        "Sabina", "Sevara", "Shahzoda", "Shahina", "Shaxnoza", "Sitora", "Soliha", "Sumayya", "Umida", "Xonzoda",
+        "Yasmina", "Yulduz", "Zarina", "Zilola", "Ziyoda", "Mushtariy", "Sarvinoz", "Charos", "Dilafruz", "Dinara",
+        "Diyora", "Gulruh", "Hafsa", "Ruqiya", "Ruqayya", "Safiya", "Samira", "Sofiya", "Mehrinoz", "Mehribon",
+        "Muxlisa", "Nafisa", "Nasiba", "Nurjahon", "Rayhona", "Rano", "Shirin", "Shodiya", "Tamanno", "Yoqut",
+        "Zuhra", "Mohlaroyim", "Gulchehra", "Lobar", "Ezoza", "Imona", "Kumush", "Asila", "Aqida", "Bonu",
+        "Komila", "Mahliyo", "Mehrigul", "Nozanin", "Parizoda", "Sabrina", "Samina", "Muazzam", "Afruza", "Maftuna",
+        "Mahbuba", "Oydin", "Ozoda", "Rayyona", "Hurriyat", "Gulshan", "Sanobar", "Shahlo", "Muattar", "Nilufarbonu",
+        "Xurshida", "Zebo", "Mohigul", "Dilorom", "Feruzabonu", "Amina", "Asma", "Aysha", "Jannat", "Hamida"
+    )
     const val MORNING = "Xayrli tong, bolajonlar! Turish vaqti bo'ldi."
     const val CHARGER_OFF = "Zaryadlovchi uzildi. Iltimos, telefonni quvvatga ulang."
     const val CHARGER_ON = "Zaryadlovchi ulandi. Rahmat!"

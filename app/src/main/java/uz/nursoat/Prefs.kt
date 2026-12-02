@@ -164,6 +164,48 @@ class Prefs(ctx: Context) {
         set(v) = ps("sched", v.joinToString(";") { it.first.toString() + "|" + it.second })
 
     // Zaryad kam bo'lsa bloklash
+    // Juma va muborak kunlar
+    var holyOn: Boolean
+        get() = gb("holyOn", true)
+        set(v) = pb("holyOn", v)
+
+    // Bolalar va yulduzchalar: "Ism|hafta|jami;..."
+    var kids: List<Kid>
+        get() = gs("kids", "").split(";").mapNotNull {
+            val a = it.split("|")
+            if (a.isEmpty() || a[0].isBlank()) null
+            else Kid(a[0], a.getOrNull(1)?.toIntOrNull() ?: 0, a.getOrNull(2)?.toIntOrNull() ?: 0)
+        }
+        set(v) = ps("kids", v.joinToString(";") { it.name + "|" + it.week + "|" + it.total })
+    var starWeekDone: Int
+        get() = gi("starWeek", 0)
+        set(v) = pi("starWeek", v)
+
+    // Suratlar slayd-shousi
+    var slideOn: Boolean
+        get() = gb("slideOn", false)
+        set(v) = pb("slideOn", v)
+    var slideFrom: Int
+        get() = gi("slideFrom", 13 * 60)
+        set(v) = pi("slideFrom", v)
+    var slideTo: Int
+        get() = gi("slideTo", 14 * 60)
+        set(v) = pi("slideTo", v)
+    var slideSec: Int
+        get() = gi("slideSec", 15)
+        set(v) = pi("slideSec", v)
+    var slideWeekend: Boolean
+        get() = gb("slideWe", false)
+        set(v) = pb("slideWe", v)
+
+    // Jonli fon va bayram bezaklari
+    var fxOn: Boolean
+        get() = gb("fxOn", true)
+        set(v) = pb("fxOn", v)
+    var decorOn: Boolean
+        get() = gb("decorOn", true)
+        set(v) = pb("decorOn", v)
+
     var screenLock: Boolean
         get() = gb("screenLock", false)
         set(v) = pb("screenLock", v)
@@ -309,3 +351,5 @@ class Prefs(ctx: Context) {
         get() = gs("lastBed", "")
         set(v) = ps("lastBed", v)
 }
+
+class Kid(val name: String, var week: Int, var total: Int)
