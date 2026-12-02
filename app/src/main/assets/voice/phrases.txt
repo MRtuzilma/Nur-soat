@@ -376,4 +376,415 @@ v374.ogg	Ertaga momaqaldiroq bo'lishi mumkin.
 v375.ogg	Juda sovuq bo'ladi, bolalarni qalin kiyintiring.
 v376.ogg	Sovuq bo'ladi, bolalarni issiq kiyintiring.
 v377.ogg	Juda issiq bo'ladi, ko'proq suv iching.
-v378.ogg	Ob-havo ma'lumoti hali yuklanmadi. Internetni tekshiring.
+v378.ogg	Juma muborak!
+v379.ogg	Bugun Arafa kuni. Arafa kuni muborak bo'lsin!
+v380.ogg	Bugun kechasi Qadr kechasi. Duolaringiz qabul bo'lsin!
+v381.ogg	Senga bitta yulduzcha qo'shildi.
+v382.ogg	Sendan bitta yulduzcha olindi.
+v383.ogg	Hozircha senda yulduzcha yo'q.
+v384.ogg	Sen ham birinchilar qatoridasan! Zo'r!
+v385.ogg	Xafa bo'lma! Yaxshi ish qilsang, yana yulduzcha olasan!
+v386.ogg	Hafta yakunlandi! Bu haftaning g'olibi:
+v387.ogg	Hafta yakunlandi! Bu haftaning g'oliblari:
+v388.ogg	Tabriklaymiz! Sen haftaning yulduzisan!
+v389.ogg	Tabriklaymiz! Sizlar haftaning yulduzlarisiz!
+v390.ogg	Boshqa bolalar ham zo'r harakat qildi. Keyingi hafta sizlar ham g'olib bo'lishingiz mumkin!
+v391.ogg	Yangi hafta boshlandi. Yulduzchalar qaytadan yig'iladi. Omad!
+v392.ogg	Sen birinchisan! Barakalla!
+v393.ogg	Sen birinchi o'rindasan! Ofarin!
+v394.ogg	Sen hammadan oldindasan! Zo'r!
+v395.ogg	Barakalla! Shunday davom et!
+v396.ogg	Ofarin! Sen bunga loyiqsan!
+v397.ogg	Juda yaxshi! Harakatingdan xursandmiz!
+v398.ogg	Zo'r! Sen uddalaysan!
+v399.ogg	Endi senda bir ta yulduzcha bor.
+v400.ogg	Endi senda ikki ta yulduzcha bor.
+v401.ogg	Endi senda uch ta yulduzcha bor.
+v402.ogg	Endi senda to'rt ta yulduzcha bor.
+v403.ogg	Endi senda besh ta yulduzcha bor.
+v404.ogg	Endi senda olti ta yulduzcha bor.
+v405.ogg	Endi senda yetti ta yulduzcha bor.
+v406.ogg	Endi senda sakkiz ta yulduzcha bor.
+v407.ogg	Endi senda to'qqiz ta yulduzcha bor.
+v408.ogg	Endi senda o'n ta yulduzcha bor.
+v409.ogg	Endi senda o'n bir ta yulduzcha bor.
+v410.ogg	Endi senda o'n ikki ta yulduzcha bor.
+v411.ogg	Endi senda o'n uch ta yulduzcha bor.
+v412.ogg	Endi senda o'n to'rt ta yulduzcha bor.
+v413.ogg	Endi senda o'n besh ta yulduzcha bor.
+v414.ogg	Endi senda o'n olti ta yulduzcha bor.
+v415.ogg	Endi senda o'n yetti ta yulduzcha bor.
+v416.ogg	Endi senda o'n sakkiz ta yulduzcha bor.
+v417.ogg	Endi senda o'n to'qqiz ta yulduzcha bor.
+v418.ogg	Endi senda yigirma ta yulduzcha bor.
+v419.ogg	Endi senda yigirma bir ta yulduzcha bor.
+v420.ogg	Endi senda yigirma ikki ta yulduzcha bor.
+v421.ogg	Endi senda yigirma uch ta yulduzcha bor.
+v422.ogg	Endi senda yigirma to'rt ta yulduzcha bor.
+v423.ogg	Endi senda yigirma besh ta yulduzcha bor.
+v424.ogg	Endi senda yigirma olti ta yulduzcha bor.
+v425.ogg	Endi senda yigirma yetti ta yulduzcha bor.
+v426.ogg	Endi senda yigirma sakkiz ta yulduzcha bor.
+v427.ogg	Endi senda yigirma to'qqiz ta yulduzcha bor.
+v428.ogg	Endi senda o'ttiz ta yulduzcha bor.
+v429.ogg	Endi senda o'ttiz bir ta yulduzcha bor.
+v430.ogg	Endi senda o'ttiz ikki ta yulduzcha bor.
+v431.ogg	Endi senda o'ttiz uch ta yulduzcha bor.
+v432.ogg	Endi senda o'ttiz to'rt ta yulduzcha bor.
+v433.ogg	Endi senda o'ttiz besh ta yulduzcha bor.
+v434.ogg	Endi senda o'ttiz olti ta yulduzcha bor.
+v435.ogg	Endi senda o'ttiz yetti ta yulduzcha bor.
+v436.ogg	Endi senda o'ttiz sakkiz ta yulduzcha bor.
+v437.ogg	Endi senda o'ttiz to'qqiz ta yulduzcha bor.
+v438.ogg	Endi senda qirq ta yulduzcha bor.
+v439.ogg	Endi senda qirq bir ta yulduzcha bor.
+v440.ogg	Endi senda qirq ikki ta yulduzcha bor.
+v441.ogg	Endi senda qirq uch ta yulduzcha bor.
+v442.ogg	Endi senda qirq to'rt ta yulduzcha bor.
+v443.ogg	Endi senda qirq besh ta yulduzcha bor.
+v444.ogg	Endi senda qirq olti ta yulduzcha bor.
+v445.ogg	Endi senda qirq yetti ta yulduzcha bor.
+v446.ogg	Endi senda qirq sakkiz ta yulduzcha bor.
+v447.ogg	Endi senda qirq to'qqiz ta yulduzcha bor.
+v448.ogg	Endi senda ellik ta yulduzcha bor.
+v449.ogg	Endi senda ellik bir ta yulduzcha bor.
+v450.ogg	Endi senda ellik ikki ta yulduzcha bor.
+v451.ogg	Endi senda ellik uch ta yulduzcha bor.
+v452.ogg	Endi senda ellik to'rt ta yulduzcha bor.
+v453.ogg	Endi senda ellik besh ta yulduzcha bor.
+v454.ogg	Endi senda ellik olti ta yulduzcha bor.
+v455.ogg	Endi senda ellik yetti ta yulduzcha bor.
+v456.ogg	Endi senda ellik sakkiz ta yulduzcha bor.
+v457.ogg	Endi senda ellik to'qqiz ta yulduzcha bor.
+v458.ogg	Endi senda oltmish ta yulduzcha bor.
+v459.ogg	Endi senda oltmish bir ta yulduzcha bor.
+v460.ogg	Endi senda oltmish ikki ta yulduzcha bor.
+v461.ogg	Endi senda oltmish uch ta yulduzcha bor.
+v462.ogg	Endi senda oltmish to'rt ta yulduzcha bor.
+v463.ogg	Endi senda oltmish besh ta yulduzcha bor.
+v464.ogg	Endi senda oltmish olti ta yulduzcha bor.
+v465.ogg	Endi senda oltmish yetti ta yulduzcha bor.
+v466.ogg	Endi senda oltmish sakkiz ta yulduzcha bor.
+v467.ogg	Endi senda oltmish to'qqiz ta yulduzcha bor.
+v468.ogg	Endi senda yetmish ta yulduzcha bor.
+v469.ogg	Endi senda yetmish bir ta yulduzcha bor.
+v470.ogg	Endi senda yetmish ikki ta yulduzcha bor.
+v471.ogg	Endi senda yetmish uch ta yulduzcha bor.
+v472.ogg	Endi senda yetmish to'rt ta yulduzcha bor.
+v473.ogg	Endi senda yetmish besh ta yulduzcha bor.
+v474.ogg	Endi senda yetmish olti ta yulduzcha bor.
+v475.ogg	Endi senda yetmish yetti ta yulduzcha bor.
+v476.ogg	Endi senda yetmish sakkiz ta yulduzcha bor.
+v477.ogg	Endi senda yetmish to'qqiz ta yulduzcha bor.
+v478.ogg	Endi senda sakson ta yulduzcha bor.
+v479.ogg	Endi senda sakson bir ta yulduzcha bor.
+v480.ogg	Endi senda sakson ikki ta yulduzcha bor.
+v481.ogg	Endi senda sakson uch ta yulduzcha bor.
+v482.ogg	Endi senda sakson to'rt ta yulduzcha bor.
+v483.ogg	Endi senda sakson besh ta yulduzcha bor.
+v484.ogg	Endi senda sakson olti ta yulduzcha bor.
+v485.ogg	Endi senda sakson yetti ta yulduzcha bor.
+v486.ogg	Endi senda sakson sakkiz ta yulduzcha bor.
+v487.ogg	Endi senda sakson to'qqiz ta yulduzcha bor.
+v488.ogg	Endi senda to'qson ta yulduzcha bor.
+v489.ogg	Endi senda to'qson bir ta yulduzcha bor.
+v490.ogg	Endi senda to'qson ikki ta yulduzcha bor.
+v491.ogg	Endi senda to'qson uch ta yulduzcha bor.
+v492.ogg	Endi senda to'qson to'rt ta yulduzcha bor.
+v493.ogg	Endi senda to'qson besh ta yulduzcha bor.
+v494.ogg	Endi senda to'qson olti ta yulduzcha bor.
+v495.ogg	Endi senda to'qson yetti ta yulduzcha bor.
+v496.ogg	Endi senda to'qson sakkiz ta yulduzcha bor.
+v497.ogg	Endi senda to'qson to'qqiz ta yulduzcha bor.
+v498.ogg	Endi senda 100 ta yulduzcha bor.
+v499.ogg	Yana bir ta yulduzcha yig'sang, birinchi bo'lasan!
+v500.ogg	Yana ikki ta yulduzcha yig'sang, birinchi bo'lasan!
+v501.ogg	Yana uch ta yulduzcha yig'sang, birinchi bo'lasan!
+v502.ogg	Yana to'rt ta yulduzcha yig'sang, birinchi bo'lasan!
+v503.ogg	Yana besh ta yulduzcha yig'sang, birinchi bo'lasan!
+v504.ogg	Yana olti ta yulduzcha yig'sang, birinchi bo'lasan!
+v505.ogg	Yana yetti ta yulduzcha yig'sang, birinchi bo'lasan!
+v506.ogg	Yana sakkiz ta yulduzcha yig'sang, birinchi bo'lasan!
+v507.ogg	Yana to'qqiz ta yulduzcha yig'sang, birinchi bo'lasan!
+v508.ogg	Yana o'n ta yulduzcha yig'sang, birinchi bo'lasan!
+v509.ogg	Yana o'n bir ta yulduzcha yig'sang, birinchi bo'lasan!
+v510.ogg	Yana o'n ikki ta yulduzcha yig'sang, birinchi bo'lasan!
+v511.ogg	Yana o'n uch ta yulduzcha yig'sang, birinchi bo'lasan!
+v512.ogg	Yana o'n to'rt ta yulduzcha yig'sang, birinchi bo'lasan!
+v513.ogg	Yana o'n besh ta yulduzcha yig'sang, birinchi bo'lasan!
+v514.ogg	Yana o'n olti ta yulduzcha yig'sang, birinchi bo'lasan!
+v515.ogg	Yana o'n yetti ta yulduzcha yig'sang, birinchi bo'lasan!
+v516.ogg	Yana o'n sakkiz ta yulduzcha yig'sang, birinchi bo'lasan!
+v517.ogg	Yana o'n to'qqiz ta yulduzcha yig'sang, birinchi bo'lasan!
+v518.ogg	Yana yigirma ta yulduzcha yig'sang, birinchi bo'lasan!
+v519.ogg	Yana yigirma bir ta yulduzcha yig'sang, birinchi bo'lasan!
+v520.ogg	Yana yigirma ikki ta yulduzcha yig'sang, birinchi bo'lasan!
+v521.ogg	Yana yigirma uch ta yulduzcha yig'sang, birinchi bo'lasan!
+v522.ogg	Yana yigirma to'rt ta yulduzcha yig'sang, birinchi bo'lasan!
+v523.ogg	Yana yigirma besh ta yulduzcha yig'sang, birinchi bo'lasan!
+v524.ogg	Yana yigirma olti ta yulduzcha yig'sang, birinchi bo'lasan!
+v525.ogg	Yana yigirma yetti ta yulduzcha yig'sang, birinchi bo'lasan!
+v526.ogg	Yana yigirma sakkiz ta yulduzcha yig'sang, birinchi bo'lasan!
+v527.ogg	Yana yigirma to'qqiz ta yulduzcha yig'sang, birinchi bo'lasan!
+v528.ogg	Yana o'ttiz ta yulduzcha yig'sang, birinchi bo'lasan!
+v529.ogg	Ali!
+v530.ogg	Vali!
+v531.ogg	Hasan!
+v532.ogg	Husan!
+v533.ogg	Husayn!
+v534.ogg	Hasanboy!
+v535.ogg	Muhammad!
+v536.ogg	Muhammadali!
+v537.ogg	Muhammadamin!
+v538.ogg	Muhammadaziz!
+v539.ogg	Muhammadyusuf!
+v540.ogg	Abdulloh!
+v541.ogg	Abdurahmon!
+v542.ogg	Abubakr!
+v543.ogg	Umar!
+v544.ogg	Usmon!
+v545.ogg	Bilol!
+v546.ogg	Yusuf!
+v547.ogg	Ibrohim!
+v548.ogg	Ismoil!
+v549.ogg	Ilyos!
+v550.ogg	Iso!
+v551.ogg	Muso!
+v552.ogg	Dovud!
+v553.ogg	Sulaymon!
+v554.ogg	Yahyo!
+v555.ogg	Zakariyo!
+v556.ogg	Idris!
+v557.ogg	Ayub!
+v558.ogg	Yunus!
+v559.ogg	Amir!
+v560.ogg	Amirxon!
+v561.ogg	Asadbek!
+v562.ogg	Azizbek!
+v563.ogg	Akbar!
+v564.ogg	Akmal!
+v565.ogg	Alisher!
+v566.ogg	Anvar!
+v567.ogg	Asilbek!
+v568.ogg	Bekzod!
+v569.ogg	Behruz!
+v570.ogg	Bobur!
+v571.ogg	Botir!
+v572.ogg	Bunyod!
+v573.ogg	Davron!
+v574.ogg	Diyorbek!
+v575.ogg	Doniyor!
+v576.ogg	Dilshod!
+v577.ogg	Elbek!
+v578.ogg	Elyor!
+v579.ogg	Eldor!
+v580.ogg	Farrux!
+v581.ogg	Firdavs!
+v582.ogg	Faxriyor!
+v583.ogg	Hamza!
+v584.ogg	Islom!
+v585.ogg	Islombek!
+v586.ogg	Jahongir!
+v587.ogg	Jasur!
+v588.ogg	Javohir!
+v589.ogg	Jamshid!
+v590.ogg	Kamron!
+v591.ogg	Komil!
+v592.ogg	Laziz!
+v593.ogg	Mansur!
+v594.ogg	Mirzo!
+v595.ogg	Murod!
+v596.ogg	Nodir!
+v597.ogg	Nurali!
+v598.ogg	Nurbek!
+v599.ogg	Otabek!
+v600.ogg	Oybek!
+v601.ogg	Rustam!
+v602.ogg	Ravshan!
+v603.ogg	Sardor!
+v604.ogg	Sanjar!
+v605.ogg	Sarvar!
+v606.ogg	Shohruh!
+v607.ogg	Shoxrux!
+v608.ogg	Sherzod!
+v609.ogg	Temur!
+v610.ogg	Timur!
+v611.ogg	Tohir!
+v612.ogg	Ulug'bek!
+v613.ogg	Umid!
+v614.ogg	Xurshid!
+v615.ogg	Xojiakbar!
+v616.ogg	Zafar!
+v617.ogg	Abror!
+v618.ogg	Abdulaziz!
+v619.ogg	Mirjalol!
+v620.ogg	Ozodbek!
+v621.ogg	Sobir!
+v622.ogg	Shamsiddin!
+v623.ogg	Ilhom!
+v624.ogg	Iskandar!
+v625.ogg	Ahmad!
+v626.ogg	Ahmadjon!
+v627.ogg	Salohiddin!
+v628.ogg	Rayyon!
+v629.ogg	Solih!
+v630.ogg	Muslim!
+v631.ogg	Mustafo!
+v632.ogg	Zayd!
+v633.ogg	Hamid!
+v634.ogg	Rasul!
+v635.ogg	Shahzod!
+v636.ogg	Nurmuhammad!
+v637.ogg	Asror!
+v638.ogg	Fayzulloh!
+v639.ogg	Mehroj!
+v640.ogg	Mironshoh!
+v641.ogg	Samandar!
+v642.ogg	Behzod!
+v643.ogg	Shahboz!
+v644.ogg	Xusniddin!
+v645.ogg	Jaloliddin!
+v646.ogg	Najmiddin!
+v647.ogg	Abdulla!
+v648.ogg	Umarali!
+v649.ogg	Sayfulloh!
+v650.ogg	Ruslan!
+v651.ogg	Rahmon!
+v652.ogg	Ixtiyor!
+v653.ogg	Muhammadrizo!
+v654.ogg	Muhammadqodir!
+v655.ogg	Saidakbar!
+v656.ogg	Abdurauf!
+v657.ogg	Mahmud!
+v658.ogg	Odil!
+v659.ogg	Qodir!
+v660.ogg	Sanjarbek!
+v661.ogg	Shukurullo!
+v662.ogg	Valijon!
+v663.ogg	Alijon!
+v664.ogg	Azamat!
+v665.ogg	Bahrom!
+v666.ogg	Dostonbek!
+v667.ogg	Hikmat!
+v668.ogg	Jahon!
+v669.ogg	Nurislom!
+v670.ogg	Oisha!
+v671.ogg	Fotima!
+v672.ogg	Zahro!
+v673.ogg	Zaynab!
+v674.ogg	Xadicha!
+v675.ogg	Hadicha!
+v676.ogg	Maryam!
+v677.ogg	Asal!
+v678.ogg	Aziza!
+v679.ogg	Barno!
+v680.ogg	Dilnoza!
+v681.ogg	Dildora!
+v682.ogg	Durdona!
+v683.ogg	Feruza!
+v684.ogg	Gulnoza!
+v685.ogg	Gulsanam!
+v686.ogg	Hilola!
+v687.ogg	Iroda!
+v688.ogg	Kamola!
+v689.ogg	Laylo!
+v690.ogg	Lola!
+v691.ogg	Madina!
+v692.ogg	Malika!
+v693.ogg	Marjona!
+v694.ogg	Mohinur!
+v695.ogg	Mohira!
+v696.ogg	Muslima!
+v697.ogg	Mubina!
+v698.ogg	Munisa!
+v699.ogg	Nargiza!
+v700.ogg	Nigora!
+v701.ogg	Nilufar!
+v702.ogg	Nodira!
+v703.ogg	Nozima!
+v704.ogg	Odina!
+v705.ogg	Omina!
+v706.ogg	Ominaxon!
+v707.ogg	Robiya!
+v708.ogg	Ruxshona!
+v709.ogg	Sabina!
+v710.ogg	Sevara!
+v711.ogg	Shahzoda!
+v712.ogg	Shahina!
+v713.ogg	Shaxnoza!
+v714.ogg	Sitora!
+v715.ogg	Soliha!
+v716.ogg	Sumayya!
+v717.ogg	Umida!
+v718.ogg	Xonzoda!
+v719.ogg	Yasmina!
+v720.ogg	Yulduz!
+v721.ogg	Zarina!
+v722.ogg	Zilola!
+v723.ogg	Ziyoda!
+v724.ogg	Mushtariy!
+v725.ogg	Sarvinoz!
+v726.ogg	Charos!
+v727.ogg	Dilafruz!
+v728.ogg	Dinara!
+v729.ogg	Diyora!
+v730.ogg	Gulruh!
+v731.ogg	Hafsa!
+v732.ogg	Ruqiya!
+v733.ogg	Ruqayya!
+v734.ogg	Safiya!
+v735.ogg	Samira!
+v736.ogg	Sofiya!
+v737.ogg	Mehrinoz!
+v738.ogg	Mehribon!
+v739.ogg	Muxlisa!
+v740.ogg	Nafisa!
+v741.ogg	Nasiba!
+v742.ogg	Nurjahon!
+v743.ogg	Rayhona!
+v744.ogg	Rano!
+v745.ogg	Shirin!
+v746.ogg	Shodiya!
+v747.ogg	Tamanno!
+v748.ogg	Yoqut!
+v749.ogg	Zuhra!
+v750.ogg	Mohlaroyim!
+v751.ogg	Gulchehra!
+v752.ogg	Lobar!
+v753.ogg	Ezoza!
+v754.ogg	Imona!
+v755.ogg	Kumush!
+v756.ogg	Asila!
+v757.ogg	Aqida!
+v758.ogg	Bonu!
+v759.ogg	Komila!
+v760.ogg	Mahliyo!
+v761.ogg	Mehrigul!
+v762.ogg	Nozanin!
+v763.ogg	Parizoda!
+v764.ogg	Sabrina!
+v765.ogg	Samina!
+v766.ogg	Muazzam!
+v767.ogg	Afruza!
+v768.ogg	Maftuna!
+v769.ogg	Mahbuba!
+v770.ogg	Oydin!
+v771.ogg	Ozoda!
+v772.ogg	Rayyona!
+v773.ogg	Hurriyat!
+v774.ogg	Gulshan!
+v775.ogg	Sanobar!
+v776.ogg	Shahlo!
+v777.ogg	Muattar!
+v778.ogg	Nilufarbonu!
+v779.ogg	Xurshida!
+v780.ogg	Zebo!
+v781.ogg	Mohigul!
+v782.ogg	Dilorom!
+v783.ogg	Feruzabonu!
+v784.ogg	Amina!
+v785.ogg	Asma!
+v786.ogg	Aysha!
+v787.ogg	Jannat!
+v788.ogg	Hamida!
+v789.ogg	Ob-havo ma'lumoti hali yuklanmadi. Internetni tekshiring.
