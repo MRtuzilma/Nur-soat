@@ -74,7 +74,7 @@ class SettingsActivity : Activity() {
                 (if (State.camError.isNotEmpty()) "\nKamera: " + State.camError else "")
             voiceTv.text = "Ovoz: Madina (ilova ichida, internet kerak emas)"
             hijriTv?.text = "Bugun hijriy: " + Hijri.text(Hijri.of(java.util.Calendar.getInstance(), prefs.hijriAdj))
-            albumTv?.text = "Albomda " + Album.count(this) + " ta surat"
+            albumTv?.text = "Albomda " + Album.count(this@SettingsActivity) + " ta surat"
             babyTv?.text = "Holat: " + (if (prefs.babyOn) State.babyStatus.ifEmpty { "ishga tushmoqda…" } else "o'chiq")
             h.postDelayed(this, 1000L)
         }
