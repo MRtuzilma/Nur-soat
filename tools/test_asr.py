@@ -17,6 +17,8 @@ PHRASES = [
 async def synth(text, voice, path):
     await edge_tts.Communicate(text, voice).save(path)
 
+if len(sys.argv) > 2:
+    PHRASES = [x.strip() for x in open(sys.argv[2], encoding="utf-8") if x.strip()]
 model = vosk.Model(sys.argv[1])
 for voice in ("uz-UZ-MadinaNeural", "uz-UZ-SardorNeural"):
     print("=====", voice)
