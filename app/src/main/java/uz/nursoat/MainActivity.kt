@@ -65,6 +65,7 @@ class MainActivity : Activity() {
     private lateinit var gear: TextView
     private lateinit var appsBtn: TextView
     private lateinit var fp: RemoteIconView
+    private lateinit var fpVid: FingerprintView
     private var pult: PultPanel? = null
     private lateinit var assistTv: TextView
     private lateinit var recTv: TextView
@@ -349,6 +350,29 @@ class MainActivity : Activity() {
         root.addView(fp, FrameLayout.LayoutParams(dp(72), dp(72), Gravity.BOTTOM or Gravity.START).apply {
             setMargins(dp(14), dp(10), dp(10), dp(12))
         })
+
+        // Pult ustida barmoq izi tugmasi: 15 soniyalik video Telegram'ga
+        fpVid = FingerprintView(this)
+        fpVid.alpha = 0.8f
+        fpVid.setOnClickListener {
+            if (prefs.tgOwner == 0L || prefs.tgToken.isEmpty()) {
+                android.widget.Toast.makeText(this, "Telegram ulanmagan (Sozlamalar → Telegram)", android.widget.Toast.LENGTH_LONG).show()
+            } else if (State.recUntil <= System.currentTimeMillis()) {
+                fpVid.animate().scaleX(0.85f).scaleY(0.85f).setDuration(120L).withEndAction {
+                    fpVid.animate().scaleX(1f).scaleY(1f).setDuration(160L).start()
+                }.start()
+                val i = Intent(this, ClockService::class.java)
+                i.setAction(ClockService.ACT_DO)
+                i.putExtra("a", "fpvideo")
+                try {
+                    if (Build.VERSION.SDK_INT >= 26) startForegroundService(i) else startService(i)
+                } catch (e: Exception) { }
+                android.widget.Toast.makeText(this, "\uD83C\uDFA5 15 soniya video yozilmoqda — keyin Telegram'ga yuboriladi", android.widget.Toast.LENGTH_LONG).show()
+            }
+        }
+        root.addView(fpVid, FrameLayout.LayoutParams(dp(64), dp(64), Gravity.BOTTOM or Gravity.START).apply {
+            setMargins(dp(18), dp(10), dp(10), dp(96))
+        })
         // Ovozli yordamchi holati (tepada o'rtada)
         assistTv = tv(18f, 0xFFFFFFFF.toInt(), "sans-serif-medium")
         assistTv.setPadding(dp(18), dp(8), dp(18), dp(8))
@@ -360,7 +384,7 @@ class MainActivity : Activity() {
         recTv = tv(16f, 0xFFFF5A5A.toInt(), "sans-serif-medium")
         recTv.visibility = View.GONE
         root.addView(recTv, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.BOTTOM or Gravity.START).apply {
-            setMargins(dp(86), dp(10), dp(10), dp(34))
+            setMargins(dp(90), dp(10), dp(10), dp(118))
         })
 
         root.setOnClickListener { showGear() }
@@ -554,6 +578,7 @@ class MainActivity : Activity() {
         accent = Util.color(prefs.colorIndex)
         clock.glowColor = accent
         fp.color = Util.mix(accent, 0xFFFFFFFF.toInt(), 0.2f)
+        fpVid.color = Util.mix(accent, 0xFFFFFFFF.toInt(), 0.2f)
         assistTv.background = GradientDrawable().apply {
             cornerRadius = dp(22).toFloat()
             setColor(0xDD14171E.toInt())
@@ -749,9 +774,8 @@ class MainActivity : Activity() {
         if (pult != null) return
         val p = PultPanel(this, Util.mix(accent, 0xFFFFFFFF.toInt(), 0.15f)) { hidePult() }
         pult = p
-        p.alpha = 0f
         root.addView(p, FrameLayout.LayoutParams(MATCH, MATCH))
-        p.animate().alpha(1f).setDuration(200L).start()
+        p.slideIn()
     }
 
     @Deprecated("Deprecated in Java")
@@ -767,7 +791,7 @@ class MainActivity : Activity() {
     private fun hidePult() {
         val p = pult ?: return
         pult = null
-        p.animate().alpha(0f).setDuration(180L).withEndAction { root.removeView(p) }.start()
+        p.slideOut { root.removeView(p) }
     }
 
     // ---------------- Jonli fon va bezaklar ----------------

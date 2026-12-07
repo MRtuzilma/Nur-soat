@@ -436,6 +436,35 @@ class PultPanel(private val ctx: Context, private val accent: Int, private val o
         h.post(tick)
     }
 
+    /** Chap tomondan asta-sekin chiqib kelish */
+    fun slideIn() {
+        val w = resources.displayMetrics.widthPixels.toFloat()
+        background.alpha = 0
+        card.translationX = -w
+        card.alpha = 0.3f
+        android.animation.ValueAnimator.ofInt(0, 255).apply {
+            duration = 450L
+            addUpdateListener { background.alpha = it.animatedValue as Int }
+            start()
+        }
+        card.animate().translationX(0f).alpha(1f).setDuration(650L)
+            .setInterpolator(android.view.animation.DecelerateInterpolator(2f)).start()
+    }
+
+    /** Chap tomonga qaytib kirish */
+    fun slideOut(end: () -> Unit) {
+        val w = resources.displayMetrics.widthPixels.toFloat()
+        isClickable = false
+        android.animation.ValueAnimator.ofInt(background.alpha, 0).apply {
+            duration = 400L
+            addUpdateListener { background.alpha = it.animatedValue as Int }
+            start()
+        }
+        card.animate().translationX(-w).alpha(0.3f).setDuration(420L)
+            .setInterpolator(android.view.animation.AccelerateInterpolator(1.5f))
+            .withEndAction { end() }.start()
+    }
+
     override fun onInterceptTouchEvent(ev: MotionEvent?): Boolean {
         lastTouch = System.currentTimeMillis()
         return super.onInterceptTouchEvent(ev)
