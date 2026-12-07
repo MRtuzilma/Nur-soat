@@ -37,7 +37,8 @@ class Assistant(ctx: Context, private val say: (List<String>) -> Unit) {
         const val MODEL_URL = "https://github.com/MRtuzilma/Nur-soat/releases/download/vosk-uz/vosk-uz.zip"
         const val MODEL_URL2 = "https://alphacephei.com/vosk/models/vosk-model-small-uz-0.22.zip"
 
-        val WAKE = arrayOf("tivi", "tv", "televizor")
+        /** Chaqiruv so'zlari: TV, Tivi, Televizor (va «televiziya» kabi shakllari) */
+        val WAKE = arrayOf("tivi", "tv", "televizor", "televizorga", "televizorni")
 
         /** Faqat shu so'zlar taniladi — begona gaplar «[unk]» bo'lib qoladi */
         val WORDS = listOf(
@@ -275,12 +276,13 @@ class Assistant(ctx: Context, private val say: (List<String>) -> Unit) {
         // Kutish holati: faqat «Tivi» bilan boshlangan gap
         var wi = -1
         for (i in toks.indices) {
-            if (WAKE.contains(toks[i]) && confs[i] >= 0.6) { wi = i; break }
+            if (WAKE.contains(toks[i]) && confs[i] >= 0.5) { wi = i; break }
         }
         if (wi < 0) return
         val rest = toks.drop(wi + 1)
         if (rest.isEmpty()) { labbay(); return }
-        if (!execute(rest)) labbay()
+        // «Televizorni ko'rsat» kabi gapda chaqiruv so'zi buyruqning bir qismi bo'lishi mumkin
+        if (!execute(rest) && !(toks[wi].startsWith("televizor") && execute(toks.drop(wi)))) labbay()
     }
 
     private fun labbay() {
