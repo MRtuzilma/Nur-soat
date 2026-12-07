@@ -206,6 +206,31 @@ class Prefs(ctx: Context) {
         get() = gb("decorOn", true)
         set(v) = pb("decorOn", v)
 
+    // Televizor pulti
+    var tvHost: String
+        get() = gs("tvHost", "")
+        set(v) = ps("tvHost", v)
+    var tvName: String
+        get() = gs("tvName", "")
+        set(v) = ps("tvName", v)
+    var tvPaired: Boolean
+        get() = gb("tvPaired", false)
+        set(v) = pb("tvPaired", v)
+    var tvKey: String
+        get() = gs("tvKey", "")
+        set(v) = ps("tvKey", v)
+    var tvCert: String
+        get() = gs("tvCert", "")
+        set(v) = ps("tvCert", v)
+
+    // Ovozli yordamchi («Tivi» deb chaqiriladi)
+    var assistOn: Boolean
+        get() = gb("assistOn", false)
+        set(v) = pb("assistOn", v)
+    var assistQuiet: Boolean
+        get() = gb("assistQuiet", false)
+        set(v) = pb("assistQuiet", v)
+
     var screenLock: Boolean
         get() = gb("screenLock", false)
         set(v) = pb("screenLock", v)

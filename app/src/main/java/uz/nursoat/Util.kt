@@ -22,6 +22,10 @@ object State {
     @Volatile var speakEndAt = 0L
     @Volatile var recUntil = 0L
     @Volatile var albumVersion = 0
+    @Volatile var assistMsg = ""
+    @Volatile var assistUntil = 0L
+    @Volatile var assistStatus = "o'chiq"
+    @Volatile var openPult = false
     @Volatile var fxPreview = ""
     @Volatile var fxPreviewUntil = 0L
     @Volatile var babyStatus = ""
@@ -114,6 +118,19 @@ object Uz {
     }
 
     const val VALUE_TIME = "Iltimos, vaqtni qadrlang."
+
+    // Ovozli yordamchi
+    const val LABBAY = "Labbay?"
+    const val XOP = "Xo'p."
+    const val NOT_UNDERSTOOD = "Tushunmadim. Qaytadan ayting."
+    const val TV_OFF = "Televizor ulanmagan."
+    const val VOL_A = "Hozir ovoz "
+    const val VOL_UP_B = "da. Qanchaga ko'taray?"
+    const val VOL_DOWN_B = "da. Qanchaga kamaytiray?"
+    const val VOL_UP_Q = "Qanchaga ko'taray?"
+    const val VOL_DOWN_Q = "Qanchaga kamaytiray?"
+    fun volUpAsk(n: Int): String = if (n < 0) VOL_UP_Q else VOL_A + num(n) + VOL_UP_B
+    fun volDownAsk(n: Int): String = if (n < 0) VOL_DOWN_Q else VOL_A + num(n) + VOL_DOWN_B
 
     // Juma va muborak kunlar
     const val JUMA = "Juma muborak!"

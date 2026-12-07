@@ -28,8 +28,6 @@ class BabyMonitor(ctx: Context, private val onAlert: (File?) -> Unit) {
     private val prefs = Prefs(app)
     private val main = Handler(Looper.getMainLooper())
     @Volatile private var running = false
-    @Volatile private var paused = false
-    private var thread: Thread? = null
     private val rate = 16000
 
     fun hasPermission(): Boolean = Build.VERSION.SDK_INT < 23 ||
@@ -40,8 +38,14 @@ class BabyMonitor(ctx: Context, private val onAlert: (File?) -> Unit) {
     }
 
     /** Kamera video yozayotganda mikrofonni bo'shatish */
-    fun pause() { paused = true }
-    fun resume() { paused = false }
+    fun pause() { MicHub.paused = true }
+    fun resume() { MicHub.paused = false }
+
+    private var lastAlert = 0L
+    private var loudMs = 0L
+    private var clip: ShortArray? = null
+    private var clipGot = 0
+    private val listener: (ShortArray, Int) -> Unit = { f, n -> onFrame(f, n) }
 
     private fun start() {
         if (running) return
@@ -50,85 +54,57 @@ class BabyMonitor(ctx: Context, private val onAlert: (File?) -> Unit) {
             return
         }
         running = true
-        val t = Thread { loop() }
-        thread = t
-        t.start()
+        loudMs = 0
+        clip = null
+        MicHub.add(listener)
+        State.babyStatus = "tinglayapti"
     }
 
     fun stop() {
+        if (running) MicHub.remove(listener)
         running = false
         State.babyStatus = "o'chiq"
     }
 
-    private fun loop() {
-        var rec: AudioRecord? = null
-        var lastAlert = 0L
-        var loudMs = 0L
-        try {
-            val minBuf = AudioRecord.getMinBufferSize(rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
-            val frame = ShortArray(rate / 10) // 100 ms
-            while (running) {
-                if (paused) {
-                    try { rec?.stop() } catch (e: Exception) { }
-                    try { rec?.release() } catch (e: Exception) { }
-                    rec = null
-                    State.babyStatus = "to'xtatilgan (video yozilmoqda)"
-                    Thread.sleep(500)
-                    continue
-                }
-                if (rec == null) {
-                    @Suppress("MissingPermission")
-                    val r = AudioRecord(MediaRecorder.AudioSource.MIC, rate, AudioFormat.CHANNEL_IN_MONO,
-                        AudioFormat.ENCODING_PCM_16BIT, maxOf(minBuf * 4, rate))
-                    if (r.state != AudioRecord.STATE_INITIALIZED) {
-                        r.release()
-                        State.babyStatus = "Mikrofon band yoki ishlamayapti"
-                        Thread.sleep(5000)
-                        continue
-                    }
-                    r.startRecording()
-                    rec = r
-                    State.babyStatus = "tinglayapti"
-                    loudMs = 0
-                }
-                val r = rec ?: continue
-                val n = r.read(frame, 0, frame.size)
-                if (n <= 0) continue
-                var sum = 0.0
-                for (i in 0 until n) sum += frame[i].toDouble() * frame[i]
-                val rms = sqrt(sum / n)
-                val db = if (rms > 0) 20 * log10(rms / 32768.0) else -100.0
-                val now = System.currentTimeMillis()
-                // Soatning o'zi gapirayotganda va undan keyin 3 soniya — e'tiborga olinmaydi
-                val selfSound = State.speaking || now - State.speakEndAt < 3000
-                val threshold = when (prefs.babySens) {
-                    0 -> -24.0
-                    2 -> -40.0
-                    else -> -32.0
-                }
-                if (!selfSound && db > threshold) loudMs += 100 else loudMs = maxOf(0L, loudMs - 50)
-                // 2 soniyadan ortiq baland ovoz — xabar (2 daqiqada ko'pi bilan bir marta)
-                if (loudMs >= 2000 && now - lastAlert > 120000L) {
-                    lastAlert = now
-                    loudMs = 0
-                    val pcm = ShortArray(rate * 10)
-                    var got = 0
-                    while (got < pcm.size && running && !paused) {
-                        val k = r.read(pcm, got, minOf(rate / 5, pcm.size - got))
-                        if (k <= 0) break
-                        got += k
-                    }
+    private fun onFrame(frame: ShortArray, n: Int) {
+        if (!running) return
+        State.babyStatus = MicHub.status
+        // 10 soniyalik yozuv davom etmoqda
+        val c = clip
+        if (c != null) {
+            val k = minOf(n, c.size - clipGot)
+            System.arraycopy(frame, 0, c, clipGot, k)
+            clipGot += k
+            if (clipGot >= c.size) {
+                clip = null
+                val got = clipGot
+                Thread {
                     val f = File(app.cacheDir, "chaqaloq.m4a")
-                    val ok = got > rate && encodeM4a(pcm, got, f)
+                    val ok = got > rate && encodeM4a(c, got, f)
                     main.post { onAlert(if (ok) f else null) }
-                }
+                }.start()
             }
-        } catch (e: Throwable) {
-            State.babyStatus = "xato: " + (e.message ?: "mikrofon")
-        } finally {
-            try { rec?.stop() } catch (e: Exception) { }
-            try { rec?.release() } catch (e: Exception) { }
-            if (!running) State.babyStatus = "o'chiq"
+            return
+        }
+        var sum = 0.0
+        for (i in 0 until n) sum += frame[i].toDouble() * frame[i]
+        val rms = sqrt(sum / n)
+        val db = if (rms > 0) 20 * log10(rms / 32768.0) else -100.0
+        val now = System.currentTimeMillis()
+        // Soatning o'zi gapirayotganda va undan keyin 3 soniya — e'tiborga olinmaydi
+        val selfSound = State.speaking || now - State.speakEndAt < 3000
+        val threshold = when (prefs.babySens) {
+            0 -> -24.0
+            2 -> -40.0
+            else -> -32.0
+        }
+        if (!selfSound && db > threshold) loudMs += 100 else loudMs = maxOf(0L, loudMs - 50)
+        // 2 soniyadan ortiq baland ovoz — xabar (2 daqiqada ko'pi bilan bir marta)
+        if (loudMs >= 2000 && now - lastAlert > 120000L) {
+            lastAlert = now
+            loudMs = 0
+            clip = ShortArray(rate * 10)
+            clipGot = 0
         }
     }
 
