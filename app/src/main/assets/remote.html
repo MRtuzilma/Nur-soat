@@ -164,6 +164,21 @@ details.card .body{padding:0 20px 14px}
     </div>
   </details>
   <details class="card">
+    <summary><span class="ic">📺</span><span class="tt"><b>Televizor pulti</b><small>Android TV · «Tivi» yordamchi</small></span><span class="ar">›</span></summary>
+    <div class="body">
+    <div class="row" id="tvSt">—</div>
+    <div class="flex"><button class="btn" onclick="act('tv:26')">⏻</button><button class="btn" onclick="act('tv:4')">↩ Orqaga</button><button class="btn" onclick="act('tv:3')">⌂ Uy</button><button class="btn" onclick="act('tv:82')">☰</button></div>
+    <div class="flex"><button class="btn" onclick="act('tv:19')">▲</button></div>
+    <div class="flex"><button class="btn" onclick="act('tv:21')">◀</button><button class="btn" onclick="act('tv:23')">OK</button><button class="btn" onclick="act('tv:22')">▶</button></div>
+    <div class="flex"><button class="btn" onclick="act('tv:20')">▼</button></div>
+    <div class="flex"><button class="btn" onclick="act('tv:24')">🔊 +</button><button class="btn" onclick="act('tv:25')">🔉 −</button><button class="btn" onclick="act('tv:164')">🔇</button></div>
+    <div class="flex"><button class="btn" onclick="act('tv:166')">Kanal +</button><button class="btn" onclick="act('tv:167')">Kanal −</button><button class="btn" onclick="act('tvyt')">▶ YouTube</button></div>
+    <div class="row">«Tivi» ovozli yordamchi <label class="sw"><input type="checkbox" data-k="assistOn"><span></span></label></div>
+    <div class="row">Jimlik soatlarida o'chiq <label class="sw"><input type="checkbox" data-k="assistQuiet"><span></span></label></div>
+    <div class="note">Televizorni birinchi marta ulash soat ekranidagi pult belgisi orqali qilinadi.</div>
+    </div>
+  </details>
+  <details class="card">
     <summary><span class="ic">⭐</span><span class="tt"><b>Yulduzchalar</b><small>Bolalarni rag'batlantirish</small></span><span class="ar">›</span></summary>
     <div class="body">
     <div id="kids"></div>
@@ -320,6 +335,7 @@ function render(){
   });
 
   renderKids();
+  if ($("tvSt")) $("tvSt").textContent = S.tv || "—";
   var b = $("beds"); b.innerHTML = "";
   if (!S.bed || !S.bed.length) b.innerHTML = '<div class="note">Hali vaqt qo\'shilmagan</div>';
   (S.bed || []).forEach(function(m){

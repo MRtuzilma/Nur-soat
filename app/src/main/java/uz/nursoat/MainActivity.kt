@@ -64,7 +64,9 @@ class MainActivity : Activity() {
     private var camAsked = false
     private lateinit var gear: TextView
     private lateinit var appsBtn: TextView
-    private lateinit var fp: FingerprintView
+    private lateinit var fp: RemoteIconView
+    private var pult: PultPanel? = null
+    private lateinit var assistTv: TextView
     private lateinit var recTv: TextView
     private lateinit var ipTv: TextView
     private lateinit var pray: LinearLayout
@@ -335,28 +337,26 @@ class MainActivity : Activity() {
             setMargins(dp(12), dp(12), dp(16), dp(14))
         })
 
-        // Chap pastda barmoq izi tugmasi: 15 soniyalik video Telegram'ga
-        fp = FingerprintView(this)
-        fp.alpha = 0.8f
+        // Chap pastda pult belgisi: bosilsa televizor pulti ochiladi
+        fp = RemoteIconView(this)
+        fp.alpha = 0.85f
         fp.setOnClickListener {
-            if (prefs.tgOwner == 0L || prefs.tgToken.isEmpty()) {
-                android.widget.Toast.makeText(this, "Telegram ulanmagan (Sozlamalar → Telegram)", android.widget.Toast.LENGTH_LONG).show()
-            } else if (State.recUntil <= System.currentTimeMillis()) {
-                fp.animate().scaleX(0.85f).scaleY(0.85f).setDuration(120L).withEndAction {
-                    fp.animate().scaleX(1f).scaleY(1f).setDuration(160L).start()
-                }.start()
-                val i = Intent(this, ClockService::class.java)
-                i.setAction(ClockService.ACT_DO)
-                i.putExtra("a", "fpvideo")
-                try {
-                    if (Build.VERSION.SDK_INT >= 26) startForegroundService(i) else startService(i)
-                } catch (e: Exception) { }
-                android.widget.Toast.makeText(this, "\uD83C\uDFA5 15 soniya video yozilmoqda — keyin Telegram'ga yuboriladi", android.widget.Toast.LENGTH_LONG).show()
-            }
+            fp.animate().scaleX(0.85f).scaleY(0.85f).setDuration(110L).withEndAction {
+                fp.animate().scaleX(1f).scaleY(1f).setDuration(150L).start()
+            }.start()
+            showPult()
         }
-        root.addView(fp, FrameLayout.LayoutParams(dp(64), dp(64), Gravity.BOTTOM or Gravity.START).apply {
+        root.addView(fp, FrameLayout.LayoutParams(dp(72), dp(72), Gravity.BOTTOM or Gravity.START).apply {
             setMargins(dp(14), dp(10), dp(10), dp(12))
         })
+        // Ovozli yordamchi holati (tepada o'rtada)
+        assistTv = tv(18f, 0xFFFFFFFF.toInt(), "sans-serif-medium")
+        assistTv.setPadding(dp(18), dp(8), dp(18), dp(8))
+        assistTv.visibility = View.GONE
+        root.addView(assistTv, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply {
+            topMargin = dp(14)
+        })
+
         recTv = tv(16f, 0xFFFF5A5A.toInt(), "sans-serif-medium")
         recTv.visibility = View.GONE
         root.addView(recTv, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.BOTTOM or Gravity.START).apply {
@@ -554,6 +554,11 @@ class MainActivity : Activity() {
         accent = Util.color(prefs.colorIndex)
         clock.glowColor = accent
         fp.color = Util.mix(accent, 0xFFFFFFFF.toInt(), 0.2f)
+        assistTv.background = GradientDrawable().apply {
+            cornerRadius = dp(22).toFloat()
+            setColor(0xDD14171E.toInt())
+            setStroke(dp(1), Util.withAlpha(accent, 0x99))
+        }
         clock.showSeconds = prefs.showSeconds
         dateTv.setTextColor(Util.mix(accent, 0xFFFFFFFF.toInt(), 0.25f))
         val dmx = resources.displayMetrics
@@ -715,6 +720,20 @@ class MainActivity : Activity() {
 
         val cv = if (State.camActive) View.VISIBLE else View.GONE
         if (camTv.visibility != cv) camTv.visibility = cv
+        val am = State.assistMsg
+        if (am.isNotEmpty() && State.assistUntil > now) {
+            if (assistTv.text.toString() != am) assistTv.text = am
+            if (assistTv.visibility != View.VISIBLE) {
+                assistTv.visibility = View.VISIBLE
+                assistTv.bringToFront()
+            }
+        } else if (assistTv.visibility != View.GONE) {
+            assistTv.visibility = View.GONE
+        }
+        if (State.openPult) {
+            State.openPult = false
+            showPult()
+        }
         val left = (State.recUntil - now) / 1000
         if (left > 0) {
             recTv.text = "\u25CF Video yozilmoqda " + minOf(left, 15L)
@@ -722,6 +741,33 @@ class MainActivity : Activity() {
         } else if (recTv.visibility != View.GONE) {
             recTv.visibility = View.GONE
         }
+    }
+
+    // ---------------- Televizor pulti ----------------
+
+    private fun showPult() {
+        if (pult != null) return
+        val p = PultPanel(this, Util.mix(accent, 0xFFFFFFFF.toInt(), 0.15f)) { hidePult() }
+        pult = p
+        p.alpha = 0f
+        root.addView(p, FrameLayout.LayoutParams(MATCH, MATCH))
+        p.animate().alpha(1f).setDuration(200L).start()
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        if (pult != null) {
+            hidePult()
+            return
+        }
+        @Suppress("DEPRECATION")
+        super.onBackPressed()
+    }
+
+    private fun hidePult() {
+        val p = pult ?: return
+        pult = null
+        p.animate().alpha(0f).setDuration(180L).withEndAction { root.removeView(p) }.start()
     }
 
     // ---------------- Jonli fon va bezaklar ----------------

@@ -61,8 +61,10 @@ class ClockService : Service() {
     override fun onCreate() {
         super.onCreate()
         prefs = Prefs(this)
-        startForeground(NOTIF_ID, buildNotif("Soat ishlayapti"))
+        startFg()
         speaker = Speaker(this)
+        Tv.init(this)
+        Tv.start()
         loadCachedWeather()
         val sticky = registerReceiver(batteryRx, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
         if (sticky != null) onBattery(sticky)
@@ -72,6 +74,7 @@ class ClockService : Service() {
         try { prayerTimes(Calendar.getInstance()) } catch (e: Exception) { }
         updateTelegram()
         updateBaby()
+        updateAssist()
         if (prefs.usdOn) refreshUsd()
     }
 
@@ -96,6 +99,11 @@ class ClockService : Service() {
             return
         }
         if (a.startsWith("kidadd:")) { addKid(a.substring(7)); return }
+        if (a.startsWith("tv:")) {
+            val k = a.substring(3).toIntOrNull()
+            if (k != null && k in 1..300) Tv.key(k)
+            return
+        }
         if (a.startsWith("kiddel:")) { delKid(a.substring(7)); return }
         if (a.startsWith("fx:")) {
             State.fxPreview = a.substring(3)
@@ -104,6 +112,8 @@ class ClockService : Service() {
         }
         when (a) {
             "albumclear" -> Album.clear(this)
+            "tvyt" -> Tv.openLink("https://www.youtube.com")
+            "tvforget" -> Tv.forget()
             "weekwin" -> announceWeek(false)
             "juma" -> {
                 val t = listOf(Uz.hourPhrase(8), Uz.JUMA)
@@ -137,6 +147,9 @@ class ClockService : Service() {
                 speaker?.announce(listOf(Uz.CHARGER_OFF), true)
             }
             "reload" -> {
+                startFg()
+                updateAssist()
+                Tv.start()
                 updateBaby()
                 evaluateBattery()
                 updateTelegram()
@@ -163,6 +176,9 @@ class ClockService : Service() {
                 testWeather()
             }
             ACT_RELOAD -> {
+                startFg()
+                updateAssist()
+                Tv.start()
                 updateBaby()
                 updateRemote()
                 updateTelegram()
@@ -184,6 +200,8 @@ class ClockService : Service() {
         remote?.stop()
         tg?.stop()
         baby?.stop()
+        assist?.shutdown()
+        Tv.stop()
         cam?.shutdown()
         super.onDestroy()
     }
@@ -227,6 +245,8 @@ class ClockService : Service() {
         // Jimlik: bolalar uxlash vaqtidan ertalab soat 6:00 gacha (sozlasa bo'ladi)
         val qStart = if (prefs.quietFromBed) (beds.minOrNull() ?: prefs.quietStart) else prefs.quietStart
         val quiet = prefs.quietOn && Util.inRange(nowMin, qStart, prefs.quietEnd)
+        lastQuiet = quiet
+        updateAssist()
 
         // Ertalabki uyg'otish (bayram/tug'ilgan kun tabrigi bilan birga)
         if (prefs.wakeOn && nowMin == prefs.wakeTime) {
@@ -726,6 +746,50 @@ class ClockService : Service() {
         }.start()
     }
 
+    // ---------------- Televizor va ovozli yordamchi ----------------
+
+    private var lastQuiet = false
+    private var assist: Assistant? = null
+
+    private fun micGranted(): Boolean = Build.VERSION.SDK_INT < 23 ||
+        checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED
+
+    /** Foreground xizmat: mikrofon ruxsati bo'lsa — mikrofon turi bilan */
+    private fun startFg() {
+        val n = buildNotif("Soat ishlayapti")
+        try {
+            if (Build.VERSION.SDK_INT >= 34) {
+                var t = android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+                if (micGranted() && (prefs.assistOn || prefs.babyOn)) t = t or android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
+                startForeground(NOTIF_ID, n, t)
+            } else if (Build.VERSION.SDK_INT >= 30) {
+                var t = 0
+                if (micGranted() && (prefs.assistOn || prefs.babyOn)) t = android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
+                if (t != 0) startForeground(NOTIF_ID, n, t) else startForeground(NOTIF_ID, n)
+            } else {
+                startForeground(NOTIF_ID, n)
+            }
+        } catch (e: Exception) {
+            try { startForeground(NOTIF_ID, n) } catch (x: Exception) { }
+        }
+    }
+
+    private fun updateAssist() {
+        val want = prefs.assistOn && micGranted() && !(prefs.assistQuiet && lastQuiet)
+        var a = assist
+        if (want) {
+            if (a == null) {
+                a = Assistant(this) { texts -> speaker?.announce(texts, true) }
+                assist = a
+            }
+            a.setOn(true)
+        } else {
+            a?.setOn(false)
+            if (prefs.assistOn && !micGranted()) State.assistStatus = "Mikrofon ruxsati berilmagan"
+            else if (prefs.assistOn) State.assistStatus = "jimlik soatlarida o'chiq"
+        }
+    }
+
     // ---------------- Barmoq izi tugmasi: 15 soniyalik video ----------------
 
     private var fpBusy = false
@@ -741,14 +805,14 @@ class ClockService : Service() {
         fpBusy = true
         State.recUntil = System.currentTimeMillis() + 17000L
         bot.send(owner, "\uD83C\uDFA5 Barmoq izi bosildi — 15 soniyalik video yozilmoqda…")
-        baby?.pause()
+        MicHub.paused = true
         // Mikrofon chaqaloq monitoridan bo'shashi uchun biroz kutamiz
         h.postDelayed({
             camera().recordVideo(15, true) { f, err ->
                 h.post {
                     fpBusy = false
                     State.recUntil = 0L
-                    baby?.resume()
+                    MicHub.paused = false
                     if (f != null) bot.sendFile(owner, "sendVideo", "video", "soat_video.mp4", "video/mp4", f.readBytes(),
                         "\uD83D\uDCF9 Soatdan video xabar · " + nowHm())
                     else bot.send(owner, "\u26A0\uFE0F Video yozilmadi: " + err)
@@ -1032,9 +1096,9 @@ class ClockService : Service() {
             }
             low.startsWith("/video") || low.contains("video") -> {
                 bot.send(chat, "\uD83C\uDFA5 10 soniyalik video yozilmoqda…")
-                baby?.pause()
+                MicHub.paused = true
                 camera().recordVideo(10, true) { f, err ->
-                    h.post { baby?.resume() }
+                    h.post { MicHub.paused = false }
                     if (f != null) bot.sendFile(chat, "sendVideo", "video", "uy.mp4", "video/mp4", f.readBytes(), "\uD83C\uDFE0 Uy · " + nowHm())
                     else bot.send(chat, "\u26A0\uFE0F Video: " + err)
                 }

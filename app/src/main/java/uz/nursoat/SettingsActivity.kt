@@ -40,6 +40,8 @@ class SettingsActivity : Activity() {
     private lateinit var remBox: LinearLayout
     private lateinit var kidBox: LinearLayout
     private var albumTv: TextView? = null
+    private var tvTv: TextView? = null
+    private var asTv: TextView? = null
     private lateinit var bdayBox: LinearLayout
     private lateinit var tempNow: TextView
     private lateinit var voiceTv: TextView
@@ -74,6 +76,8 @@ class SettingsActivity : Activity() {
                 (if (State.camError.isNotEmpty()) "\nKamera: " + State.camError else "")
             voiceTv.text = "Ovoz: Madina (ilova ichida, internet kerak emas)"
             hijriTv?.text = "Bugun hijriy: " + Hijri.text(Hijri.of(java.util.Calendar.getInstance(), prefs.hijriAdj))
+            tvTv?.text = if (Tv.paired) "Televizor: " + Tv.tvName + " · " + Tv.status else "Televizor ulanmagan"
+            asTv?.text = "Yordamchi: " + (if (prefs.assistOn) State.assistStatus else "o'chiq")
             albumTv?.text = "Albomda " + Album.count(this@SettingsActivity) + " ta surat"
             babyTv?.text = "Holat: " + (if (prefs.babyOn) State.babyStatus.ifEmpty { "ishga tushmoqda…" } else "o'chiq")
             h.postDelayed(this, 1000L)
@@ -594,6 +598,35 @@ class SettingsActivity : Activity() {
             Album.clear(this)
             albumTv?.text = "Albomda 0 ta surat"
         }
+
+        // ---------- Televizor va ovozli yordamchi ----------
+        Tv.init(this)
+        val tvb = section("\uD83D\uDCFA", "Televizor pulti va «Tivi» yordamchi", "Android TV'ni Wi-Fi orqali boshqarish")
+        tvTv = tv(15f, Neu.TEXT)
+        tvb.addView(tvTv, lp(MATCH, WRAP).apply { topMargin = dp(6); bottomMargin = dp(6) })
+        button(tvb, "\uD83D\uDCFA  Pultni ochish / televizorni ulash") {
+            State.openPult = true
+            finish()
+        }
+        note(tvb, "Soat ekranining chap pastidagi pult belgisini bosing. Birinchi marta: «Televizorni qidirish» → televizoringizni tanlang → televizor ekranida chiqqan 6 belgili kodni kiriting.")
+        subTitle(tvb, "Ovozli yordamchi")
+        switchRow(tvb, "«Tivi» deb chaqirilganda «Labbay» desin", prefs.assistOn) { on ->
+            prefs.assistOn = on
+            if (on && Build.VERSION.SDK_INT >= 23 &&
+                checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED
+            ) requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 9)
+            reload()
+        }
+        switchRow(tvb, "Jimlik (uxlash) soatlarida yordamchi o'chiq", prefs.assistQuiet) { prefs.assistQuiet = it; reload() }
+        asTv = tv(14f, Neu.MUTED)
+        tvb.addView(asTv, lp(MATCH, WRAP))
+        note(tvb, "Buyruqlar («Tivi» deng, «Labbay» degach ayting):\n" +
+            "• Kanalni oldinga / orqaga o'tkaz\n" +
+            "• YouTube'ni oldinga / orqaga o'tkaz (keyingi / oldingi video)\n" +
+            "• YouTube'ni och · Televizorni ko'rsat · Bosh ekranga qayt\n" +
+            "• Ovozni balandlat / kamaytir → «Qanchaga?» → masalan «Ellik»\n" +
+            "Birinchi yoqilganda o'zbekcha nutq modeli (51 MB) bir marta yuklab olinadi. Nutq telefonning o'zida, internetsiz taniladi.")
+        button(tvb, "Televizorni uzish (boshqa televizor ulash uchun)") { remoteAct("tvforget") }
 
         // ---------- 7. Telegram va kamera ----------
         val tgb = section("\uD83D\uDCF1", "Telegram va kamera", "Internet orqali boshqarish")
