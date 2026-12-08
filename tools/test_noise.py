@@ -29,8 +29,8 @@ synth_retry(BG, "ru-RU-DmitryNeural", "/tmp/bg.mp3")
 ff("-i", "/tmp/bg.mp3", "-ar", "16000", "-ac", "1", "/tmp/bg.wav")
 model = vosk.Model(sys.argv[1])
 
-def run(wav):
-    rec = vosk.KaldiRecognizer(model, 16000, json.dumps(WORDS))
+def run(wav, free=False):
+    rec = vosk.KaldiRecognizer(model, 16000) if free else vosk.KaldiRecognizer(model, 16000, json.dumps(WORDS))
     wf = wave.open(wav, "rb")
     out, last, change, start, n, t = [], "", 0, 0, 0, 0.0
     while True:
@@ -56,6 +56,8 @@ def run(wav):
             out.append(("jonli", round(t, 1), tk)); rec.Reset(); last, change, start = "", 0, 0
     return out
 
+ff("-i", "/tmp/bg.wav", "-filter:a", "volume=0.32", "-ar", "16000", "-ac", "1", "/tmp/bgq.wav")
+print("FON (faqat televizor):", "tor:", run("/tmp/bgq.wav"), " erkin:", run("/tmp/bgq.wav", True))
 for voice in ("uz-UZ-MadinaNeural", "uz-UZ-SardorNeural"):
     print("=====", voice)
     for i, p in enumerate(PHRASES):
@@ -65,4 +67,5 @@ for voice in ("uz-UZ-MadinaNeural", "uz-UZ-SardorNeural"):
         ff("-i", "/tmp/bg.wav", "-i", f"/tmp/p{i}.wav", "-filter_complex",
            "[0]volume=0.32,atrim=0:9[b];[1]adelay=1500,apad=pad_dur=3[v];[b][v]amix=inputs=2:duration=shortest:normalize=0",
            "-ar", "16000", "-ac", "1", f"/tmp/m{i}.wav")
-        print(f"{p!r:38} -> {run(f'/tmp/m{i}.wav')}")
+        print(f"{p!r:38} -> ERKIN {run(f'/tmp/m{i}.wav', True)}")
+        print(f"{'':38}    TOZA  {run(f'/tmp/p{i}.wav', True)}")
