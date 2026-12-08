@@ -7,7 +7,7 @@ WORDS = re.findall(r'"([^"]+)"', re.search(r"val WORDS = listOf\((.*?)\n        
 
 BG = ("Сегодня в столице прошла пресс-конференция, на которой обсуждались вопросы экономики и развития регионов. "
       "Эксперты отметили рост производства и увеличение экспорта. Погода в ближайшие дни будет переменчивой, ожидаются осадки.")
-PHRASES = ["Hey TV", "Hey televizor", "TV", "Hey TV, kanalni oldinga o'tkaz", "Televizor, ovozni balandlat",
+PHRASES = ["Hey TV", "Hey televizor", "TV", "Hey, TV", "Televizor", "Hey TV, kanalni oldinga o'tkaz", "Televizor, ovozni balandlat",
            "Hey TV, YouTubeni orqaga o'tkaz", "Ellik", "Bosh ekranga qayt"]
 
 async def synth1(text, voice, path):
@@ -29,8 +29,13 @@ synth_retry(BG, "ru-RU-DmitryNeural", "/tmp/bg.mp3")
 ff("-i", "/tmp/bg.mp3", "-ar", "16000", "-ac", "1", "/tmp/bg.wav")
 model = vosk.Model(sys.argv[1])
 
-def run(wav, free=False):
-    rec = vosk.KaldiRecognizer(model, 16000) if free else vosk.KaldiRecognizer(model, 16000, json.dumps(WORDS))
+DIS = json.load(open("tools/distract.json", encoding="utf-8"))
+
+def run(wav, free=False, dis=False):
+    if free:
+        rec = vosk.KaldiRecognizer(model, 16000)
+    else:
+        rec = vosk.KaldiRecognizer(model, 16000, json.dumps(WORDS + (DIS if dis else [])))
     wf = wave.open(wav, "rb")
     out, last, change, start, n, t = [], "", 0, 0, 0, 0.0
     while True:
@@ -39,7 +44,8 @@ def run(wav, free=False):
             break
         t += 0.1
         if rec.AcceptWaveform(d):
-            tk = [x for x in json.loads(rec.Result()).get("text", "").split() if x != "[unk]"]
+            tk = [("·" if x == "[unk]" else x) for x in json.loads(rec.Result()).get("text", "").split()]
+            tk = tk if any(x != "·" for x in tk) else []
             if tk: out.append(("final", round(t, 1), tk))
             last, change, start = "", 0, 0
             continue
@@ -57,7 +63,7 @@ def run(wav, free=False):
     return out
 
 ff("-i", "/tmp/bg.wav", "-filter:a", "volume=0.32", "-ar", "16000", "-ac", "1", "/tmp/bgq.wav")
-print("FON (faqat televizor):", "tor:", run("/tmp/bgq.wav"), " erkin:", run("/tmp/bgq.wav", True))
+print("FON (faqat televizor): tor:", run("/tmp/bgq.wav"), " chalg'ituvchili:", run("/tmp/bgq.wav", dis=True))
 for voice in ("uz-UZ-MadinaNeural", "uz-UZ-SardorNeural"):
     print("=====", voice)
     for i, p in enumerate(PHRASES):
@@ -67,5 +73,5 @@ for voice in ("uz-UZ-MadinaNeural", "uz-UZ-SardorNeural"):
         ff("-i", "/tmp/bg.wav", "-i", f"/tmp/p{i}.wav", "-filter_complex",
            "[0]volume=0.32,atrim=0:9[b];[1]adelay=1500,apad=pad_dur=3[v];[b][v]amix=inputs=2:duration=shortest:normalize=0",
            "-ar", "16000", "-ac", "1", f"/tmp/m{i}.wav")
-        print(f"{p!r:38} -> ERKIN {run(f'/tmp/m{i}.wav', True)}")
-        print(f"{'':38}    TOZA  {run(f'/tmp/p{i}.wav', True)}")
+        print(f"{p!r:38} -> SHOVQIN {run(f'/tmp/m{i}.wav', dis=True)}")
+        print(f"{'':38}    TOZA    {run(f'/tmp/p{i}.wav', dis=True)}")
