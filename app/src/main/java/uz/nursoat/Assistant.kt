@@ -65,6 +65,29 @@ class Assistant(ctx: Context, private val say: (List<String>) -> Unit) {
             "[unk]"
         )
 
+        /** Chalg'ituvchi oddiy so'zlar: televizordagi gap shularga «tushadi» va chaqiruv deb tanilmaydi */
+        val DISTRACT = listOf(
+            "agar", "aka", "albatta", "ammo", "aytdi", "aytish", "balki", "bank", "berdi", "berish",
+            "bilan", "bir", "birinchi", "biz", "bo'ldi", "bo'lish", "bo'lsin", "bo'yicha", "bobo", "bola",
+            "bor", "boshlash", "bozor", "bu", "bug'doy", "bugun", "bugungi", "choy", "chunki", "dastur",
+            "davlat", "davom", "dedi", "deydi", "do'kon", "dollar", "dunyo", "edi", "ekin", "ekspert",
+            "eksport", "emas", "endi", "eng", "ertaga", "esdalik", "eski", "fermer", "film", "futbol",
+            "go'sht", "gullab", "ha", "ham", "hamma", "haqida", "har", "havo", "hosil", "hozir",
+            "hukumat", "ikkinchi", "iltimos", "import", "iqtisodiyot", "ish", "ishlash", "issiq", "iyul", "juda",
+            "kam", "katta", "kecha", "kechagi", "kechirasiz", "keldi", "kelish", "kerak", "ketdi", "ketish",
+            "keyin", "kichik", "kim", "kino", "ko'p", "ko'rdi", "ko'rish", "kompaniya", "konferensiya", "kun",
+            "lekin", "loyiha", "lozim", "maktab", "mamlakat", "mana", "markaz", "masala", "mashina", "mayli",
+            "men", "muammo", "mumkin", "musiqa", "narx", "natija", "necha", "nega", "nima", "non",
+            "o'qish", "o'sha", "o'tirdi", "odam", "oktabr", "oldi", "oldin", "olish", "ona", "opa",
+            "orqali", "osh", "ota", "oy", "paxta", "press", "prezident", "pul", "qachon", "qanday",
+            "qayerda", "qildi", "qilib", "qilish", "qishloq", "qor", "quyosh", "rahmat", "rasmiy", "reklama",
+            "respublika", "salom", "savdo", "sen", "serial", "sevgi", "sevi", "shahar", "shart", "shu",
+            "shunday", "singil", "siz", "so'm", "soat", "sovuq", "sport", "suv", "tadbir", "tashkilot",
+            "tergov", "tuman", "turibdi", "u", "uchun", "uka", "ular", "unday", "universitet", "uy",
+            "va", "vaqt", "vazir", "viloyat", "xabar", "xalq", "xayr", "xo'jalik", "yakun", "yangi",
+            "yangilik", "yaxshi", "yer", "yig'ilish", "yil", "yo'l", "yo'q", "yomg'ir", "yozish", "yuribdi"
+        )
+
         private val NUM = mapOf(
             "nol" to 0, "bir" to 1, "ikki" to 2, "uch" to 3, "to'rt" to 4, "besh" to 5, "olti" to 6, "yetti" to 7,
             "sakkiz" to 8, "to'qqiz" to 9, "o'n" to 10, "yigirma" to 20, "o'ttiz" to 30, "qirq" to 40, "ellik" to 50,
@@ -124,7 +147,7 @@ class Assistant(ctx: Context, private val say: (List<String>) -> Unit) {
                 State.assistStatus = "Nutq modeli ochilmoqda…"
                 try { LibVosk.setLogLevel(LogLevel.WARNINGS) } catch (e: Throwable) { }
                 val m = Model(modelDir().absolutePath)
-                val r = Recognizer(m, MicHub.RATE.toFloat(), JSONArray(WORDS).toString())
+                val r = Recognizer(m, MicHub.RATE.toFloat(), JSONArray(WORDS + DISTRACT.filter { !WORDS.contains(it) }).toString())
                 r.setWords(true)
                 model = m
                 rec = r

@@ -7,7 +7,7 @@ WORDS = re.findall(r'"([^"]+)"', re.search(r"val WORDS = listOf\((.*?)\n        
 
 BG = ("Сегодня в столице прошла пресс-конференция, на которой обсуждались вопросы экономики и развития регионов. "
       "Эксперты отметили рост производства и увеличение экспорта. Погода в ближайшие дни будет переменчивой, ожидаются осадки.")
-PHRASES = ["Hey TV", "Hey televizor", "TV", "Hey, TV", "Televizor", "Hey TV, kanalni oldinga o'tkaz", "Televizor, ovozni balandlat",
+PHRASES = ["TV", "Tivi", "Hey TV", "Televizor", "Hey TV, kanalni oldinga o'tkaz", "Televizor, ovozni balandlat",
            "Hey TV, YouTubeni orqaga o'tkaz", "Ellik", "Bosh ekranga qayt"]
 
 async def synth1(text, voice, path):
@@ -29,7 +29,7 @@ synth_retry(BG, "ru-RU-DmitryNeural", "/tmp/bg.mp3")
 ff("-i", "/tmp/bg.mp3", "-ar", "16000", "-ac", "1", "/tmp/bg.wav")
 model = vosk.Model(sys.argv[1])
 
-DIS = json.load(open("tools/distract.json", encoding="utf-8"))
+DIS = re.findall(r'"([^"]+)"', re.search(r"val DISTRACT = listOf\((.*?)\n        \)", src, re.S).group(1))
 
 def run(wav, free=False, dis=False):
     if free:
