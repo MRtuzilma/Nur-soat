@@ -575,7 +575,7 @@ class PultPanel(private val ctx: Context, private val accent: Int, private val o
             dpad = d.toInt()
         } else {
             dpad = min(screenW * 0.68f, 300f).toInt()
-            bs = min(80f, (screenW - 60f) / 6.2f, (screenW - 90f) / 3.6f).toInt()
+            bs = min(min(80f, (screenW - 60f) / 6.2f), (screenW - 90f) / 3.6f).toInt()
         }
         val ms = (bs * 0.72f).toInt()
         val rockW = (bs * 0.95f).toInt()
