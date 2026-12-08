@@ -157,6 +157,7 @@ class Speaker(ctx: Context) : TextToSpeech.OnInitListener {
         if (prefs.volume <= 0) return
         stop()
         State.speaking = true
+        State.speakStartAt = System.currentTimeMillis()
         val my = ++gen
         setVolume()
         val delay = if (chime) Chime.play() else 0L
@@ -167,6 +168,7 @@ class Speaker(ctx: Context) : TextToSpeech.OnInitListener {
     fun playFile(f: java.io.File, onEnd0: (Boolean) -> Unit) {
         stop()
         State.speaking = true
+        State.speakStartAt = System.currentTimeMillis()
         val onEnd: (Boolean) -> Unit = { ok ->
             speakingDone()
             onEnd0(ok)

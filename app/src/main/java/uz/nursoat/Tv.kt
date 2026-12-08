@@ -148,6 +148,8 @@ object Tv {
     const val KEY_NEXT = 87
     const val KEY_PREV = 88
     const val KEY_PLAY_PAUSE = 85
+    const val KEY_REWIND = 89
+    const val KEY_FFWD = 90
 
     private const val FEATURES = 1 or 2 or 32 or 64 or 512 // ping, key, power, volume, app link
 

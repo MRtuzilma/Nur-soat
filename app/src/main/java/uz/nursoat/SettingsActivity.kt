@@ -610,7 +610,7 @@ class SettingsActivity : Activity() {
         }
         note(tvb, "Soat ekranining chap pastidagi pult belgisini bosing. Birinchi marta: «Televizorni qidirish» → televizoringizni tanlang → televizor ekranida chiqqan 6 belgili kodni kiriting.")
         subTitle(tvb, "Ovozli yordamchi")
-        switchRow(tvb, "«Tivi» deb chaqirilganda «Labbay» desin", prefs.assistOn) { on ->
+        switchRow(tvb, "«Hey TV», «TV» yoki «Televizor» deganda «Labbay» desin", prefs.assistOn) { on ->
             prefs.assistOn = on
             if (on && Build.VERSION.SDK_INT >= 23 &&
                 checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED
@@ -620,7 +620,7 @@ class SettingsActivity : Activity() {
         switchRow(tvb, "Jimlik (uxlash) soatlarida yordamchi o'chiq", prefs.assistQuiet) { prefs.assistQuiet = it; reload() }
         asTv = tv(14f, Neu.MUTED)
         tvb.addView(asTv, lp(MATCH, WRAP))
-        note(tvb, "Buyruqlar («Tivi» deng, «Labbay» degach ayting):\n" +
+        note(tvb, "Buyruqlar («Hey TV» deng, «Labbay» degach ayting):\n" +
             "• Kanalni oldinga / orqaga o'tkaz\n" +
             "• YouTube'ni oldinga / orqaga o'tkaz (keyingi / oldingi video)\n" +
             "• YouTube'ni och · Televizorni ko'rsat · Bosh ekranga qayt\n" +

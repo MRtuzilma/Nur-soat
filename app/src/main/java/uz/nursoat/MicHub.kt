@@ -47,9 +47,14 @@ object MicHub {
                     continue
                 }
                 if (rec == null) {
-                    @Suppress("MissingPermission")
-                    val r = AudioRecord(MediaRecorder.AudioSource.MIC, RATE, AudioFormat.CHANNEL_IN_MONO,
+                    // Nutqni tanish uchun moslashtirilgan manba, bo'lmasa oddiy mikrofon
+                    var r = AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, RATE, AudioFormat.CHANNEL_IN_MONO,
                         AudioFormat.ENCODING_PCM_16BIT, maxOf(minBuf * 4, RATE))
+                    if (r.state != AudioRecord.STATE_INITIALIZED) {
+                        r.release()
+                        r = AudioRecord(MediaRecorder.AudioSource.MIC, RATE, AudioFormat.CHANNEL_IN_MONO,
+                            AudioFormat.ENCODING_PCM_16BIT, maxOf(minBuf * 4, RATE))
+                    }
                     if (r.state != AudioRecord.STATE_INITIALIZED) {
                         r.release()
                         status = "Mikrofon band yoki ishlamayapti"

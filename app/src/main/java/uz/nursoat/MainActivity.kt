@@ -68,6 +68,11 @@ class MainActivity : Activity() {
     private lateinit var fpVid: FingerprintView
     private var pult: PultPanel? = null
     private lateinit var assistTv: TextView
+    private lateinit var listenLayer: FrameLayout
+    private lateinit var listenView: ListenView
+    private lateinit var listenTv: TextView
+    private lateinit var listenHint: TextView
+    private lateinit var asStatusTv: TextView
     private lateinit var recTv: TextView
     private lateinit var ipTv: TextView
     private lateinit var pray: LinearLayout
@@ -381,6 +386,28 @@ class MainActivity : Activity() {
             topMargin = dp(14)
         })
 
+        // Yordamchi tinglayotganda chiqadigan animatsiya va eshitilgan gap
+        listenLayer = FrameLayout(this)
+        listenLayer.setBackgroundColor(0xCC05070C.toInt())
+        listenLayer.visibility = View.GONE
+        listenView = ListenView(this)
+        listenLayer.addView(listenView, FrameLayout.LayoutParams(MATCH, MATCH))
+        listenTv = tv(30f, 0xFFFFFFFF.toInt(), "sans-serif-light")
+        listenTv.gravity = Gravity.CENTER
+        listenTv.setPadding(dp(24), 0, dp(24), 0)
+        listenLayer.addView(listenTv, FrameLayout.LayoutParams(MATCH, WRAP, Gravity.BOTTOM).apply { bottomMargin = dp(70) })
+        listenHint = tv(15f, 0xFF8D96A8.toInt(), "sans-serif")
+        listenHint.gravity = Gravity.CENTER
+        listenHint.text = "Masalan: «Kanalni oldinga o'tkaz», «Ovozni balandlat», «YouTube'ni och»"
+        listenLayer.addView(listenHint, FrameLayout.LayoutParams(MATCH, WRAP, Gravity.BOTTOM).apply { bottomMargin = dp(30) })
+        listenLayer.setOnClickListener { State.assistListenUntil = 0L }
+        root.addView(listenLayer, FrameLayout.LayoutParams(MATCH, MATCH))
+
+        // Yordamchi ishlamasa — sababi pastda kichik yozuv bilan
+        asStatusTv = tv(13f, 0xFF8D96A8.toInt(), "sans-serif")
+        asStatusTv.visibility = View.GONE
+        root.addView(asStatusTv, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = dp(4) })
+
         recTv = tv(16f, 0xFFFF5A5A.toInt(), "sans-serif-medium")
         recTv.visibility = View.GONE
         root.addView(recTv, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.BOTTOM or Gravity.START).apply {
@@ -579,6 +606,7 @@ class MainActivity : Activity() {
         clock.glowColor = accent
         fp.color = Util.mix(accent, 0xFFFFFFFF.toInt(), 0.2f)
         fpVid.color = Util.mix(accent, 0xFFFFFFFF.toInt(), 0.2f)
+        listenView.accent = Util.mix(accent, 0xFFFFFFFF.toInt(), 0.1f)
         assistTv.background = GradientDrawable().apply {
             cornerRadius = dp(22).toFloat()
             setColor(0xDD14171E.toInt())
@@ -755,6 +783,29 @@ class MainActivity : Activity() {
         } else if (assistTv.visibility != View.GONE) {
             assistTv.visibility = View.GONE
         }
+        val listening = State.assistListenUntil > now
+        if (listening) {
+            val ht = State.assistHeard
+            val txt = if (ht.isEmpty()) "Labbay — tinglayapman…" else "«" + ht + "»"
+            if (listenTv.text.toString() != txt) listenTv.text = txt
+            if (listenLayer.visibility != View.VISIBLE) {
+                listenLayer.visibility = View.VISIBLE
+                listenLayer.alpha = 0f
+                listenLayer.animate().alpha(1f).setDuration(200L).start()
+                listenLayer.bringToFront()
+                listenView.invalidate()
+            }
+        } else if (listenLayer.visibility == View.VISIBLE && listenLayer.alpha >= 1f) {
+            listenLayer.animate().alpha(0f).setDuration(250L).withEndAction { listenLayer.visibility = View.GONE }.start()
+        }
+        val ast = State.assistStatus
+        val showSt = prefs.assistOn && !ast.startsWith("tayyor")
+        if (showSt) {
+            val t = "\uD83C\uDF99 " + ast
+            if (asStatusTv.text.toString() != t) asStatusTv.text = t
+        }
+        val sv = if (showSt) View.VISIBLE else View.GONE
+        if (asStatusTv.visibility != sv) asStatusTv.visibility = sv
         if (State.openPult) {
             State.openPult = false
             showPult()

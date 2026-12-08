@@ -148,6 +148,32 @@ class IconBtn(ctx: Context, private val icon: String, private val accent: Int) :
                 c.drawRoundRect(r, u * 0.25f, u * 0.25f, p)
                 c.drawLine(cx - u * 0.6f, cy + u * 1.3f, cx + u * 0.6f, cy + u * 1.3f, p)
             }
+            "rew", "ff" -> {
+                p.style = Paint.Style.FILL
+                val dir = if (icon == "ff") 1f else -1f
+                for (k in 0..1) {
+                    val ox = cx + dir * (k * u * 1.0f - u * 0.5f)
+                    path.reset()
+                    path.moveTo(ox - dir * u * 0.55f, cy - u * 0.8f)
+                    path.lineTo(ox + dir * u * 0.65f, cy)
+                    path.lineTo(ox - dir * u * 0.55f, cy + u * 0.8f)
+                    path.close()
+                    c.drawPath(path, p)
+                }
+            }
+            "pp" -> {
+                p.style = Paint.Style.FILL
+                path.reset()
+                path.moveTo(cx - u * 1.2f, cy - u * 0.85f)
+                path.lineTo(cx - u * 0.05f, cy)
+                path.lineTo(cx - u * 1.2f, cy + u * 0.85f)
+                path.close()
+                c.drawPath(path, p)
+                r.set(cx + u * 0.3f, cy - u * 0.85f, cx + u * 0.65f, cy + u * 0.85f)
+                c.drawRoundRect(r, u * 0.1f, u * 0.1f, p)
+                r.set(cx + u * 0.95f, cy - u * 0.85f, cx + u * 1.3f, cy + u * 0.85f)
+                c.drawRoundRect(r, u * 0.1f, u * 0.1f, p)
+            }
             "mic" -> {
                 r.set(cx - u * 0.45f, cy - u * 1.3f, cx + u * 0.45f, cy + u * 0.3f)
                 c.drawRoundRect(r, u * 0.45f, u * 0.45f, p)
@@ -520,8 +546,26 @@ class PultPanel(private val ctx: Context, private val accent: Int, private val o
         val land = resources.displayMetrics.widthPixels > resources.displayMetrics.heightPixels
         val screenH = resources.displayMetrics.heightPixels / dens
         val screenW = resources.displayMetrics.widthPixels / dens
-        val dpad = if (land) min(screenH * 0.62f, 300f).toInt() else min(screenW * 0.7f, 300f).toInt()
-        val bs = if (land) min(dpad * 0.34f, 92f).toInt() else 76
+        var bs: Int
+        var dpad: Int
+        if (land) {
+            val availH = screenH - 110f
+            val availW = screenW - 70f
+            var b = min(84f, availH * 0.26f)
+            var d = min(300f, availH - b * 0.85f - 22f)
+            val need = 4.7f * b + d + 102f
+            if (need > availW) {
+                val k = availW / need
+                b *= k
+                d *= k
+            }
+            bs = b.toInt()
+            dpad = d.toInt()
+        } else {
+            dpad = min(screenW * 0.68f, 300f).toInt()
+            bs = min(80f, (screenW - 60f) / 6.2f).toInt()
+        }
+        val ms = (bs * 0.85f).toInt()
         val rockW = (bs * 0.95f).toInt()
         val rockH = if (land) dpad else (bs * 2.3f).toInt()
 
@@ -541,6 +585,17 @@ class PultPanel(private val ctx: Context, private val accent: Int, private val o
         grid.addView(r3)
 
         val pad = DpadView(ctx, accent) { k -> press(k) }
+        // Multimedia: orqaga o'tkazish, ijro/pauza, oldinga o'tkazish
+        val media = LinearLayout(ctx)
+        media.gravity = Gravity.CENTER
+        media.addView(btn("rew", ms) { press(Tv.KEY_REWIND) })
+        media.addView(btn("pp", ms) { press(Tv.KEY_PLAY_PAUSE) })
+        media.addView(btn("ff", ms) { press(Tv.KEY_FFWD) })
+        val center = LinearLayout(ctx)
+        center.orientation = LinearLayout.VERTICAL
+        center.gravity = Gravity.CENTER_HORIZONTAL
+        center.addView(pad, LinearLayout.LayoutParams(dp(dpad), dp(dpad)))
+        center.addView(media)
 
         val rock = LinearLayout(ctx)
         rock.orientation = LinearLayout.HORIZONTAL
@@ -560,11 +615,11 @@ class PultPanel(private val ctx: Context, private val accent: Int, private val o
         if (land) {
             wrap.orientation = LinearLayout.HORIZONTAL
             wrap.addView(grid)
-            wrap.addView(pad, LinearLayout.LayoutParams(dp(dpad), dp(dpad)).apply { setMargins(dp(14), 0, dp(14), 0) })
+            wrap.addView(center, LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { setMargins(dp(14), 0, dp(14), 0) })
             wrap.addView(rock)
         } else {
             wrap.orientation = LinearLayout.VERTICAL
-            wrap.addView(pad, LinearLayout.LayoutParams(dp(dpad), dp(dpad)).apply { bottomMargin = dp(10) })
+            wrap.addView(center, LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(6) })
             val row = LinearLayout(ctx)
             row.gravity = Gravity.CENTER
             row.addView(grid)
@@ -673,5 +728,75 @@ class PultPanel(private val ctx: Context, private val accent: Int, private val o
                     LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8) })
             }
         }
+    }
+}
+
+/** Yordamchi tinglayotganda: nurli doira, to'lqinlanayotgan halqalar va ovoz ustunchalari */
+class ListenView(ctx: Context) : View(ctx) {
+    var accent: Int = Util.colors[0]
+    private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val bars = FloatArray(28)
+    private var lvl = 0f
+
+    override fun onDraw(c: Canvas) {
+        super.onDraw(c)
+        val w = width.toFloat()
+        val h = height.toFloat()
+        if (w <= 0f) return
+        val t = android.os.SystemClock.uptimeMillis() / 1000f
+        lvl += (State.micLevel - lvl) * 0.35f
+        val cx = w / 2f
+        val cy = h * 0.42f
+        val r = min(w, h) * 0.16f
+        // to'lqin halqalari
+        p.style = Paint.Style.STROKE
+        for (k in 0 until 3) {
+            val ph = ((t * 0.7f + k / 3f) % 1f)
+            p.strokeWidth = r * 0.06f
+            p.color = accent
+            p.alpha = ((1f - ph) * 150).toInt()
+            c.drawCircle(cx, cy, r * (1f + ph * 1.3f), p)
+        }
+        // nur
+        p.style = Paint.Style.FILL
+        p.color = accent
+        p.alpha = (60 + lvl * 120).toInt().coerceAtMost(200)
+        c.drawCircle(cx, cy, r * (1.15f + lvl * 0.35f), p)
+        p.alpha = 255
+        p.shader = android.graphics.RadialGradient(cx - r * 0.3f, cy - r * 0.3f, r * 1.3f,
+            Util.mix(accent, 0xFFFFFFFF.toInt(), 0.55f), Util.mix(accent, 0xFF000000.toInt(), 0.25f),
+            android.graphics.Shader.TileMode.CLAMP)
+        c.drawCircle(cx, cy, r * (1f + lvl * 0.12f), p)
+        p.shader = null
+        // mikrofon belgisi
+        p.color = 0xFFFFFFFF.toInt()
+        p.style = Paint.Style.STROKE
+        p.strokeWidth = r * 0.09f
+        p.strokeCap = Paint.Cap.ROUND
+        val u = r * 0.32f
+        val rr = RectF(cx - u * 0.55f, cy - u * 1.3f, cx + u * 0.55f, cy + u * 0.35f)
+        c.drawRoundRect(rr, u * 0.55f, u * 0.55f, p)
+        rr.set(cx - u, cy - u * 0.6f, cx + u, cy + u * 0.85f)
+        c.drawArc(rr, 0f, 180f, false, p)
+        c.drawLine(cx, cy + u * 0.85f, cx, cy + u * 1.35f, p)
+        // ovoz ustunchalari
+        p.style = Paint.Style.FILL
+        p.strokeCap = Paint.Cap.ROUND
+        val bw = w * 0.012f
+        val gap = w * 0.022f
+        val total = bars.size * gap
+        val y0 = cy + r * 2.25f
+        for (i in bars.indices) {
+            val target = (0.15f + lvl * (0.5f + 0.5f * kotlin.math.sin(t * 9f + i * 0.9f).toFloat())) *
+                (1f - kotlin.math.abs(i - bars.size / 2f) / (bars.size * 0.75f))
+            bars[i] += (target - bars[i]) * 0.4f
+            val bh = h * 0.12f * bars[i].coerceIn(0.05f, 1f)
+            p.color = accent
+            p.alpha = 220
+            val x = cx - total / 2f + i * gap
+            val rect = RectF(x - bw / 2f, y0 - bh, x + bw / 2f, y0 + bh)
+            c.drawRoundRect(rect, bw / 2f, bw / 2f, p)
+        }
+        if (visibility == VISIBLE) postInvalidateDelayed(33L)
     }
 }

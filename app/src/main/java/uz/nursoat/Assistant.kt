@@ -39,9 +39,11 @@ class Assistant(ctx: Context, private val say: (List<String>) -> Unit) {
 
         /** Chaqiruv so'zlari: TV, Tivi, Televizor (va «televiziya» kabi shakllari) */
         val WAKE = arrayOf("tivi", "tv", "televizor", "televizorga", "televizorni")
+        val HEY = arrayOf("hey", "hay", "xey", "xay", "ey")
 
         /** Faqat shu so'zlar taniladi — begona gaplar «[unk]» bo'lib qoladi */
         val WORDS = listOf(
+            "hey", "hay", "xey", "xay", "ey",
             "tivi", "tv", "televizor", "televizorni", "televizorga", "efir", "efirni",
             "kanal", "kanalni", "kanalga", "kanallar",
             "yutub", "youtube", "video", "videoni", "videoga",
@@ -112,7 +114,7 @@ class Assistant(ctx: Context, private val say: (List<String>) -> Unit) {
 
     private fun ensureModel() {
         if (rec != null || loading) {
-            if (rec != null) State.assistStatus = "tayyor — «Tivi» deb chaqiring"
+            if (rec != null) State.assistStatus = "tayyor — «Hey TV» deb chaqiring"
             return
         }
         loading = true
@@ -126,7 +128,7 @@ class Assistant(ctx: Context, private val say: (List<String>) -> Unit) {
                 r.setWords(true)
                 model = m
                 rec = r
-                State.assistStatus = "tayyor — «Tivi» deb chaqiring"
+                State.assistStatus = "tayyor — «Hey TV» deb chaqiring"
             } catch (e: Throwable) {
                 State.assistStatus = "xato: " + (e.message ?: e.javaClass.simpleName)
                 // keyinroq qayta urinish
@@ -205,51 +207,100 @@ class Assistant(ctx: Context, private val say: (List<String>) -> Unit) {
 
     // ---------------- Tinglash ----------------
 
+    private var lastKey = ""
+    private var lastChange = 0L
+    private var uttStart = 0L
+    private var frameNo = 0
+    private val buf = ShortArray(MicHub.RATE)
+
+    private fun resetTrack() {
+        lastKey = ""
+        lastChange = 0L
+        uttStart = 0L
+    }
+
     private fun onFrame(frame: ShortArray, n: Int) {
         val r = rec ?: return
         val now = System.currentTimeMillis()
+        // Mikrofon darajasi (animatsiya uchun) va kuchaytirish
+        var peak = 1
+        var sum = 0.0
+        for (i in 0 until n) {
+            val v = frame[i].toInt()
+            val a = if (v < 0) -v else v
+            if (a > peak) peak = a
+            sum += v.toDouble() * v
+        }
+        State.micLevel = (Math.sqrt(sum / n) / 6000.0).toFloat().coerceIn(0f, 1f)
         if (mode != 0 && now > until) {
             mode = 0
-            State.assistMsg = ""
+            State.assistListenUntil = 0L
+            State.assistHeard = ""
         }
         // Soatning o'z ovozi — tinglanmaydi
-        if (State.speaking || now - State.speakEndAt < 500) {
+        val selfSpeak = State.speaking && now - State.speakStartAt < 30000L
+        if (selfSpeak || now - State.speakEndAt < 400) {
             if (!flushed) {
                 r.reset()
+                resetTrack()
                 flushed = true
             }
             return
         }
         flushed = false
+        val g = if (peak < 4000) minOf(4.0, 8000.0 / peak) else 1.0
+        val data: ShortArray
+        if (g > 1.05) {
+            for (i in 0 until n) buf[i] = (frame[i] * g).toInt().coerceIn(-32768, 32767).toShort()
+            data = buf
+        } else data = frame
         try {
-            if (r.acceptWaveForm(frame, n)) handle(r.result)
+            if (r.acceptWaveForm(data, n)) {
+                val toks = tokens(JSONObject(r.result).optString("text"))
+                resetTrack()
+                if (toks.isNotEmpty()) main.post { process(toks) }
+                return
+            }
+            // Televizor ovozi fonida gap «tugamasligi» mumkin — jonli natijani kuzatamiz
+            frameNo++
+            if (frameNo % 2 != 0) return
+            val toks = tokens(JSONObject(r.partialResult).optString("partial"))
+            val key = toks.joinToString(" ")
+            if (key.isEmpty()) {
+                lastKey = ""
+                return
+            }
+            if (key != lastKey) {
+                lastKey = key
+                lastChange = now
+                if (uttStart == 0L) uttStart = now
+                if (mode != 0 || toks.any { WAKE.contains(it) }) {
+                    State.assistHeard = key
+                    if (mode == 0) {
+                        // chaqiruv eshitildi — animatsiya darhol chiqsin
+                        State.assistListenUntil = now + 4000L
+                    }
+                }
+            } else if (now - lastChange > 700L || now - uttStart > 6000L) {
+                r.reset()
+                resetTrack()
+                main.post { process(toks) }
+            }
         } catch (e: Throwable) { }
     }
 
-    private fun handle(json: String) {
-        val o = try { JSONObject(json) } catch (e: Exception) { return }
-        val toks = ArrayList<String>()
-        val confs = ArrayList<Double>()
-        val arr = o.optJSONArray("result")
-        if (arr != null) {
-            for (i in 0 until arr.length()) {
-                val w = arr.getJSONObject(i)
-                val t = norm(w.optString("word"))
-                if (t == "[unk]" || t.isEmpty()) continue
-                toks.add(t)
-                confs.add(w.optDouble("conf", 1.0))
-            }
-        } else {
-            for (t in o.optString("text").split(" ")) {
-                val x = norm(t)
-                if (x.isNotEmpty() && x != "[unk]") { toks.add(x); confs.add(1.0) }
-            }
+    private fun tokens(text: String): List<String> {
+        val out = ArrayList<String>()
+        for (t in text.split(" ")) {
+            val x = norm(t.trim())
+            if (x.isNotEmpty() && x != "[unk]") out.add(x)
         }
-        if (toks.isEmpty()) return
-        main.post { process(toks, confs) }
+        return out
     }
 
-    private fun process(toks: List<String>, confs: List<Double>) {
+    private fun process(toks0: List<String>) {
+        val toks = toks0.filter { !HEY.contains(it) }
+        if (toks.isEmpty()) return
         val now = System.currentTimeMillis()
         if (mode == 2 || mode == 3) {
             val n = number(toks)
@@ -276,9 +327,13 @@ class Assistant(ctx: Context, private val say: (List<String>) -> Unit) {
         // Kutish holati: faqat «Tivi» bilan boshlangan gap
         var wi = -1
         for (i in toks.indices) {
-            if (WAKE.contains(toks[i]) && confs[i] >= 0.5) { wi = i; break }
+            if (WAKE.contains(toks[i])) { wi = i; break }
         }
-        if (wi < 0) return
+        if (wi < 0) {
+            State.assistListenUntil = 0L
+            return
+        }
+        State.assistHeard = toks0.joinToString(" ")
         val rest = toks.drop(wi + 1)
         if (rest.isEmpty()) { labbay(); return }
         // «Televizorni ko'rsat» kabi gapda chaqiruv so'zi buyruqning bir qismi bo'lishi mumkin
@@ -295,6 +350,7 @@ class Assistant(ctx: Context, private val say: (List<String>) -> Unit) {
 
     private fun idle() {
         mode = 0
+        State.assistListenUntil = 0L
     }
 
     private fun flash(t: String) {

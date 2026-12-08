@@ -16,4 +16,4 @@ jobs:
           curl -fsL -o m.zip https://github.com/${{ github.repository }}/releases/download/vosk-uz/vosk-uz.zip
           unzip -q m.zip
       - name: Sinash
-        run: python tools/test_asr.py vosk-model-small-uz-0.22 tools/wake_test.txt 2>&1 | grep -v "^LOG"
+        run: python tools/test_noise.py vosk-model-small-uz-0.22 2>&1 | grep -v "^LOG"

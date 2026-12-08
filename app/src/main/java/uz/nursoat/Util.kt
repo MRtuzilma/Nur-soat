@@ -23,6 +23,10 @@ object State {
     @Volatile var recUntil = 0L
     @Volatile var albumVersion = 0
     @Volatile var assistMsg = ""
+    @Volatile var assistHeard = ""
+    @Volatile var assistListenUntil = 0L
+    @Volatile var micLevel = 0f
+    @Volatile var speakStartAt = 0L
     @Volatile var assistUntil = 0L
     @Volatile var assistStatus = "o'chiq"
     @Volatile var openPult = false
