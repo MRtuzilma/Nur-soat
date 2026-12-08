@@ -617,6 +617,7 @@ class SettingsActivity : Activity() {
             ) requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 9)
             reload()
         }
+        switchRow(tvb, "Chaqirganda televizor ovozi vaqtincha o'chsin (buyruq aniq eshitiladi)", prefs.assistMute) { prefs.assistMute = it }
         switchRow(tvb, "Jimlik (uxlash) soatlarida yordamchi o'chiq", prefs.assistQuiet) { prefs.assistQuiet = it; reload() }
         asTv = tv(14f, Neu.MUTED)
         tvb.addView(asTv, lp(MATCH, WRAP))

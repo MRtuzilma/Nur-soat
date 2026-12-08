@@ -161,6 +161,7 @@ object Tv {
     @Volatile var connected = false
     @Volatile var volLevel = -1
     @Volatile var volMax = 100
+    @Volatile var muted = false
     @Volatile var tvName = ""
     /** Ulash bosqichi: 0 — yo'q, 1 — ulanmoqda, 2 — kod kutilmoqda, 3 — tayyor, 4 — xato */
     @Volatile var pairStage = 0
@@ -481,6 +482,7 @@ object Tv {
                             val v = PB.parse(m[50] as ByteArray)
                             volMax = ((v[6] as? Long) ?: 100L).toInt().coerceAtLeast(1)
                             volLevel = ((v[7] as? Long) ?: 0L).toInt()
+                            muted = ((v[8] as? Long) ?: 0L) != 0L
                         }
                         m.containsKey(40) -> {
                             connected = true

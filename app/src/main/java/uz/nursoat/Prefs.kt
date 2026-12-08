@@ -227,6 +227,9 @@ class Prefs(ctx: Context) {
     var assistOn: Boolean
         get() = gb("assistOn", false)
         set(v) = pb("assistOn", v)
+    var assistMute: Boolean
+        get() = gb("assistMute", true)
+        set(v) = pb("assistMute", v)
     var assistQuiet: Boolean
         get() = gb("assistQuiet", false)
         set(v) = pb("assistQuiet", v)

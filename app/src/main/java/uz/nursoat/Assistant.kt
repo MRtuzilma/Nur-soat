@@ -20,6 +20,24 @@ import java.util.zip.ZipInputStream
  */
 class Assistant(ctx: Context, private val say: (List<String>) -> Unit) {
     private val app = ctx.applicationContext
+    private val prefs = Prefs(ctx.applicationContext)
+    @Volatile private var ducked = false
+    @Volatile private var volCmd = false
+
+    /** Chaqiruv eshitilganda televizor ovozini vaqtincha o'chirish — buyruq toza eshitilsin */
+    private fun duck() {
+        if (ducked || !prefs.assistMute || !Tv.connected || Tv.muted) return
+        ducked = true
+        volCmd = false
+        Tv.key(Tv.KEY_MUTE)
+    }
+
+    private fun unduck() {
+        if (!ducked) return
+        ducked = false
+        // ovoz buyrug'i televizor ovozini o'zi qaytaradi
+        main.postDelayed({ if (Tv.muted && !volCmd) Tv.key(Tv.KEY_MUTE) }, 700L)
+    }
     private val main = Handler(Looper.getMainLooper())
     @Volatile private var on = false
     @Volatile private var rec: Recognizer? = null
@@ -82,7 +100,7 @@ class Assistant(ctx: Context, private val say: (List<String>) -> Unit) {
             "orqali", "osh", "ota", "oy", "paxta", "press", "prezident", "pul", "qachon", "qanday",
             "qayerda", "qildi", "qilib", "qilish", "qishloq", "qor", "quyosh", "rahmat", "rasmiy", "reklama",
             "respublika", "salom", "savdo", "sen", "serial", "sevgi", "sevi", "shahar", "shart", "shu",
-            "shunday", "singil", "siz", "so'm", "soat", "sovuq", "sport", "suv", "tadbir", "tashkilot",
+            "shunday", "singil", "siz", "so'm", "soat", "sovuq", "sport", "tadbir", "tashkilot",
             "tergov", "tuman", "turibdi", "u", "uchun", "uka", "ular", "unday", "universitet", "uy",
             "va", "vaqt", "vazir", "viloyat", "xabar", "xalq", "xayr", "xo'jalik", "yakun", "yangi",
             "yangilik", "yaxshi", "yer", "yig'ilish", "yil", "yo'l", "yo'q", "yomg'ir", "yozish", "yuribdi"
@@ -259,6 +277,7 @@ class Assistant(ctx: Context, private val say: (List<String>) -> Unit) {
             mode = 0
             State.assistListenUntil = 0L
             State.assistHeard = ""
+            main.post { unduck() }
         }
         // Soatning o'z ovozi — tinglanmaydi
         val selfSpeak = State.speaking && now - State.speakStartAt < 30000L
@@ -300,8 +319,9 @@ class Assistant(ctx: Context, private val say: (List<String>) -> Unit) {
                 if (mode != 0 || toks.any { WAKE.contains(it) }) {
                     State.assistHeard = key
                     if (mode == 0) {
-                        // chaqiruv eshitildi — animatsiya darhol chiqsin
+                        // chaqiruv eshitildi — animatsiya darhol chiqsin, televizor jim bo'lsin
                         State.assistListenUntil = now + 4000L
+                        main.post { duck() }
                     }
                 }
             } else if (now - lastChange > 700L || now - uttStart > 6000L) {
@@ -354,8 +374,10 @@ class Assistant(ctx: Context, private val say: (List<String>) -> Unit) {
         }
         if (wi < 0) {
             State.assistListenUntil = 0L
+            unduck()
             return
         }
+        duck()
         State.assistHeard = toks0.joinToString(" ")
         val rest = toks.drop(wi + 1)
         if (rest.isEmpty()) { labbay(); return }
@@ -374,6 +396,7 @@ class Assistant(ctx: Context, private val say: (List<String>) -> Unit) {
     private fun idle() {
         mode = 0
         State.assistListenUntil = 0L
+        unduck()
     }
 
     private fun flash(t: String) {
@@ -398,7 +421,12 @@ class Assistant(ctx: Context, private val say: (List<String>) -> Unit) {
             has(t, "ovoz") || ((up || down) && !has(t, "kanal", "yutub", "youtube", "video")) -> {
                 val n = number(t)
                 if (n != null && (up || down || has(t, "ovoz"))) {
-                    cmd = { Tv.setVolume(n) }
+                    cmd = {
+                        volCmd = true
+                        if (ducked && Tv.muted) Tv.key(Tv.KEY_MUTE)
+                        ducked = false
+                        Tv.setVolume(n)
+                    }
                     msg = "🔊 Ovoz → $n"
                 } else if (up || down) {
                     if (!Tv.connected) { say(listOf(Uz.TV_OFF)); idle(); return true }
@@ -410,7 +438,7 @@ class Assistant(ctx: Context, private val say: (List<String>) -> Unit) {
                     say(listOf(if (up) Uz.volUpAsk(cur) else Uz.volDownAsk(cur)))
                     return true
                 } else if (has(t, "o'chir")) {
-                    cmd = { Tv.key(Tv.KEY_MUTE) }
+                    cmd = { volCmd = true; ducked = false }
                     msg = "🔇 Ovoz o'chirildi"
                 } else return false
             }
