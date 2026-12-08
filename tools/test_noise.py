@@ -6,18 +6,26 @@ src = open("app/src/main/java/uz/nursoat/Assistant.kt", encoding="utf-8").read()
 WORDS = re.findall(r'"([^"]+)"', re.search(r"val WORDS = listOf\((.*?)\n        \)", src, re.S).group(1))
 
 BG = ("Сегодня в столице прошла пресс-конференция, на которой обсуждались вопросы экономики и развития регионов. "
-      "Эксперты отметили рост производства и увеличение экспорта. Погода в ближайшие дни будет переменчивой, ожидаются осадки. "
-      "Bugun poytaxtda yangi bog' ochildi, unda bolalar uchun maydonchalar va sport inshootlari bor. Tadbirda ko'plab mehmonlar qatnashdi.")
+      "Эксперты отметили рост производства и увеличение экспорта. Погода в ближайшие дни будет переменчивой, ожидаются осадки.")
 PHRASES = ["Hey TV", "Hey televizor", "TV", "Hey TV, kanalni oldinga o'tkaz", "Televizor, ovozni balandlat",
            "Hey TV, YouTubeni orqaga o'tkaz", "Ellik", "Bosh ekranga qayt"]
 
-async def synth(text, voice, path, rate="+0%"):
-    await edge_tts.Communicate(text, voice, rate=rate).save(path)
+async def synth1(text, voice, path):
+    await edge_tts.Communicate(text, voice).save(path)
+
+def synth_retry(text, voice, path):
+    import time
+    for k in range(5):
+        try:
+            asyncio.run(synth1(text, voice, path)); return
+        except Exception as e:
+            print("qayta:", e.__class__.__name__); time.sleep(3)
+    raise SystemExit("edge-tts ishlamadi")
 
 def ff(*a):
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", *a], check=True)
 
-asyncio.run(synth(BG, "ru-RU-DmitryNeural", "/tmp/bg.mp3"))
+synth_retry(BG, "ru-RU-DmitryNeural", "/tmp/bg.mp3")
 ff("-i", "/tmp/bg.mp3", "-ar", "16000", "-ac", "1", "/tmp/bg.wav")
 model = vosk.Model(sys.argv[1])
 
@@ -51,7 +59,7 @@ def run(wav):
 for voice in ("uz-UZ-MadinaNeural", "uz-UZ-SardorNeural"):
     print("=====", voice)
     for i, p in enumerate(PHRASES):
-        asyncio.run(synth(p, voice, f"/tmp/p{i}.mp3"))
+        synth_retry(p, voice, f"/tmp/p{i}.mp3")
         ff("-i", f"/tmp/p{i}.mp3", "-ar", "16000", "-ac", "1", f"/tmp/p{i}.wav")
         # 1.5 s fon + buyruq + 3 s fon; fon -10 dB, uzluksiz
         ff("-i", "/tmp/bg.wav", "-i", f"/tmp/p{i}.wav", "-filter_complex",
