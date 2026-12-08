@@ -41,14 +41,12 @@ class SettingsActivity : Activity() {
     private lateinit var kidBox: LinearLayout
     private var albumTv: TextView? = null
     private var tvTv: TextView? = null
-    private var asTv: TextView? = null
     private lateinit var bdayBox: LinearLayout
     private lateinit var tempNow: TextView
     private lateinit var voiceTv: TextView
     private lateinit var adminBtn: Button
     private var tgStatusTv: TextView? = null
     private var pairTv: TextView? = null
-    private var babyTv: TextView? = null
     private var hijriTv: TextView? = null
     private var gpsSwitch: Switch? = null
     private var accent = Util.colors[0]
@@ -77,9 +75,7 @@ class SettingsActivity : Activity() {
             voiceTv.text = "Ovoz: Madina (ilova ichida, internet kerak emas)"
             hijriTv?.text = "Bugun hijriy: " + Hijri.text(Hijri.of(java.util.Calendar.getInstance(), prefs.hijriAdj))
             tvTv?.text = if (Tv.paired) "Televizor: " + Tv.tvName + " · " + Tv.status else "Televizor ulanmagan"
-            asTv?.text = "Yordamchi: " + (if (prefs.assistOn) State.assistStatus else "o'chiq")
             albumTv?.text = "Albomda " + Album.count(this@SettingsActivity) + " ta surat"
-            babyTv?.text = "Holat: " + (if (prefs.babyOn) State.babyStatus.ifEmpty { "ishga tushmoqda…" } else "o'chiq")
             h.postDelayed(this, 1000L)
         }
     }
@@ -434,19 +430,6 @@ class SettingsActivity : Activity() {
             }
         }
         button(kids, "\u23F0  Sinab ko'rish") { remoteAct("reminder") }
-        subTitle(kids, "Chaqaloq monitori")
-        switchRow(kids, "Chaqaloq monitori", prefs.babyOn) { on ->
-            prefs.babyOn = on
-            if (on && Build.VERSION.SDK_INT >= 23 &&
-                checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED
-            ) requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 9)
-            reload()
-        }
-        chips(kids, "Sezgirlik", listOf("Past", "O'rta", "Yuqori"), prefs.babySens.coerceIn(0, 2)) { prefs.babySens = it }
-        babyTv = tv(14f, Neu.MUTED)
-        kids.addView(babyTv, lp(MATCH, WRAP))
-        note(kids, "Xonada 2 soniyadan ko'p baland ovoz (yig'i) bo'lsa, Telegram'ga xabar va 10 soniyalik ovoz yozuvi keladi. Soatning o'z ovozi hisobga olinmaydi.")
-
         // ---------- 5. Ob-havo ----------
         val wb = section("\uD83C\uDF24", "Ob-havo", "Shahar, oyna, ertangi ob-havo")
         val cityTv = tv(16f, Neu.TEXT)
@@ -599,9 +582,9 @@ class SettingsActivity : Activity() {
             albumTv?.text = "Albomda 0 ta surat"
         }
 
-        // ---------- Televizor va ovozli yordamchi ----------
+        // ---------- Televizor pulti ----------
         Tv.init(this)
-        val tvb = section("\uD83D\uDCFA", "Televizor pulti va «Tivi» yordamchi", "Android TV'ni Wi-Fi orqali boshqarish")
+        val tvb = section("\uD83D\uDCFA", "Televizor pulti", "Android TV'ni Wi-Fi orqali boshqarish")
         tvTv = tv(15f, Neu.TEXT)
         tvb.addView(tvTv, lp(MATCH, WRAP).apply { topMargin = dp(6); bottomMargin = dp(6) })
         button(tvb, "\uD83D\uDCFA  Pultni ochish / televizorni ulash") {
@@ -609,24 +592,6 @@ class SettingsActivity : Activity() {
             finish()
         }
         note(tvb, "Soat ekranining chap pastidagi pult belgisini bosing. Birinchi marta: «Televizorni qidirish» → televizoringizni tanlang → televizor ekranida chiqqan 6 belgili kodni kiriting.")
-        subTitle(tvb, "Ovozli yordamchi")
-        switchRow(tvb, "«Hey TV», «TV» yoki «Televizor» deganda «Labbay» desin", prefs.assistOn) { on ->
-            prefs.assistOn = on
-            if (on && Build.VERSION.SDK_INT >= 23 &&
-                checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED
-            ) requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 9)
-            reload()
-        }
-        switchRow(tvb, "Chaqirganda televizor ovozi vaqtincha o'chsin (buyruq aniq eshitiladi)", prefs.assistMute) { prefs.assistMute = it }
-        switchRow(tvb, "Jimlik (uxlash) soatlarida yordamchi o'chiq", prefs.assistQuiet) { prefs.assistQuiet = it; reload() }
-        asTv = tv(14f, Neu.MUTED)
-        tvb.addView(asTv, lp(MATCH, WRAP))
-        note(tvb, "Buyruqlar («Hey TV» deng, «Labbay» degach ayting):\n" +
-            "• Kanalni oldinga / orqaga o'tkaz\n" +
-            "• YouTube'ni oldinga / orqaga o'tkaz (keyingi / oldingi video)\n" +
-            "• YouTube'ni och · Televizorni ko'rsat · Bosh ekranga qayt\n" +
-            "• Ovozni balandlat / kamaytir → «Qanchaga?» → masalan «Ellik»\n" +
-            "Birinchi yoqilganda o'zbekcha nutq modeli (51 MB) bir marta yuklab olinadi. Nutq telefonning o'zida, internetsiz taniladi.")
         button(tvb, "Televizorni uzish (boshqa televizor ulash uchun)") { remoteAct("tvforget") }
 
         // ---------- 7. Telegram va kamera ----------

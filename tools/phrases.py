@@ -79,16 +79,6 @@ for n in range(1, 31):
 for s_ in re.findall(r'"([^"]+)"', re.search(r'val NAMES = arrayOf\((.*?)\n    \)', U, re.S).group(1)):
     add(s_ + "!")
 
-# Ovozli yordamchi
-for name in ("LABBAY", "XOP", "NOT_UNDERSTOOD", "TV_OFF", "VOL_UP_Q", "VOL_DOWN_Q"):
-    add(re.search(name + r' = "([^"]+)"', U).group(1))
-va = re.search(r'VOL_A = "([^"]*)"', U).group(1)
-vu = re.search(r'VOL_UP_B = "([^"]*)"', U).group(1)
-vd = re.search(r'VOL_DOWN_B = "([^"]*)"', U).group(1)
-for n in range(0, 101):
-    add(va + num(n) + vu)
-    add(va + num(n) + vd)
-
 # Xizmat xabarlari
 for s in re.findall(r'listOf\("([^"]+)"\)', C):
     add(s)

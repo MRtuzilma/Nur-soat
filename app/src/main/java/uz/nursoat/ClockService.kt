@@ -73,8 +73,6 @@ class ClockService : Service() {
         updateRemote()
         try { prayerTimes(Calendar.getInstance()) } catch (e: Exception) { }
         updateTelegram()
-        updateBaby()
-        updateAssist()
         if (prefs.usdOn) refreshUsd()
     }
 
@@ -113,6 +111,7 @@ class ClockService : Service() {
         when (a) {
             "albumclear" -> Album.clear(this)
             "tvyt" -> Tv.openLink("https://www.youtube.com")
+            "tvprev" -> Tv.key(Tv.KEY_PREV, 2, 350L)
             "tvforget" -> Tv.forget()
             "weekwin" -> announceWeek(false)
             "juma" -> {
@@ -148,9 +147,7 @@ class ClockService : Service() {
             }
             "reload" -> {
                 startFg()
-                updateAssist()
                 Tv.start()
-                updateBaby()
                 evaluateBattery()
                 updateTelegram()
                 prayFetchAt = 0L
@@ -177,9 +174,7 @@ class ClockService : Service() {
             }
             ACT_RELOAD -> {
                 startFg()
-                updateAssist()
                 Tv.start()
-                updateBaby()
                 updateRemote()
                 updateTelegram()
                 prayFetchAt = 0L
@@ -199,8 +194,6 @@ class ClockService : Service() {
         speaker?.shutdown()
         remote?.stop()
         tg?.stop()
-        baby?.stop()
-        assist?.shutdown()
         Tv.stop()
         cam?.shutdown()
         super.onDestroy()
@@ -245,8 +238,6 @@ class ClockService : Service() {
         // Jimlik: bolalar uxlash vaqtidan ertalab soat 6:00 gacha (sozlasa bo'ladi)
         val qStart = if (prefs.quietFromBed) (beds.minOrNull() ?: prefs.quietStart) else prefs.quietStart
         val quiet = prefs.quietOn && Util.inRange(nowMin, qStart, prefs.quietEnd)
-        lastQuiet = quiet
-        updateAssist()
 
         // Ertalabki uyg'otish (bayram/tug'ilgan kun tabrigi bilan birga)
         if (prefs.wakeOn && nowMin == prefs.wakeTime) {
@@ -512,32 +503,6 @@ class ClockService : Service() {
         }.start()
     }
 
-    // ---------------- Chaqaloq monitori ----------------
-
-    private var baby: BabyMonitor? = null
-
-    private fun updateBaby() {
-        if (prefs.babyOn) {
-            var b = baby
-            if (b == null) {
-                b = BabyMonitor(this) { f -> onBabyAlert(f) }
-                baby = b
-            }
-            b.setOn(true)
-        } else {
-            baby?.setOn(false)
-        }
-    }
-
-    private fun onBabyAlert(f: java.io.File?) {
-        val owner = prefs.tgOwner
-        if (owner == 0L) return
-        tg?.send(owner, "\uD83D\uDC76 Xonada uzoq davom etgan ovoz sezildi (yig'i bo'lishi mumkin) · " + nowHm())
-        if (f != null) {
-            tg?.sendFile(owner, "sendVoice", "voice", "xona.m4a", "audio/mp4", f.readBytes(), "\uD83C\uDFA7 Xonadagi ovoz (10 soniya)")
-        }
-    }
-
     // ---------------- Vaqtga qo'yilgan ovozli xabarlar ----------------
 
     private fun schedDir(): java.io.File {
@@ -746,47 +711,18 @@ class ClockService : Service() {
         }.start()
     }
 
-    // ---------------- Televizor va ovozli yordamchi ----------------
+    // ---------------- Foreground xizmat ----------------
 
-    private var lastQuiet = false
-    private var assist: Assistant? = null
-
-    private fun micGranted(): Boolean = Build.VERSION.SDK_INT < 23 ||
-        checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED
-
-    /** Foreground xizmat: mikrofon ruxsati bo'lsa — mikrofon turi bilan */
     private fun startFg() {
         val n = buildNotif("Soat ishlayapti")
         try {
             if (Build.VERSION.SDK_INT >= 34) {
-                var t = android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
-                if (micGranted() && (prefs.assistOn || prefs.babyOn)) t = t or android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
-                startForeground(NOTIF_ID, n, t)
-            } else if (Build.VERSION.SDK_INT >= 30) {
-                var t = 0
-                if (micGranted() && (prefs.assistOn || prefs.babyOn)) t = android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
-                if (t != 0) startForeground(NOTIF_ID, n, t) else startForeground(NOTIF_ID, n)
+                startForeground(NOTIF_ID, n, android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
             } else {
                 startForeground(NOTIF_ID, n)
             }
         } catch (e: Exception) {
             try { startForeground(NOTIF_ID, n) } catch (x: Exception) { }
-        }
-    }
-
-    private fun updateAssist() {
-        val want = prefs.assistOn && micGranted() && !(prefs.assistQuiet && lastQuiet)
-        var a = assist
-        if (want) {
-            if (a == null) {
-                a = Assistant(this) { texts -> speaker?.announce(texts, true) }
-                assist = a
-            }
-            a.setOn(true)
-        } else {
-            a?.setOn(false)
-            if (prefs.assistOn && !micGranted()) State.assistStatus = "Mikrofon ruxsati berilmagan"
-            else if (prefs.assistOn) State.assistStatus = "jimlik soatlarida o'chiq"
         }
     }
 
@@ -805,14 +741,11 @@ class ClockService : Service() {
         fpBusy = true
         State.recUntil = System.currentTimeMillis() + 17000L
         bot.send(owner, "\uD83C\uDFA5 Barmoq izi bosildi — 15 soniyalik video yozilmoqda…")
-        MicHub.paused = true
-        // Mikrofon chaqaloq monitoridan bo'shashi uchun biroz kutamiz
         h.postDelayed({
             camera().recordVideo(15, true) { f, err ->
                 h.post {
                     fpBusy = false
                     State.recUntil = 0L
-                    MicHub.paused = false
                     if (f != null) bot.sendFile(owner, "sendVideo", "video", "soat_video.mp4", "video/mp4", f.readBytes(),
                         "\uD83D\uDCF9 Soatdan video xabar · " + nowHm())
                     else bot.send(owner, "\u26A0\uFE0F Video yozilmadi: " + err)
@@ -942,7 +875,6 @@ class ClockService : Service() {
         if (prefs.screenLock) sb.append("\uD83D\uDD12 Ekran bloklangan (/ochish)\n")
         if (State.usdRate.isNotEmpty()) sb.append("\uD83D\uDCB5 Dollar kursi: ").append(State.usdRate).append(" so'm\n")
         sb.append("\uD83D\uDCC5 Hijriy: ").append(Hijri.text(Hijri.of(Calendar.getInstance(), prefs.hijriAdj))).append("\n")
-        sb.append("\uD83D\uDC76 Chaqaloq monitori: ").append(if (prefs.babyOn) "yoqilgan" else "o'chiq").append("\n")
         sb.append("\uD83D\uDD0A Ovoz: ").append(prefs.volume).append("%")
         return sb.toString()
     }
@@ -955,7 +887,6 @@ class ClockService : Service() {
         "\u2B50 /yulduz — yulduzchalar, /bola Ism — bola qo'shish, /bolalar, /reyting\n" +
         "\uD83D\uDDBC Surat yuboring — oila albomiga; /albom, /slayd\n" +
         "\uD83D\uDD12 /blok — ekranni bloklash, /ochish — blokdan ochish\n" +
-        "\uD83D\uDC76 /chaqaloq — chaqaloq monitorini yoqish/o'chirish\n" +
         "\u23F0 Ovozli xabar + izohda vaqt (19:00) — o'sha vaqtda eshittiriladi; /rejalar, /bekor\n" +
         "\uD83C\uDF99 Ovozli xabar yuboring — soatdan sizning ovozingiz eshitiladi\n" +
         "\uD83D\uDCAC /ayt Matn — yozuvni soat ekranida ko'rsatish\n" +
@@ -1096,9 +1027,7 @@ class ClockService : Service() {
             }
             low.startsWith("/video") || low.contains("video") -> {
                 bot.send(chat, "\uD83C\uDFA5 10 soniyalik video yozilmoqda…")
-                MicHub.paused = true
                 camera().recordVideo(10, true) { f, err ->
-                    h.post { MicHub.paused = false }
                     if (f != null) bot.sendFile(chat, "sendVideo", "video", "uy.mp4", "video/mp4", f.readBytes(), "\uD83C\uDFE0 Uy · " + nowHm())
                     else bot.send(chat, "\u26A0\uFE0F Video: " + err)
                 }
@@ -1140,15 +1069,6 @@ class ClockService : Service() {
                     State.prefsVersion++
                     bot.send(chat, "\uD83C\uDF05 Uyg'otish vaqti: " + Util.hm(m))
                 }
-            }
-            low.startsWith("/chaqaloq") || low.contains("chaqaloq") -> {
-                prefs.babyOn = !prefs.babyOn
-                State.prefsVersion++
-                updateBaby()
-                bot.send(chat, if (prefs.babyOn) "\uD83D\uDC76 Chaqaloq monitori YOQILDI. Xonada uzoq yig'i/ovoz bo'lsa, ovoz yozuvi bilan xabar beraman." else "Chaqaloq monitori o'chirildi.", true)
-                if (prefs.babyOn) h.postDelayed({
-                    if (State.babyStatus.startsWith("Mikrofon") || State.babyStatus.startsWith("xato")) bot.send(chat, "\u26A0\uFE0F Mikrofon: " + State.babyStatus)
-                }, 3000L)
             }
             low.startsWith("/blok") -> {
                 if (prefs.screenLock) bot.send(chat, "Ekran allaqachon bloklangan. Ochish: /ochish") else setScreenLock(true)

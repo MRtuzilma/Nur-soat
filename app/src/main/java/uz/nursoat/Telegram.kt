@@ -154,8 +154,7 @@ class TgBot(
         val kb = JSONArray()
         kb.put(JSONArray().put("📷 Rasm").put("🎥 Video"))
         kb.put(JSONArray().put("📊 Holat").put("👁 Kuzatuv"))
-        kb.put(JSONArray().put("⭐ Yulduzcha").put("👶 Chaqaloq"))
-        kb.put(JSONArray().put("❓ Yordam"))
+        kb.put(JSONArray().put("⭐ Yulduzcha").put("❓ Yordam"))
         return JSONObject().put("keyboard", kb).put("resize_keyboard", true).toString()
     }
 
