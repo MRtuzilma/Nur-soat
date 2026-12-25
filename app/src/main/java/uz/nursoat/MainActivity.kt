@@ -115,10 +115,7 @@ class MainActivity : Activity() {
 
     private lateinit var bedLayer: FrameLayout
     private lateinit var duaLayer: FrameLayout
-    private lateinit var duaTitle: TextView
-    private lateinit var duaAr: TextView
-    private lateinit var duaLat: TextView
-    private lateinit var duaMean: TextView
+    private lateinit var duaText: DuaView
     private var duaShown = 0
     private lateinit var heatLayer: FrameLayout
     private lateinit var heatTv: TextView
@@ -574,53 +571,14 @@ class MainActivity : Activity() {
         f.background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
             intArrayOf(0xFF07122A.toInt(), 0xFF040814.toInt(), 0xFF0B0A06.toInt()))
         f.addView(StarsView(this), FrameLayout.LayoutParams(MATCH, MATCH))
-        val l = LinearLayout(this)
-        l.orientation = LinearLayout.VERTICAL
-        l.gravity = Gravity.CENTER
-        l.setPadding(dp(28), dp(10), dp(28), dp(10))
-        duaTitle = tv(30f, 0xFFF3D98C.toInt(), "serif")
-        duaTitle.gravity = Gravity.CENTER
-        duaTitle.setShadowLayer(dp(12).toFloat(), 0f, 0f, 0x99F3D98C.toInt())
-        l.addView(duaTitle, lp(WRAP, WRAP))
-        val line = View(this)
-        line.background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-            intArrayOf(0x00C9A85A, 0xCCC9A85A.toInt(), 0x00C9A85A))
-        l.addView(line, lp(dp(220), dp(1)).apply { topMargin = dp(8); bottomMargin = dp(10) })
-        duaAr = tv(30f, 0xFFFFFFFF.toInt(), "serif")
-        duaAr.gravity = Gravity.CENTER
-        duaAr.setLineSpacing(0f, 1.25f)
-        if (Build.VERSION.SDK_INT >= 17) duaAr.textDirection = View.TEXT_DIRECTION_RTL
-        l.addView(duaAr, lp(MATCH, WRAP))
-        duaLat = tv(20f, 0xFFFFE9B8.toInt(), "serif")
-        duaLat.gravity = Gravity.CENTER
-        duaLat.setTypeface(Typeface.create("serif", Typeface.ITALIC))
-        l.addView(duaLat, lp(MATCH, WRAP).apply { topMargin = dp(10) })
-        duaMean = tv(16f, 0xFFB9C2D6.toInt(), "sans-serif-light")
-        duaMean.gravity = Gravity.CENTER
-        l.addView(duaMean, lp(MATCH, WRAP).apply { topMargin = dp(8) })
-        f.addView(l, FrameLayout.LayoutParams(MATCH, MATCH))
+        duaText = DuaView(this)
+        f.addView(duaText, FrameLayout.LayoutParams(MATCH, MATCH))
         f.visibility = View.GONE
         f.setOnClickListener { State.duaUntil = 0L }
         return f
     }
 
-    private fun fillDua(kind: Int) {
-        val d = if (kind == 1) Uz.DUA_SAHAR else Uz.DUA_IFTOR
-        duaTitle.text = (if (kind == 1) "Og'iz yopish duosi" else "Og'iz ochish duosi") + "  ·  " + State.duaTime
-        duaAr.text = d[0]
-        duaLat.text = d[1]
-        duaMean.text = d[2]
-        val dm = resources.displayMetrics
-        val w = (if (root.width > 0) root.width else dm.widthPixels).toFloat()
-        val h = (if (root.height > 0) root.height else dm.heightPixels).toFloat()
-        val land = w >= h
-        // matnlar ekranga sig'adigan o'lchamda
-        val k = if (land) h else w * 1.25f
-        duaTitle.setTextSize(TypedValue.COMPLEX_UNIT_PX, k * 0.075f)
-        duaAr.setTextSize(TypedValue.COMPLEX_UNIT_PX, k * (if (land) 0.072f else 0.068f))
-        duaLat.setTextSize(TypedValue.COMPLEX_UNIT_PX, k * 0.050f)
-        duaMean.setTextSize(TypedValue.COMPLEX_UNIT_PX, k * 0.040f)
-    }
+    private fun fillDua(kind: Int) = duaText.set(kind, State.duaTime)
 
     private fun buildBed(): FrameLayout {
         val f = FrameLayout(this)

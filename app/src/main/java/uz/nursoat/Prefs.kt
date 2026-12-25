@@ -223,10 +223,6 @@ class Prefs(ctx: Context) {
     var duaOn: Boolean
         get() = gb("duaOn", true)
         set(v) = pb("duaOn", v)
-    /** Duo ovozda o'qilsin */
-    var duaVoice: Boolean
-        get() = gb("duaVoice", true)
-        set(v) = pb("duaVoice", v)
     /** «Og'iz ochish vaqti bo'ldi» deb aytilsin */
     var duaCall: Boolean
         get() = gb("duaCall", true)

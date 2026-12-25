@@ -550,7 +550,6 @@ class SettingsActivity : Activity() {
         subTitle(pb, "Ramazon")
         chips(pb, "Ramazon rejimi", listOf("Avtomatik", "Yoqilgan", "O'chiq"), prefs.ramadanMode.coerceIn(0, 2)) { prefs.ramadanMode = it }
         switchRow(pb, "Og'iz ochish va yopish duosi ekranda chiqsin", prefs.duaOn) { prefs.duaOn = it }
-        switchRow(pb, "Duo ovozda o'qilsin", prefs.duaVoice) { prefs.duaVoice = it }
         switchRow(pb, "«Og'iz ochish vaqti bo'ldi» deb aytilsin", prefs.duaCall) { prefs.duaCall = it }
         note(pb, "Ramazonda soat tagida saharlik va iftorlikkacha qolgan vaqt ko'rinadi. Saharlikka 10 daqiqa qolganda, saharlik tugaganda va iftorlik vaqtida Madina aytadi. «Avtomatik» — hijriy taqvimda Ramazon oyi kelganda o'zi yoqiladi.")
         subTitle(pb, "Hijriy sana")

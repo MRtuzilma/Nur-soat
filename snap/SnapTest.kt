@@ -38,6 +38,21 @@ class SnapTest {
         FileOutputStream(f).use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
+    private fun dua(q: String, w: Int, h: Int, kind: Int, name: String) {
+        RuntimeEnvironment.setQualifiers(q)
+        val a = Robolectric.buildActivity(android.app.Activity::class.java).setup().get()
+        val v = DuaView(a)
+        v.setBackgroundColor(0xFF07122A.toInt())
+        v.set(kind, if (kind == 1) "06:21" else "17:58")
+        v.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
+        v.layout(0, 0, w, h)
+        val b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        v.draw(Canvas(b))
+        FileOutputStream(File(System.getProperty("snap.out")!!, "$name.png")).use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+    @Test fun dua1() = dua("w960dp-h600dp-land-hdpi", 1280, 800, 1, "dua1")
+    @Test fun dua2() = dua("w960dp-h600dp-land-hdpi", 1280, 800, 2, "dua2")
+    @Test fun dua3() = dua("w360dp-h640dp-port-xhdpi", 720, 1280, 2, "dua3")
     @Test fun land() = shot("w640dp-h360dp-land-xhdpi", 1280, 720, true, "land")
     @Test fun port() = shot("w360dp-h640dp-port-xhdpi", 720, 1280, true, "port")
     @Test fun pair() = shot("w640dp-h360dp-land-xhdpi", 1280, 720, false, "pair")

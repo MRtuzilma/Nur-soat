@@ -215,16 +215,14 @@ object Uz {
     const val IFTOR = "Og'iz ochish vaqti bo'ldi. Ro'zangiz qabul bo'lsin."
     const val NEWYEAR = "Yangi yil kirib keldi! Yangi yilingiz muborak bo'lsin! Yangi yilda oilamizga sog'lik, baxt va omad tilaymiz!"
 
-    /** Saharlik (og'iz yopish) va iftorlik (og'iz ochish) duolari: arabcha, o'qilishi, ma'nosi */
+    /** Og'iz yopish va og'iz ochish duolari: kirillcha o'qilishi va ma'nosi */
     val DUA_SAHAR = arrayOf(
-        "نَوَيْتُ أَنْ أَصُومَ صَوْمَ شَهْرِ رَمَضَانَ مِنَ الْفَجْرِ إِلَى الْمَغْرِبِ خَالِصًا لِلَّهِ تَعَالَى اللَّهُ أَكْبَرُ",
-        "Navaytu an asuvma sovma shahri ramazona minal fajri ilal mag'ribi, xolisan lillahi ta'ala. Allohu akbar.",
-        "Ramazon oyining ro'zasini subhdan kun botguncha tutmoqni niyat qildim. Xolis Alloh taolo uchun. Alloh buyukdir."
+        "Навайту ан асума совма шаҳри рамазона минал фажри илал мағриби, холисан лиллаҳи таъаалаа. Аллоҳу акбар.",
+        "Маъноси: Рамазон ойининг рўзасини субҳдан кун ботгунча тутмоқни ният қилдим. Холис Аллоҳ таоло учун. Аллоҳ буюкдир."
     )
     val DUA_IFTOR = arrayOf(
-        "اللَّهُمَّ لَكَ صُمْتُ وَبِكَ آمَنْتُ وَعَلَيْكَ تَوَكَّلْتُ وَعَلَى رِزْقِكَ أَفْطَرْتُ فَاغْفِرْ لِي يَا غَفَّارُ مَا قَدَّمْتُ وَمَا أَخَّرْتُ",
-        "Allohumma laka sumtu va bika amantu va 'alayka tavakkaltu va 'ala rizqika aftartu, fag'firli ya G'offaru ma qoddamtu va ma axxortu.",
-        "Ey Alloh, ushbu ro'zamni Sen uchun tutdim, Senga iymon keltirdim, Senga tavakkal qildim va bergan rizqing bilan og'iz ochdim. Ey gunohlarni kechiruvchi Zot, avvalgi va keyingi gunohlarimni kechirgil."
+        "Аллоҳумма лака сумту ва бика аманту ва ъалайка таваккалту ва ъалаа ризқика афторту, фағфирлий йа Ғоффару маа қоддамту ва маа аххорту.",
+        "Маъноси: Эй Аллоҳ, ушбу рўзамни Сен учун тутдим, Сенга иймон келтирдим, Сенга таваккал қилдим ва берган ризқинг билан оғиз очдим. Эй гуноҳларни кечирувчи Зот, аввалги ва кейинги гуноҳларимни кечиргил."
     )
     const val BIRTHDAY = "Bugun oilamizda tug'ilgan kun! Tug'ilgan kuningiz muborak bo'lsin!"
     /** g: — milodiy, h: — hijriy sana; oy-kun|matn */
