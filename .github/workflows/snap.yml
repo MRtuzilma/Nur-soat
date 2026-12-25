@@ -1,0 +1,32 @@
+name: Ekran rasmi (tekshiruv)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  snap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - name: Rasmga olish
+        run: |
+          mkdir -p app/src/test/java/uz/nursoat out
+          cp snap/SnapTest.kt app/src/test/java/uz/nursoat/
+          cat >> app/build.gradle.kts <<'X'
+
+          android { testOptions { unitTests.isIncludeAndroidResources = true
+            unitTests.all { it.systemProperty("snap.out", rootProject.file("out").absolutePath); it.maxHeapSize = "2g" } } }
+          dependencies { testImplementation("junit:junit:4.13.2"); testImplementation("org.robolectric:robolectric:4.13") }
+          X
+          chmod +x gradlew; ./gradlew --no-daemon :app:testDebugUnitTest --tests 'uz.nursoat.SnapTest' --stacktrace
+      - name: Natija
+        if: always()
+        run: |
+          mkdir -p /tmp/s && cp out/*.png /tmp/s/ && cd /tmp/s && git init -q -b snap-natija && git add . 
+          git -c user.name=snap -c user.email=snap@local commit -qm "rasmlar [skip ci]"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" snap-natija
