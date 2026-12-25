@@ -218,6 +218,20 @@ class Prefs(ctx: Context) {
         get() = gb("bgPhoto", false)
         set(v) = pb("bgPhoto", v)
 
+    // Ramazon: og'iz yopish / ochish
+    /** Duo ekrani soat o'rniga chiqsin */
+    var duaOn: Boolean
+        get() = gb("duaOn", true)
+        set(v) = pb("duaOn", v)
+    /** Duo ovozda o'qilsin */
+    var duaVoice: Boolean
+        get() = gb("duaVoice", true)
+        set(v) = pb("duaVoice", v)
+    /** «Og'iz ochish vaqti bo'ldi» deb aytilsin */
+    var duaCall: Boolean
+        get() = gb("duaCall", true)
+        set(v) = pb("duaCall", v)
+
     // Ob-havo fonlari
     /** Har tur uchun tanlangan fon kaliti */
     fun scene(cat: String): String = gs("sc_$cat", "")

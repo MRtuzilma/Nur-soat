@@ -55,6 +55,11 @@ class SceneTest {
             org.junit.Assert.assertEquals(s, Scenes.find("\uD83D\uDCCC Har doim tursin: " + s.name))
             org.junit.Assert.assertEquals(s, Scenes.find("\u2705 Ob-havoga qarab shu chiqsin: " + s.name))
         }
+        for (k in Decor.names.keys) {
+            org.junit.Assert.assertEquals(k, Decor.byLabel(Decor.label(k)))
+            org.junit.Assert.assertEquals(k, Decor.byLabel("\uD83D\uDCCC Har doim tursin: " + Decor.names[k]))
+        }
+        org.junit.Assert.assertNull(Decor.byLabel("\uD83C\uDF19 Ramazon"))
         org.junit.Assert.assertNull(Scenes.find("\uD83D\uDCCA Holat"))
     }
 

@@ -244,6 +244,9 @@ class Speaker(ctx: Context) : TextToSpeech.OnInitListener {
         }, delay)
     }
 
+    /** Aytilayotgan gapni to'xtatish */
+    fun silence() = stop()
+
     private fun stop() {
         OpusPlayer.stop()
         if (State.speaking) speakingDone()

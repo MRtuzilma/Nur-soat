@@ -361,8 +361,9 @@ class SettingsActivity : Activity() {
             val l = Scenes.of(c)
             chips(look, t, l.map { it.name }, l.indexOf(Scenes.chosen(prefs, c))) { prefs.setScene(c, l[it].key); remoteAct("fx:" + l[it].key) }
         }
-        chips(look, "Har doim turadigan fon", listOf("Ob-havoga qarab") + Scenes.all.map { it.name },
-            Scenes.all.indexOfFirst { it.key == prefs.scenePin } + 1) { prefs.scenePin = if (it == 0) "" else Scenes.all[it - 1].key }
+        val pinKeys = listOf("") + Scenes.all.map { it.key } + Decor.names.keys
+        chips(look, "Har doim turadigan fon", listOf("O'zi (ob-havo, bayram)") + Scenes.all.map { it.name } + Decor.names.values,
+            pinKeys.indexOf(prefs.scenePin).coerceAtLeast(0)) { prefs.scenePin = pinKeys[it] }
         switchRow(look, "Telegram orqali yuborilgan surat — soat foni", prefs.bgPhoto) {
             prefs.bgPhoto = it && java.io.File(filesDir, "fon.jpg").exists()
             State.bgVersion++
@@ -548,6 +549,9 @@ class SettingsActivity : Activity() {
         button(pb, "\uD83D\uDD4C  Sinab ko'rish") { remoteAct("prayer") }
         subTitle(pb, "Ramazon")
         chips(pb, "Ramazon rejimi", listOf("Avtomatik", "Yoqilgan", "O'chiq"), prefs.ramadanMode.coerceIn(0, 2)) { prefs.ramadanMode = it }
+        switchRow(pb, "Og'iz ochish va yopish duosi ekranda chiqsin", prefs.duaOn) { prefs.duaOn = it }
+        switchRow(pb, "Duo ovozda o'qilsin", prefs.duaVoice) { prefs.duaVoice = it }
+        switchRow(pb, "«Og'iz ochish vaqti bo'ldi» deb aytilsin", prefs.duaCall) { prefs.duaCall = it }
         note(pb, "Ramazonda soat tagida saharlik va iftorlikkacha qolgan vaqt ko'rinadi. Saharlikka 10 daqiqa qolganda, saharlik tugaganda va iftorlik vaqtida Madina aytadi. «Avtomatik» — hijriy taqvimda Ramazon oyi kelganda o'zi yoqiladi.")
         subTitle(pb, "Hijriy sana")
         note(pb, "Hijriy sana ekranda ko'rsatilmaydi — faqat Ramazon va hayitlarni aniqlash uchun ishlatiladi.")

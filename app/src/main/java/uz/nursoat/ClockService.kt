@@ -110,8 +110,7 @@ class ClockService : Service() {
         }
         if (a == "dua1" || a == "dua2") {
             val pt = prayerTimes(Calendar.getInstance())
-            showDua(if (a == "dua1") 1 else 2, if (a == "dua1") pt[0] else pt[4])
-            speaker?.announce(listOf(if (a == "dua1") Uz.SAHAR_END else Uz.IFTOR), true)
+            duaTime(if (a == "dua1") 1 else 2, if (a == "dua1") pt[0] else pt[4], true)
             return
         }
         if (a == "newyear") { newYear(); return }
@@ -237,9 +236,9 @@ class ClockService : Service() {
         if (prefs.usdOn && System.currentTimeMillis() - usdAt > 6 * 3600 * 1000L) refreshUsd()
 
         // Yangilanishdan keyin botdagi menyu tugmalarini bir marta yangilash
-        if (prefs.kbVer < 2 && prefs.tgOwner != 0L) tg?.let {
-            prefs.kbVer = 2
-            it.send(prefs.tgOwner, "\uD83C\uDF26 Menyuga «Ob-havo» tugmasi qo'shildi: fonlarni soatda ko'rib, tanlashingiz mumkin.", true)
+        if (prefs.kbVer < 3 && prefs.tgOwner != 0L) tg?.let {
+            prefs.kbVer = 3
+            it.send(prefs.tgOwner, "\uD83C\uDF26 Menyuga «Bayramlar» va «Ramazon» tugmalari qo'shildi: soatda ko'rib, yoqib-o'chirishingiz mumkin.", true)
         }
 
         val beds = prefs.bedtimes
@@ -297,14 +296,12 @@ class ClockService : Service() {
                 return
             }
             if (nowMin == pt[0]) {
-                showDua(1, pt[0])
-                speaker?.announce(listOf(Uz.SAHAR_END), true)
+                duaTime(1, pt[0], false)
                 if (prefs.prayerTg) notifyOwner("\uD83C\uDF19 Saharlik vaqti tugadi · " + Util.hm(pt[0]) + "\n\uD83D\uDD4C " + Prayer.summary(pt))
                 return
             }
             if (nowMin == pt[4]) {
-                showDua(2, pt[4])
-                speaker?.announce(listOf(Uz.IFTOR), true)
+                duaTime(2, pt[4], false)
                 notifyOwner("\uD83C\uDF07 Og'iz ochish vaqti bo'ldi · " + Util.hm(pt[4]))
                 return
             }
@@ -389,6 +386,107 @@ class ClockService : Service() {
         for (c in Scenes.cats.keys) rows.add(Scenes.of(c).map { it.label })
         rows.add(listOf("\uD83D\uDD0A Hozirgi havoni aytish", "\u2B05\uFE0F Menyu"))
         return rows
+    }
+
+    // ---------------- Bayramlar menyusi (Telegram) ----------------
+
+    private fun holidayText(): String {
+        val off = prefs.decorOff
+        val pin = prefs.scenePin
+        return "\uD83C\uDF89 Bayram fonlari\n\nTugmani bossangiz, fon soatda 1 daqiqa ko'rinadi.\n\n" +
+            (if (!prefs.decorOn) "\u26A0\uFE0F Hozir bayram fonlari hammasi o'chiq.\n\n" else "") +
+            Decor.names.keys.joinToString("\n") { Decor.label(it) + (if (it in off) " — o'chiq" else "") } +
+            (if (pin in Decor.names) "\n\n\uD83D\uDCCC Hozir har doim turibdi: " + Decor.names[pin] else "")
+    }
+
+    private fun holidayKeyboard(last: String?): List<List<String>> {
+        val rows = ArrayList<List<String>>()
+        if (last != null) {
+            val n = Decor.names[last]
+            if (prefs.scenePin != last) rows.add(listOf("\uD83D\uDCCC Har doim tursin: $n"))
+            rows.add(listOf(if (last in prefs.decorOff) "\u2705 Bayramida chiqsin: $n" else "\uD83D\uDEAB Bayramida chiqmasin: $n"))
+        }
+        if (prefs.scenePin.isNotEmpty()) rows.add(listOf("\uD83D\uDD04 Har doimni o'chirish"))
+        val l = Decor.names.keys.map { Decor.label(it) }
+        for (i in l.indices step 2) rows.add(l.subList(i, minOf(i + 2, l.size)))
+        rows.add(listOf(if (prefs.decorOn) "\uD83D\uDEAB Bayram fonlarini o'chirish" else "\u2705 Bayram fonlarini yoqish", "\u2B05\uFE0F Menyu"))
+        return rows
+    }
+
+    // ---------------- Ramazon menyusi (Telegram) ----------------
+
+    private fun ramText(): String {
+        fun st(b: Boolean) = if (b) "yoqilgan" else "o'chiq"
+        val pt = prayerTimes(Calendar.getInstance())
+        return "\uD83C\uDF19 Ramazon\n\nBugungi vaqt: og'iz yopish " + Util.hm(pt[0]) + ", og'iz ochish " + Util.hm(pt[4]) +
+            "\n\nDuo ekrani: " + st(prefs.duaOn) + "\nDuo o'qilishi: " + st(prefs.duaVoice) +
+            "\n«Vaqti bo'ldi» deb aytish: " + st(prefs.duaCall) +
+            "\n\nBular Ramazon oyida o'z vaqtida o'zi ishlaydi. Hozir sinab ko'rish uchun tugmani bosing."
+    }
+
+    private fun ramKeyboard(): List<List<String>> {
+        fun t(b: Boolean, n: String) = if (b) "\uD83D\uDEAB $n: o'chirish" else "\u2705 $n: yoqish"
+        return listOf(
+            listOf("\uD83C\uDF19 Og'iz yopish duosi", "\uD83C\uDF07 Og'iz ochish duosi"),
+            listOf(t(prefs.duaOn, "Duo ekrani")),
+            listOf(t(prefs.duaVoice, "Duo o'qilishi")),
+            listOf(t(prefs.duaCall, "Vaqti bo'ldi ovozi")),
+            listOf("\u23F9 To'xtatish", "\u2B05\uFE0F Menyu"))
+    }
+
+    /** Bayramlar va Ramazon menyusi tugmalari. Tegishli bo'lmasa — false */
+    private fun onHolidayButton(bot: TgBot, chat: Long, text: String): Boolean {
+        if (text.startsWith("/")) return false
+        val q = Scenes.plain(text)
+        val hol = Decor.byLabel(text)
+        val on = text.startsWith("\u2705")
+        when {
+            q == "bayramlar" -> bot.sendKb(chat, holidayText(), holidayKeyboard(null))
+            q == "ramazon" -> bot.sendKb(chat, ramText(), ramKeyboard())
+            q == "ogizyopishduosi" || q == "ogizochishduosi" -> {
+                val k = if (q.contains("yopish")) 1 else 2
+                val pt = prayerTimes(Calendar.getInstance())
+                duaTime(k, if (k == 1) pt[0] else pt[4], true)
+                bot.sendKb(chat, "\uD83C\uDF19 Duo soatda 40 soniya ko'rinadi va o'qiladi." +
+                    (if (prefs.volume <= 0) "\n\u26A0\uFE0F Ovoz 0 ga qo'yilgan, eshitilmaydi." else ""), ramKeyboard())
+            }
+            q == "toxtatish" -> {
+                State.duaUntil = 0L
+                speaker?.silence()
+                bot.sendKb(chat, "To'xtatildi.", ramKeyboard())
+            }
+            q.startsWith("duoekrani") -> { prefs.duaOn = on; bot.sendKb(chat, ramText(), ramKeyboard()) }
+            q.startsWith("duooqilishi") -> { prefs.duaVoice = on; bot.sendKb(chat, ramText(), ramKeyboard()) }
+            q.startsWith("vaqtiboldiovozi") -> { prefs.duaCall = on; bot.sendKb(chat, ramText(), ramKeyboard()) }
+            q.startsWith("bayramfonlarini") -> { prefs.decorOn = on; bot.sendKb(chat, holidayText(), holidayKeyboard(null)) }
+            q == "hardoimniochirish" && prefs.scenePin in Decor.names -> {
+                prefs.scenePin = ""
+                State.fxPreviewUntil = 0L
+                bot.sendKb(chat, "\uD83D\uDD04 O'chirildi. Endi bayram foni faqat o'z kunida chiqadi.", holidayKeyboard(null))
+            }
+            hol == null -> return false
+            q.startsWith("hardoimtursin") -> {
+                prefs.scenePin = hol
+                State.fxPreviewUntil = 0L
+                bot.sendKb(chat, "\uD83D\uDCCC " + Decor.names[hol] + " foni endi har doim turadi.\nO'chirish: «\uD83D\uDD04 Har doimni o'chirish».", holidayKeyboard(null))
+            }
+            q.startsWith("bayramidachiq") -> {
+                prefs.decorOff = if (on) prefs.decorOff - hol else prefs.decorOff + hol
+                bot.sendKb(chat, Decor.label(hol) + (if (on) " foni bayramida chiqadi." else " foni endi bayramida chiqmaydi."), holidayKeyboard(hol))
+            }
+            q == Scenes.plain(Decor.names[hol] ?: "") -> {
+                State.cardUntil = 0L
+                State.nyPartyUntil = 0L
+                State.fxPreview = hol
+                State.fxPreviewUntil = System.currentTimeMillis() + 60000L
+                if (State.heat < 2) wakeScreen()
+                bot.sendKb(chat, Decor.label(hol) + " foni soatda 1 daqiqa ko'rinadi." +
+                    (if (State.heat != 0 || prefs.screenLock) "\n\u26A0\uFE0F Hozir telefon qizigan yoki ekran bloklangan, fon ko'rinmasligi mumkin." else ""),
+                    holidayKeyboard(hol))
+            }
+            else -> return false
+        }
+        return true
     }
 
     /** Ob-havo menyusi tugmalari. Tegishli bo'lmasa — false */
@@ -476,11 +574,23 @@ class ClockService : Service() {
         }.start()
     }
 
+    /** Og'iz yopish (1) / ochish (2) vaqti: ekran va ovoz sozlamaga qarab. test — hammasi ko'rsatiladi */
+    private fun duaTime(kind: Int, at: Int, test: Boolean) {
+        val call = if (kind == 1) Uz.SAHAR_END else Uz.IFTOR
+        if (test || prefs.duaOn) showDua(kind, at)
+        else showEvent(if (kind == 1) R.drawable.w_moon else R.drawable.w_sunset,
+            if (kind == 1) "Og'iz yopish vaqti" else "Og'iz ochish vaqti", Util.hm(at), 0xFFFFE08A.toInt(), 60000L)
+        val say = ArrayList<String>()
+        if (test || prefs.duaCall) say.add(call)
+        if (test || prefs.duaVoice) say.add("dua$kind")
+        if (say.isNotEmpty()) speaker?.announce(say, true, 900L)
+    }
+
     /** Duo ekrani: soat o'rniga ~35 soniya duo ko'rinadi */
     private fun showDua(kind: Int, at: Int) {
         State.duaKind = kind
         State.duaTime = Util.hm(at)
-        State.duaUntil = System.currentTimeMillis() + 35000L
+        State.duaUntil = System.currentTimeMillis() + 40000L
         State.cardUntil = 0L
         State.eventUntil = 0L
         if (State.heat < 2) wakeScreen()
@@ -1101,7 +1211,7 @@ class ClockService : Service() {
             bot.sendKb(chat, sceneText(), sceneKeyboard(null))
             return
         }
-        if (onSceneButton(bot, chat, text)) return
+        if (onHolidayButton(bot, chat, text) || onSceneButton(bot, chat, text)) return
         when {
             low.startsWith("/fon_ochir") || low.startsWith("/fonochir") -> {
                 prefs.bgPhoto = false
@@ -1121,9 +1231,8 @@ class ClockService : Service() {
                 if (k == 0) bot.send(chat, "\uD83C\uDF19 Duo ekranini sinash:\n/duo yopish — og'iz yopish (saharlik)\n/duo ochish — og'iz ochish (iftorlik)\n\nRamazonda bular o'z vaqtida o'zi chiqadi va ovozda aytiladi.")
                 else {
                     val pt = prayerTimes(Calendar.getInstance())
-                    showDua(k, if (k == 1) pt[0] else pt[4])
-                    speaker?.announce(listOf(if (k == 1) Uz.SAHAR_END else Uz.IFTOR), true)
-                    bot.send(chat, "\uD83C\uDF19 Duo soat ekranida 35 soniya ko'rinadi.")
+                    duaTime(k, if (k == 1) pt[0] else pt[4], true)
+                    bot.send(chat, "\uD83C\uDF19 Duo soat ekranida ko'rinadi va o'qiladi.")
                 }
             }
             low.startsWith("/yangiyil") -> {

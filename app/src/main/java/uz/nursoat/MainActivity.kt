@@ -970,7 +970,12 @@ class MainActivity : Activity() {
         }
         // «Har doim tursin» deb belgilangan fon hammasidan ustun
         val pin = Scenes.byKey(prefs.scenePin)
+        val pinHol = if (pin == null && prefs.scenePin in Decor.names) prefs.scenePin else ""
         if (pin != null) { dec = "havo"; name = pin.key; wfx = "" }
+        else if (pinHol.isNotEmpty()) {
+            dec = pinHol; wfx = ""
+            name = if (dec == "tugilgan") prefs.birthdays.firstOrNull()?.second ?: "" else ""
+        }
         if (State.fxPreviewUntil > now) {
             val pv = State.fxPreview
             val sc = Scenes.byKey(pv)
@@ -983,7 +988,7 @@ class MainActivity : Activity() {
             }
         }
         // Surat foni (Telegram orqali yuborilgan) — o'chirilguncha turadi
-        val photo = prefs.bgPhoto && State.fxPreviewUntil <= now && pin == null
+        val photo = prefs.bgPhoto && State.fxPreviewUntil <= now && pin == null && pinHol.isEmpty()
         if (photo && bgVer != State.bgVersion) {
             bgVer = State.bgVersion
             val f = java.io.File(filesDir, "fon.jpg")

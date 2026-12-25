@@ -40,4 +40,8 @@ font-size:6.2vh;letter-spacing:.5px;color:#f3d98c;text-shadow:0 2px 12px rgba(0,
 </svg>
 <div id="gr">Qurbon hayiti muborak!</div>
 
+<style>.lite .tw,.lite .drift,.still *{animation:none!important}</style>
+<script>(function(){var k=0;function test(){var n=0,t=performance.now();(function f(){if(++n<45)return requestAnimationFrame(f);
+var a=(performance.now()-t)/n;if(a>42){k++;document.documentElement.className=k>1?"lite still":"lite";if(k>1){document.querySelector("svg").pauseAnimations();return;}}
+if(++runs<4)setTimeout(test,2500);})();}var runs=0;setTimeout(test,1500);})();</script>
 </body></html>

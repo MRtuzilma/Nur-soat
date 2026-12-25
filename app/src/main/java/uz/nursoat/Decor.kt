@@ -28,6 +28,18 @@ object Decor {
         "tugilgan" to "Tug'ilgan kun"
     )
 
+    private val emoji = mapOf(
+        "yangiyil" to "\uD83C\uDF84", "navroz" to "\uD83C\uDF38", "ayollar" to "\uD83D\uDC90", "xotira" to "\uD83D\uDD25",
+        "mustaqillik" to "\uD83C\uDF86", "ustoz" to "\uD83D\uDCD6", "bayroq" to "\uD83C\uDDFA\uD83C\uDDFF", "konstitutsiya" to "\uD83D\uDCD8",
+        "ramazon" to "\uD83C\uDFEE", "ramazonhayit" to "\uD83C\uDF19", "qurbonhayit" to "\uD83D\uDD4C", "tugilgan" to "\uD83C\uDF82")
+    fun label(k: String): String = (emoji[k] ?: "") + " " + names[k]
+
+    /** Tugma matnidagi bayram nomi (to'liq mos kelsa): "🎄 Yangi yil", "📌 Har doim tursin: Yangi yil" */
+    fun byLabel(text: String): String? {
+        val q = Scenes.plain(text.substringAfterLast(": "))
+        return names.keys.firstOrNull { Scenes.plain(names[it] ?: "") == q }
+    }
+
     /** Eski Wi-Fi sahifa tugmalari uchun moslik */
     fun alias(k: String): String = when (k) {
         "newyear" -> "yangiyil"

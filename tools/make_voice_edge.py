@@ -54,6 +54,24 @@ async def main():
         index[key(p)] = name
         report.append((name, p))
         print(name, p, flush=True)
+    # Og'iz yopish va og'iz ochish duolari: harakatli arabcha matnni arab ovozi o'qiydi
+    U = open("app/src/main/java/uz/nursoat/Util.kt", encoding="utf-8").read()
+    for n, var in (("dua1", "DUA_SAHAR"), ("dua2", "DUA_IFTOR")):
+        ar = re.search(var + r' = arrayOf\(\s*"([^"]+)"', U).group(1)
+        mp3 = os.path.join(tmp, "d.mp3")
+        for attempt in range(6):
+            try:
+                await edge_tts.Communicate(ar, "ar-SA-HamedNeural", rate="-14%").save(mp3)
+                if os.path.getsize(mp3) > 2000: break
+            except Exception as e:
+                print("qayta:", n, e, file=sys.stderr, flush=True)
+            await asyncio.sleep(3 * (attempt + 1))
+        else:
+            raise SystemExit("duo ovozi yaratilmadi")
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", mp3, "-ac", "1", "-ar", "24000",
+                        "-c:a", "libvorbis", "-q:a", "5", os.path.join(OUT, n + ".ogg")], check=True)
+        index[n] = n + ".ogg"
+        report.append((n + ".ogg", ar))
     json.dump(index, open(os.path.join(OUT, "index.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=0)
     with open(os.path.join(OUT, "phrases.txt"), "w", encoding="utf-8") as f:
         f.write("# Ovoz: %s (edge-tts, -8%%)\n" % VOICE)
