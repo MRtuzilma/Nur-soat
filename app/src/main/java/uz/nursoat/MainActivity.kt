@@ -90,6 +90,7 @@ class MainActivity : Activity() {
     private lateinit var cRight: LinearLayout
     private lateinit var cTemp: TextView
     private lateinit var cDesc: TextView
+    private lateinit var cClock: TextView
     private lateinit var cAdvice: TextView
     private var cardNum = "0"
     private var cardGlow = 0xFFFFB347.toInt()
@@ -426,6 +427,12 @@ class MainActivity : Activity() {
         l.gravity = Gravity.CENTER
         l.setPadding(dp(20), dp(12), dp(20), dp(12))
 
+        // Ob-havo ko'rsatilganda ham soat kichikroq bo'lib ko'rinib turadi
+        cClock = tv(54f, 0xFFFFFFFF.toInt(), "sans-serif-thin")
+        cClock.gravity = Gravity.CENTER
+        cClock.letterSpacing = 0.04f
+        l.addView(cClock, lp(WRAP, WRAP).apply { bottomMargin = dp(2) })
+
         cTop = LinearLayout(this)
         cTop.gravity = Gravity.CENTER
 
@@ -642,8 +649,10 @@ class MainActivity : Activity() {
         val land = w >= h
         cTop.orientation = if (land) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
 
-        var icon = if (land) h * 0.56f else w * 0.56f
-        var tSize = if (land) h * 0.50f else w * 0.40f
+        // tepada kichik soat uchun joy qoldiriladi
+        var icon = if (land) h * 0.44f else w * 0.50f
+        var tSize = if (land) h * 0.40f else w * 0.36f
+        cClock.setTextSize(TypedValue.COMPLEX_UNIT_PX, if (land) h * 0.15f else w * 0.13f)
         val p = Paint()
         p.setTypeface(cTemp.typeface)
         p.textSize = tSize
@@ -680,6 +689,10 @@ class MainActivity : Activity() {
         val cal = Calendar.getInstance()
         val hh = cal.get(Calendar.HOUR_OF_DAY)
         val mm = cal.get(Calendar.MINUTE)
+        if (cardShown) {
+            val ct = (if (hh < 10) "0" else "") + hh + ":" + (if (mm < 10) "0" else "") + mm
+            if (cClock.text.toString() != ct) cClock.text = ct
+        }
         val ss = cal.get(Calendar.SECOND)
 
         val hStr = if (prefs.use24) Util.two(hh) else (if (hh % 12 == 0) 12 else hh % 12).toString()
@@ -1080,6 +1093,11 @@ class MainActivity : Activity() {
     private fun showCard() {
         val w = State.weather ?: return
         cardShown = true
+        val cn = Calendar.getInstance()
+        cClock.text = String.format(Locale.US, "%02d:%02d", cn.get(Calendar.HOUR_OF_DAY), cn.get(Calendar.MINUTE))
+        val acc = Util.colors[prefs.colorIndex.coerceIn(0, Util.colors.size - 1)]
+        cClock.setTextColor(Util.mix(acc, 0xFFFFFFFF.toInt(), 0.35f))
+        cClock.setShadowLayer(dp(14).toFloat(), 0f, 0f, Util.withAlpha(acc, 0xAA))
         fillCard(w)
         layoutCard()
         stopCardAnims()
