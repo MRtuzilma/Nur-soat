@@ -4,8 +4,11 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.LinearGradient
 import android.graphics.Path
+import android.graphics.RadialGradient
 import android.graphics.RectF
+import android.graphics.Shader
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Handler
@@ -64,18 +67,58 @@ class RemoteIconView(ctx: Context) : View(ctx) {
     }
 }
 
+/** «Haqiqiy pult» uslubi: metall korpusdagi bo'rtma qora tugmalar */
+object Metal {
+    /** Chizma birligidagi soya uchun chet (har tomondan) */
+    const val PAD = 6f
+    private val r = RectF()
+
+    /** Bo'rtma tugma: soya, qora hoshiya, yuqoridan pastga gradient, tepa qirrasida yorug'lik */
+    fun cap(c: Canvas, p: Paint, l: Float, t: Float, rt: Float, b: Float, rad: Float, k: Float, red: Boolean, down: Boolean) {
+        p.shader = null
+        p.style = Paint.Style.FILL
+        if (!down) for (i in 1..4) {
+            p.color = 0x20000000
+            r.set(l - k * i * 0.5f, t + k * i * 0.8f, rt + k * i * 0.5f, b + k * (1f + i))
+            c.drawRoundRect(r, rad + k * i * 0.5f, rad + k * i * 0.5f, p)
+        }
+        p.color = if (red) 0xFF5A0A10.toInt() else 0xFF0D0E10.toInt()
+        r.set(l - 2 * k, t - 2 * k, rt + 2 * k, b + 2 * k)
+        c.drawRoundRect(r, rad + 2 * k, rad + 2 * k, p)
+        val a = if (red) 0xFFF0525A.toInt() else 0xFF3F4248.toInt()
+        val z = if (red) 0xFFA8141F.toInt() else 0xFF1A1C20.toInt()
+        // yuqori qirradagi yorug' chiziq
+        p.color = Util.mix(a, 0xFFFFFFFF.toInt(), 0.35f)
+        r.set(l, t, rt, b)
+        c.drawRoundRect(r, rad, rad, p)
+        p.shader = LinearGradient(0f, t, 0f, b, if (down) z else a, if (down) a else z, Shader.TileMode.CLAMP)
+        p.color = 0xFFFFFFFF.toInt()
+        r.set(l, t + 1.3f * k, rt, b)
+        c.drawRoundRect(r, rad, rad, p)
+        p.shader = null
+    }
+}
+
 /** Chizilgan ikonkali dumaloq tugma */
 class IconBtn(ctx: Context, private val icon: String, private val accent: Int) : View(ctx) {
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private val path = Path()
     private val r = RectF()
     var pressedNow = false
+    /** Metall uslub: 1 chizma birligi necha piksel (0 — oddiy uslub) */
+    var unit = 0f
+    /** Burchak radiusi, chizma birligida (0 — to'liq dumaloq) */
+    var radius = 0f
 
     override fun onDraw(c: Canvas) {
         super.onDraw(c)
-        val s = min(width, height).toFloat()
+        val pad = Metal.PAD * unit
+        val s = min(width, height).toFloat() - 2 * pad
         val cx = width / 2f
         val cy = height / 2f
+        if (unit > 0f) {
+            Metal.cap(c, p, pad, pad, width - pad, height - pad, if (radius > 0f) radius * unit else s / 2f, unit, icon == "power", pressedNow)
+        } else {
         p.style = Paint.Style.FILL
         p.color = if (pressedNow) Util.withAlpha(accent, 0x55) else 0xFF262A34.toInt()
         c.drawCircle(cx, cy, s * 0.48f, p)
@@ -83,10 +126,12 @@ class IconBtn(ctx: Context, private val icon: String, private val accent: Int) :
         p.strokeWidth = s * 0.02f
         p.color = Util.withAlpha(accent, if (pressedNow) 0xDD else 0x40)
         c.drawCircle(cx, cy, s * 0.47f, p)
-        p.strokeWidth = s * 0.055f
+        }
+        p.style = Paint.Style.STROKE
+        p.strokeWidth = s * (if (unit > 0f) 0.042f else 0.055f)
         p.strokeCap = Paint.Cap.ROUND
         p.strokeJoin = Paint.Join.ROUND
-        p.color = if (icon == "power") 0xFFFF6B6B.toInt() else 0xFFF2F4F8.toInt()
+        p.color = if (icon == "power" && unit == 0f) 0xFFFF6B6B.toInt() else 0xFFF2F4F8.toInt()
         val u = s * 0.16f
         when (icon) {
             "power" -> {
@@ -216,6 +261,7 @@ class DpadView(ctx: Context, private val accent: Int, private val onKey: (Int) -
     private val path = Path()
     private val r = RectF()
     private var pressed = -1
+    var unit = 0f
     private val h = Handler(Looper.getMainLooper())
     private var repeat: Runnable? = null
 
@@ -272,10 +318,19 @@ class DpadView(ctx: Context, private val accent: Int, private val onKey: (Int) -
         super.onDraw(c)
         val cx = width / 2f
         val cy = height / 2f
-        val rad = min(width, height) / 2f * 0.97f
-        p.style = Paint.Style.FILL
-        p.color = 0xFF20242D.toInt()
-        c.drawCircle(cx, cy, rad, p)
+        val metal = unit > 0f
+        val rad = if (metal) min(width, height) / 2f - Metal.PAD * unit else min(width, height) / 2f * 0.97f
+        if (metal) {
+            Metal.cap(c, p, cx - rad, cy - rad, cx + rad, cy + rad, rad, unit, false, false)
+            p.shader = RadialGradient(cx, cy - rad * 0.4f, rad * 1.45f, 0xFF43464D.toInt(), 0xFF141518.toInt(), Shader.TileMode.CLAMP)
+            p.color = 0xFFFFFFFF.toInt()
+            c.drawCircle(cx, cy + unit, rad - 1.5f * unit, p)
+            p.shader = null
+        } else {
+            p.style = Paint.Style.FILL
+            p.color = 0xFF20242D.toInt()
+            c.drawCircle(cx, cy, rad, p)
+        }
         // bosilgan yo'nalish
         if (pressed >= 0 && pressed != Tv.KEY_OK) {
             val start = when (pressed) {
@@ -284,14 +339,14 @@ class DpadView(ctx: Context, private val accent: Int, private val onKey: (Int) -
                 Tv.KEY_LEFT -> 135f
                 else -> 225f
             }
-            p.color = Util.withAlpha(accent, 0x44)
+            p.color = if (metal) 0x33FFFFFF else Util.withAlpha(accent, 0x44)
             r.set(cx - rad, cy - rad, cx + rad, cy + rad)
             c.drawArc(r, start, 90f, true, p)
         }
         p.style = Paint.Style.STROKE
         p.strokeWidth = rad * 0.02f
         p.color = Util.withAlpha(accent, 0x55)
-        c.drawCircle(cx, cy, rad, p)
+        if (!metal) c.drawCircle(cx, cy, rad, p)
         // strelkalar
         p.strokeWidth = rad * 0.055f
         p.strokeCap = Paint.Cap.ROUND
@@ -311,6 +366,24 @@ class DpadView(ctx: Context, private val accent: Int, private val onKey: (Int) -
         chevron(cx - d, cy, -1f, 0f)
         chevron(cx + d, cy, 1f, 0f)
         // OK
+        if (metal) {
+            val k = rad * 0.36f
+            val dn = pressed == Tv.KEY_OK
+            p.style = Paint.Style.FILL
+            p.color = 0x99000000.toInt()
+            c.drawCircle(cx, cy + 2f * unit, k + 2f * unit, p)
+            p.shader = LinearGradient(0f, cy - k, 0f, cy + k, if (dn) 0xFFA9ADB4.toInt() else 0xFFF0F2F4.toInt(),
+                if (dn) 0xFFE9EBEE.toInt() else 0xFFA5A9B0.toInt(), Shader.TileMode.CLAMP)
+            p.color = 0xFFFFFFFF.toInt()
+            c.drawCircle(cx, cy, k, p)
+            p.shader = null
+            p.color = 0xFF1C1E22.toInt()
+            p.textSize = rad * 0.19f
+            p.textAlign = Paint.Align.CENTER
+            p.typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+            c.drawText("OK", cx, cy + p.textSize * 0.36f, p)
+            return
+        }
         p.style = Paint.Style.FILL
         p.color = if (pressed == Tv.KEY_OK) Util.withAlpha(accent, 0x88) else 0xFF2C313C.toInt()
         c.drawCircle(cx, cy, rad * 0.34f, p)
@@ -333,6 +406,9 @@ class RockerView(ctx: Context, private val label: String, private val accent: In
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private val r = RectF()
     private var pressed = 0
+    var unit = 0f
+    var arrows = false
+    private val path = Path()
     private val h = Handler(Looper.getMainLooper())
     private var repeat: Runnable? = null
 
@@ -366,6 +442,7 @@ class RockerView(ctx: Context, private val label: String, private val accent: In
 
     override fun onDraw(c: Canvas) {
         super.onDraw(c)
+        if (unit > 0f) { drawMetal(c); return }
         val w = width.toFloat()
         val hh = height.toFloat()
         val rad = w / 2f
@@ -403,6 +480,51 @@ class RockerView(ctx: Context, private val label: String, private val accent: In
         p.typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
         c.drawText(label, rad, hh / 2f + p.textSize * 0.36f, p)
     }
+
+    private fun drawMetal(c: Canvas) {
+        val m = Metal.PAD * unit
+        val l = m
+        val t = m
+        val rt = width - m
+        val b = height - m
+        val w = rt - l
+        val hh = b - t
+        val cx = width / 2f
+        val rad = 22f * unit
+        Metal.cap(c, p, l, t, rt, b, rad, unit, false, false)
+        if (pressed != 0) {
+            p.color = 0x33FFFFFF
+            c.save()
+            if (pressed > 0) c.clipRect(l, t, rt, height / 2f) else c.clipRect(l, height / 2f, rt, b)
+            r.set(l, t, rt, b)
+            c.drawRoundRect(r, rad, rad, p)
+            c.restore()
+        }
+        p.style = Paint.Style.STROKE
+        p.strokeWidth = w * 0.045f
+        p.strokeCap = Paint.Cap.ROUND
+        p.strokeJoin = Paint.Join.ROUND
+        p.color = 0xFFFFFFFF.toInt()
+        val u = w * 0.15f
+        val y1 = t + hh * 0.18f
+        val y2 = b - hh * 0.18f
+        if (arrows) {
+            path.reset()
+            path.moveTo(cx - u, y1 + u * 0.5f); path.lineTo(cx, y1 - u * 0.5f); path.lineTo(cx + u, y1 + u * 0.5f)
+            path.moveTo(cx - u, y2 - u * 0.5f); path.lineTo(cx, y2 + u * 0.5f); path.lineTo(cx + u, y2 - u * 0.5f)
+            c.drawPath(path, p)
+        } else {
+            c.drawLine(cx - u, y1, cx + u, y1, p)
+            c.drawLine(cx, y1 - u, cx, y1 + u, p)
+            c.drawLine(cx - u, y2, cx + u, y2, p)
+        }
+        p.style = Paint.Style.FILL
+        p.color = 0xFFC5C9D0.toInt()
+        p.textSize = w * 0.19f
+        p.textAlign = Paint.Align.CENTER
+        p.typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        c.drawText(label, cx, height / 2f + p.textSize * 0.36f, p)
+    }
 }
 
 /** To'liq ekranli pult oynasi */
@@ -411,6 +533,11 @@ class PultPanel(private val ctx: Context, private val accent: Int, private val o
     private val dens = ctx.resources.displayMetrics.density
     private fun dp(v: Int) = (v * dens).toInt()
     private val card = LinearLayout(ctx)
+    /** Ikkala oyna: pult (metall) va ulash oynasi — birga siljib chiqadi */
+    private val holder = FrameLayout(ctx)
+    private val panel = FrameLayout(ctx)
+    private var mTitle: TextView? = null
+    private var mSub: TextView? = null
     private val title = TextView(ctx)
     private val sub = TextView(ctx)
     private val body = FrameLayout(ctx)
@@ -469,7 +596,10 @@ class PultPanel(private val ctx: Context, private val accent: Int, private val o
         head.addView(x, LinearLayout.LayoutParams(dp(52), dp(52)))
         card.addView(head, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         card.addView(body, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply { topMargin = dp(6) })
-        addView(card, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER).apply {
+        holder.addView(panel, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        panel.visibility = View.GONE
+        addView(holder, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        holder.addView(card, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER).apply {
             setMargins(dp(10), dp(10), dp(10), dp(10))
         })
         h.post(tick)
@@ -479,14 +609,14 @@ class PultPanel(private val ctx: Context, private val accent: Int, private val o
     fun slideIn() {
         val w = resources.displayMetrics.widthPixels.toFloat()
         background.alpha = 0
-        card.translationX = -w
-        card.alpha = 0.3f
+        holder.translationX = -w
+        holder.alpha = 0.3f
         android.animation.ValueAnimator.ofInt(0, 255).apply {
             duration = 450L
             addUpdateListener { background.alpha = it.animatedValue as Int }
             start()
         }
-        card.animate().translationX(0f).alpha(1f).setDuration(650L)
+        holder.animate().translationX(0f).alpha(1f).setDuration(650L)
             .setInterpolator(android.view.animation.DecelerateInterpolator(2f)).start()
     }
 
@@ -499,7 +629,7 @@ class PultPanel(private val ctx: Context, private val accent: Int, private val o
             addUpdateListener { background.alpha = it.animatedValue as Int }
             start()
         }
-        card.animate().translationX(-w).alpha(0.3f).setDuration(420L)
+        holder.animate().translationX(-w).alpha(0.3f).setDuration(420L)
             .setInterpolator(android.view.animation.AccelerateInterpolator(1.5f))
             .withEndAction { end() }.start()
     }
@@ -573,6 +703,8 @@ class PultPanel(private val ctx: Context, private val accent: Int, private val o
         if (shownPaired != paired) {
             shownPaired = paired
             body.removeAllViews()
+            card.visibility = if (paired) View.GONE else View.VISIBLE
+            panel.visibility = if (paired) View.VISIBLE else View.GONE
             lastStage = -1
             lastFound = -1
             if (paired) buildControls() else {
@@ -581,105 +713,120 @@ class PultPanel(private val ctx: Context, private val accent: Int, private val o
             }
         }
         if (!paired) refreshPairing()
+        mTitle?.text = if (Tv.tvName.isNotEmpty()) Tv.tvName else "Televizor pulti"
+        mSub?.text = (if (Tv.connected) "\u25CF  Ulangan" else "\u25CB  Qayta ulanmoqda…") + (if (Tv.volLevel >= 0) "  ·  ovoz " + Tv.volPercent() else "")
+        mSub?.setTextColor(if (Tv.connected) 0xFF14713F.toInt() else 0xFF9A4A00.toInt())
     }
 
+    override fun onSizeChanged(w: Int, h0: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h0, oldw, oldh)
+        if (shownPaired == true) h.post { if (shownPaired == true) { buildControls(); refresh() } }
+    }
+
+    /**
+     * «Haqiqiy pult» (3-variant). Hamma tugma chizmadagi joyiga qo'yiladi va chizma
+     * butunligicha ekranga moslab kattalashtiriladi — shuning uchun hech narsa kesilmaydi.
+     */
     private fun buildControls() {
-        val land = resources.displayMetrics.widthPixels > resources.displayMetrics.heightPixels
-        val screenH = resources.displayMetrics.heightPixels / dens
-        val screenW = resources.displayMetrics.widthPixels / dens
-        var bs: Int
-        var dpad: Int
-        if (land) {
-            val availH = screenH - 110f
-            val availW = screenW - 70f
-            var b = min(84f, availH * 0.26f)
-            var d = min(300f, availH - b * 0.72f - 22f)
-            // hamma tugma to'liq sig'guncha kichraytiriladi
-            while (b > 30f && 2f * (b + 14f) + maxOf(d, 3f * (b * 0.72f + 14f)) + 28f + 2.7f * b + 46f > availW) {
-                b -= 1f
-                d *= 0.985f
-            }
-            bs = b.toInt()
-            dpad = d.toInt()
-        } else {
-            dpad = min(screenW * 0.68f, 300f).toInt()
-            bs = min(min(80f, (screenW - 60f) / 6.2f), (screenW - 90f) / 3.6f).toInt()
+        val sw = (if (width > 0) width else resources.displayMetrics.widthPixels).toFloat()
+        val sh = (if (height > 0) height else resources.displayMetrics.heightPixels).toFloat()
+        val land = sw > sh
+        val dw = if (land) 800f else 450f
+        val dh = if (land) 450f else 800f
+        val k = min(sw / dw, sh / dh)
+        val ox = (sw - dw * k) / 2f
+        val oy = (sh - dh * k) / 2f
+        panel.removeAllViews()
+
+        fun put(v: View, x: Float, y: Float, w: Float, hh: Float, pad: Float = 0f) {
+            panel.addView(v, LayoutParams(((w + 2 * pad) * k).toInt(), ((hh + 2 * pad) * k).toInt()).apply {
+                leftMargin = (ox + (x - pad) * k).toInt()
+                topMargin = (oy + (y - pad) * k).toInt()
+            })
         }
-        val ms = (bs * 0.72f).toInt()
-        val rockW = (bs * 0.95f).toInt()
-        // ovoz/kanal tugmalari qisqaroq
-        val rockH = if (land) (dpad * 0.6f).toInt() else (bs * 1.75f).toInt()
+        fun key(icon: String, x: Float, y: Float, w: Float, hh: Float = w, rad: Float = 0f, act: () -> Unit) {
+            val b = btn(icon, 10, act)
+            b.unit = k
+            b.radius = rad
+            put(b, x, y, w, hh, Metal.PAD)
+        }
 
-        val grid = LinearLayout(ctx)
-        grid.orientation = LinearLayout.VERTICAL
-        val r1 = LinearLayout(ctx)
-        r1.addView(btn("power", bs) { press(Tv.KEY_POWER) })
-        r1.addView(btn("menu", bs) { press(Tv.KEY_MENU) })
-        val r2 = LinearLayout(ctx)
-        r2.addView(btn("back", bs) { press(Tv.KEY_BACK) })
-        r2.addView(btn("home", bs) { press(Tv.KEY_HOME) })
-        val r3 = LinearLayout(ctx)
-        r3.addView(btn("yt", bs) { lastTouch = System.currentTimeMillis(); Tv.openLink("https://www.youtube.com") })
-        r3.addView(btn("tv", bs) { press(Tv.KEY_TV) })
-        grid.addView(r1)
-        grid.addView(r2)
-        grid.addView(r3)
+        // korpus: oq-kumush metall
+        val bodyBg = View(ctx)
+        bodyBg.isClickable = true
+        bodyBg.background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(
+            0xFFCFD2D7.toInt(), 0xFFF3F4F6.toInt(), 0xFFC3C7CD.toInt(), 0xFFE2E4E7.toInt())).apply {
+            cornerRadius = 56f * k
+            setStroke((2f * k).toInt().coerceAtLeast(1), 0xFFFAFBFC.toInt())
+        }
+        put(bodyBg, 14f, 14f, dw - 28f, dh - 28f)
 
-        val pad = DpadView(ctx, accent) { k -> press(k) }
-        // Multimedia: orqaga o'tkazish, ijro/pauza, oldinga o'tkazish (oldingi/keyingi — ovoz va kanal ostida)
-        val media = LinearLayout(ctx)
-        media.gravity = Gravity.CENTER
+        fun label(size: Float, color: Int, medium: Boolean): TextView {
+            val t = TextView(ctx)
+            t.setTextColor(color)
+            t.setTextSize(TypedValue.COMPLEX_UNIT_PX, size * k)
+            t.typeface = Typeface.create(if (medium) "sans-serif-medium" else "sans-serif", Typeface.NORMAL)
+            t.setSingleLine(true)
+            t.includeFontPadding = false
+            return t
+        }
+        val t1 = label(19f, 0xFF1C1F24.toInt(), true)
+        val t2 = label(15f, 0xFF14713F.toInt(), true)
+        mTitle = t1
+        mSub = t2
+        val tx = if (land) 60f else 50f
+        put(t1, tx, 34f, if (land) 440f else 300f, 26f)
+        put(t2, tx, 59f, if (land) 440f else 300f, 22f)
+        val x = label(26f, 0xFF33373D.toInt(), false)
+        x.text = "✕"
+        x.gravity = Gravity.CENTER
+        x.setOnClickListener { onClose() }
+        put(x, if (land) 700f else 352f, 28f, 54f, 54f)
+
+        val pad = DpadView(ctx, accent) { c -> press(c) }
+        pad.unit = k
+        val vol = RockerView(ctx, "OVOZ", accent, Tv.KEY_VOL_UP, Tv.KEY_VOL_DOWN) { c -> press(c) }
+        vol.unit = k
+        val ch = RockerView(ctx, "KANAL", accent, Tv.KEY_CH_UP, Tv.KEY_CH_DOWN) { c -> press(c) }
+        ch.unit = k
+        ch.arrows = true
         // YouTube'da bir bosish videoni boshiga qaytaradi — oldingi videoga o'tish uchun 2 marta bosiladi
-        media.addView(btn("rew", ms) { press(Tv.KEY_REWIND) })
-        media.addView(btn("pp", ms) { press(Tv.KEY_PLAY_PAUSE) })
-        media.addView(btn("ff", ms) { press(Tv.KEY_FFWD) })
-        val center = LinearLayout(ctx)
-        center.orientation = LinearLayout.VERTICAL
-        center.gravity = Gravity.CENTER_HORIZONTAL
-        center.addView(pad, LinearLayout.LayoutParams(dp(dpad), dp(dpad)))
-        center.addView(media, LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
+        val prev = { lastTouch = System.currentTimeMillis(); Tv.key(Tv.KEY_PREV, 2, 350L) }
+        val yt = { lastTouch = System.currentTimeMillis(); Tv.openLink("https://www.youtube.com") }
 
-        val rock = LinearLayout(ctx)
-        rock.orientation = LinearLayout.HORIZONTAL
-        rock.gravity = Gravity.CENTER_VERTICAL
-        val vol = RockerView(ctx, "OVOZ", accent, Tv.KEY_VOL_UP, Tv.KEY_VOL_DOWN) { k -> press(k) }
-        val ch = RockerView(ctx, "KANAL", accent, Tv.KEY_CH_UP, Tv.KEY_CH_DOWN) { k -> press(k) }
-        rock.addView(vol, LinearLayout.LayoutParams(dp(rockW), dp(rockH)).apply { setMargins(dp(8), 0, dp(8), 0) })
-        val mid = LinearLayout(ctx)
-        mid.orientation = LinearLayout.VERTICAL
-        mid.gravity = Gravity.CENTER
-        mid.addView(btn("mute", (bs * 0.8f).toInt()) { press(Tv.KEY_MUTE) })
-        rock.addView(mid)
-        rock.addView(ch, LinearLayout.LayoutParams(dp(rockW), dp(rockH)).apply { setMargins(dp(8), 0, dp(8), 0) })
-        // ostida ham: oldingi / keyingi video (qo'shiq)
-        val skip = LinearLayout(ctx)
-        skip.gravity = Gravity.CENTER
-        skip.addView(btn("prev", ms) { lastTouch = System.currentTimeMillis(); Tv.key(Tv.KEY_PREV, 2, 350L) })
-        skip.addView(btn("next", ms) { press(Tv.KEY_NEXT) })
-        val rockCol = LinearLayout(ctx)
-        rockCol.orientation = LinearLayout.VERTICAL
-        rockCol.gravity = Gravity.CENTER_HORIZONTAL
-        rockCol.addView(rock, LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
-        rockCol.addView(skip, LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { topMargin = dp(10) })
-
-        val wrap = LinearLayout(ctx)
-        wrap.gravity = Gravity.CENTER
         if (land) {
-            wrap.orientation = LinearLayout.HORIZONTAL
-            wrap.addView(grid)
-            wrap.addView(center, LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { setMargins(dp(14), 0, dp(14), 0) })
-            // o'ng tomondagi tugmalar yuqoriroqda
-            wrap.addView(rockCol, LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { gravity = Gravity.TOP; topMargin = dp(4) })
+            key("power", 54f, 100f, 76f) { press(Tv.KEY_POWER) }
+            key("menu", 146f, 100f, 76f) { press(Tv.KEY_MENU) }
+            key("back", 54f, 196f, 76f) { press(Tv.KEY_BACK) }
+            key("home", 146f, 196f, 76f) { press(Tv.KEY_HOME) }
+            key("yt", 54f, 292f, 76f) { yt() }
+            key("tv", 146f, 292f, 76f) { press(Tv.KEY_TV) }
+            put(pad, 250f, 98f, 236f, 236f, Metal.PAD)
+            key("rew", 254f, 352f, 68f, 56f, 20f) { press(Tv.KEY_REWIND) }
+            key("pp", 334f, 352f, 68f, 56f, 20f) { press(Tv.KEY_PLAY_PAUSE) }
+            key("ff", 414f, 352f, 68f, 56f, 20f) { press(Tv.KEY_FFWD) }
+            put(vol, 532f, 100f, 68f, 184f, Metal.PAD)
+            key("mute", 611f, 160f, 64f) { press(Tv.KEY_MUTE) }
+            put(ch, 686f, 100f, 68f, 184f, Metal.PAD)
+            key("prev", 548f, 320f, 86f, 66f, 22f) { prev() }
+            key("next", 652f, 320f, 86f, 66f, 22f) { press(Tv.KEY_NEXT) }
         } else {
-            wrap.orientation = LinearLayout.VERTICAL
-            wrap.addView(center, LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(6) })
-            val row = LinearLayout(ctx)
-            row.gravity = Gravity.CENTER
-            row.addView(grid)
-            row.addView(rockCol)
-            wrap.addView(row)
+            key("power", 46f, 98f, 76f) { press(Tv.KEY_POWER) }
+            key("back", 140f, 98f, 76f) { press(Tv.KEY_BACK) }
+            key("home", 234f, 98f, 76f) { press(Tv.KEY_HOME) }
+            key("menu", 328f, 98f, 76f) { press(Tv.KEY_MENU) }
+            put(pad, 101f, 194f, 248f, 248f, Metal.PAD)
+            key("rew", 111f, 462f, 68f, 56f, 20f) { press(Tv.KEY_REWIND) }
+            key("pp", 191f, 462f, 68f, 56f, 20f) { press(Tv.KEY_PLAY_PAUSE) }
+            key("ff", 271f, 462f, 68f, 56f, 20f) { press(Tv.KEY_FFWD) }
+            put(vol, 46f, 544f, 68f, 184f, Metal.PAD)
+            put(ch, 336f, 544f, 68f, 184f, Metal.PAD)
+            key("yt", 140f, 544f, 76f) { yt() }
+            key("tv", 234f, 544f, 76f) { press(Tv.KEY_TV) }
+            key("prev", 132f, 640f, 56f, 66f, 20f) { prev() }
+            key("mute", 197f, 645f, 56f) { press(Tv.KEY_MUTE) }
+            key("next", 262f, 640f, 56f, 66f, 20f) { press(Tv.KEY_NEXT) }
         }
-        body.addView(wrap, FrameLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER))
     }
 
     // ---------------- Ulash oynasi ----------------
