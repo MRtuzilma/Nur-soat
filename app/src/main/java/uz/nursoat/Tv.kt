@@ -286,8 +286,18 @@ object Tv {
     // ---------------- Topish (Wi-Fi tarmog'ida) ----------------
 
     fun discover(onDone: () -> Unit) {
-        val ctx = appCtx ?: return
         found.clear()
+        Thread {
+            val l = discoverSync()
+            for (x in l) if (found.none { it.second == x.second }) found.add(x)
+            main.post(onDone)
+        }.start()
+    }
+
+    /** Tarmoqdagi Android TV'larni topish (6 soniya, fon oqimida chaqiriladi) */
+    fun discoverSync(): List<Pair<String, String>> {
+        val ctx = appCtx ?: return emptyList()
+        val res = ArrayList<Pair<String, String>>()
         val nsd = ctx.getSystemService(Context.NSD_SERVICE) as NsdManager
         val wifi = ctx.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
         val lock = try { wifi.createMulticastLock("tv").apply { setReferenceCounted(false); acquire() } } catch (e: Exception) { null }
@@ -303,7 +313,7 @@ object Tv {
         try {
             nsd.discoverServices("_androidtvremote2._tcp", NsdManager.PROTOCOL_DNS_SD, listener)
         } catch (e: Exception) { }
-        Thread {
+        run {
             val end = System.currentTimeMillis() + 6000L
             while (System.currentTimeMillis() < end) {
                 val i = queue.poll(300, java.util.concurrent.TimeUnit.MILLISECONDS) ?: continue
@@ -313,7 +323,7 @@ object Tv {
                         override fun onResolveFailed(s: NsdServiceInfo?, e: Int) { done.countDown() }
                         override fun onServiceResolved(s: NsdServiceInfo?) {
                             val ip = s?.host?.hostAddress
-                            if (ip != null && found.none { it.second == ip }) found.add(Pair(s.serviceName ?: ip, ip))
+                            if (ip != null && res.none { it.second == ip }) res.add(Pair(s.serviceName ?: ip, ip))
                             done.countDown()
                         }
                     })
@@ -322,8 +332,24 @@ object Tv {
             }
             try { nsd.stopServiceDiscovery(listener) } catch (e: Exception) { }
             try { lock?.release() } catch (e: Exception) { }
-            main.post(onDone)
-        }.start()
+        }
+        return res
+    }
+
+    /**
+     * Televizor manzili o'zgargan bo'lsa (yo'riqnoma yangi IP bergan) — tarmoqdan qayta topish.
+     * Ulash (sertifikat) saqlanib qoladi, kod qayta so'ralmaydi.
+     */
+    private fun rediscover(): Boolean {
+        status = "Televizor qidirilmoqda…"
+        val l = discoverSync()
+        if (l.isEmpty()) return false
+        val name = prefs.tvName
+        val pick = l.firstOrNull { it.first == name } ?: (if (l.size == 1) l[0] else l.firstOrNull { it.second == prefs.tvHost })
+        if (pick == null) return false
+        if (pick.second != prefs.tvHost) prefs.tvHost = pick.second
+        if (pick.first != name && name.isEmpty()) { prefs.tvName = pick.first; tvName = pick.first }
+        return true
     }
 
     // ---------------- Ulash (bir marta) ----------------
@@ -450,13 +476,32 @@ object Tv {
         }
     }
 
+    @Volatile private var kick = false
+
+    /** Darhol qayta urinish (masalan Wi-Fi qayta ulanganda yoki pult ochilganda) */
+    fun retryNow() {
+        kick = true
+        if (paired && !running) start()
+    }
+
     private fun loop() {
         var wait = 2000L
+        var fails = 0
+        var lastDisc = 0L
         while (running) {
             try {
+                // Bir necha marta ulanmasa yoki har 10 daqiqada — televizorni tarmoqdan qayta qidirish
+                val now = System.currentTimeMillis()
+                if (fails >= 3 && now - lastDisc > (if (lastDisc == 0L) 0L else 10 * 60 * 1000L)) {
+                    lastDisc = now
+                    rediscover()
+                }
                 status = "Ulanmoqda…"
                 val s = connect(prefs.tvHost, 6466)
-                s.soTimeout = 0
+                // Televizor har necha soniyada «ping» yuboradi; 25 soniya jim bo'lsa — aloqa uzilgan
+                s.soTimeout = 25000
+                fails = 0
+                lastDisc = 0L
                 sock = s
                 val inp = s.inputStream
                 wait = 2000L
@@ -493,14 +538,18 @@ object Tv {
             } catch (e: Exception) {
                 connected = false
                 if (!running) break
-                status = "Televizor topilmadi (o'chiq bo'lishi mumkin)"
+                fails++
+                status = if (e is javax.net.ssl.SSLHandshakeException && fails > 6)
+                    "Televizor ulanishni rad etdi — pultdan qayta ulang"
+                else "Televizor topilmadi (o'chiq bo'lishi mumkin) — qayta urinilmoqda"
             }
             try { sock?.close() } catch (e: Exception) { }
             sock = null
             connected = false
             var slept = 0L
-            while (running && slept < wait) { Thread.sleep(500); slept += 500 }
-            wait = minOf(wait * 2, 30000L)
+            kick = false
+            while (running && slept < wait && !kick) { Thread.sleep(500); slept += 500 }
+            if (kick) { kick = false; wait = 2000L } else wait = minOf(wait * 2, 30000L)
         }
     }
 

@@ -66,6 +66,9 @@ class MainActivity : Activity() {
     private lateinit var appsBtn: TextView
     private lateinit var fp: RemoteIconView
     private lateinit var fpVid: FingerprintView
+    private lateinit var wxBtn: FrameLayout
+    private lateinit var wxIcon: ImageView
+    private var wxIconCode = -999
     private var pult: PultPanel? = null
     private lateinit var recTv: TextView
     private lateinit var ipTv: TextView
@@ -372,10 +375,30 @@ class MainActivity : Activity() {
         root.addView(fpVid, FrameLayout.LayoutParams(dp(64), dp(64), Gravity.BOTTOM or Gravity.START).apply {
             setMargins(dp(18), dp(10), dp(10), dp(96))
         })
+
+        // Barmoq izi ustida ob-havo tugmasi: bosilsa ob-havo oynasi ochiladi
+        wxBtn = FrameLayout(this)
+        wxBtn.alpha = 0.85f
+        wxIcon = ImageView(this)
+        wxIcon.setImageResource(R.drawable.w_sun)
+        wxBtn.addView(wxIcon, FrameLayout.LayoutParams(dp(38), dp(38), Gravity.CENTER))
+        wxBtn.setOnClickListener {
+            wxBtn.animate().scaleX(0.85f).scaleY(0.85f).setDuration(110L).withEndAction {
+                wxBtn.animate().scaleX(1f).scaleY(1f).setDuration(150L).start()
+            }.start()
+            if (State.weather != null) {
+                State.cardUntil = System.currentTimeMillis() + 30000L
+            } else {
+                android.widget.Toast.makeText(this, "Ob-havo hali yuklanmadi — internetni tekshiring", android.widget.Toast.LENGTH_LONG).show()
+            }
+        }
+        root.addView(wxBtn, FrameLayout.LayoutParams(dp(64), dp(64), Gravity.BOTTOM or Gravity.START).apply {
+            setMargins(dp(18), dp(10), dp(10), dp(172))
+        })
         recTv = tv(16f, 0xFFFF5A5A.toInt(), "sans-serif-medium")
         recTv.visibility = View.GONE
         root.addView(recTv, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.BOTTOM or Gravity.START).apply {
-            setMargins(dp(90), dp(10), dp(10), dp(118))
+            setMargins(dp(90), dp(10), dp(10), dp(190))
         })
 
         root.setOnClickListener { showGear() }
@@ -570,6 +593,11 @@ class MainActivity : Activity() {
         clock.glowColor = accent
         fp.color = Util.mix(accent, 0xFFFFFFFF.toInt(), 0.2f)
         fpVid.color = Util.mix(accent, 0xFFFFFFFF.toInt(), 0.2f)
+        wxBtn.background = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(Util.withAlpha(Util.mix(accent, 0xFF000000.toInt(), 0.82f), 0xCC))
+            setStroke(dp(1), Util.withAlpha(accent, 0x55))
+        }
         clock.showSeconds = prefs.showSeconds
         dateTv.setTextColor(Util.mix(accent, 0xFFFFFFFF.toInt(), 0.25f))
         val dmx = resources.displayMetrics
@@ -731,6 +759,15 @@ class MainActivity : Activity() {
 
         val cv = if (State.camActive) View.VISIBLE else View.GONE
         if (camTv.visibility != cv) camTv.visibility = cv
+        // ob-havo tugmasidagi belgi hozirgi ob-havoga mos
+        val wnow = State.weather
+        if (wnow != null) {
+            val key = wnow.code * 2 + (if (wnow.isDay) 1 else 0)
+            if (key != wxIconCode) {
+                wxIconCode = key
+                try { wxIcon.setImageResource(Weather.image(wnow.code, wnow.isDay)) } catch (e: Exception) { }
+            }
+        }
         if (State.openPult) {
             State.openPult = false
             showPult()
@@ -750,6 +787,7 @@ class MainActivity : Activity() {
         if (pult != null) return
         val p = PultPanel(this, Util.mix(accent, 0xFFFFFFFF.toInt(), 0.15f)) { hidePult() }
         pult = p
+        if (!Tv.connected) Tv.retryNow()
         root.addView(p, FrameLayout.LayoutParams(MATCH, MATCH))
         p.slideIn()
     }
