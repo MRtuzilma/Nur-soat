@@ -108,6 +108,13 @@ class ClockService : Service() {
             State.fxPreviewUntil = System.currentTimeMillis() + 30000L
             return
         }
+        if (a == "dua1" || a == "dua2") {
+            val pt = prayerTimes(Calendar.getInstance())
+            showDua(if (a == "dua1") 1 else 2, if (a == "dua1") pt[0] else pt[4])
+            speaker?.announce(listOf(if (a == "dua1") Uz.SAHAR_END else Uz.IFTOR), true)
+            return
+        }
+        if (a == "newyear") { newYear(); return }
         if (a == "bgoff" || a == "bgon") {
             prefs.bgPhoto = a == "bgon" && java.io.File(filesDir, "fon.jpg").exists()
             State.bgVersion++
@@ -235,6 +242,11 @@ class ClockService : Service() {
         if (prefs.lastChime == slotKey) return
         prefs.lastChime = slotKey
 
+        // Yangi yil kirgan daqiqa: tabrik kuyi, salyut va Madina ovozida tabrik (jimlik vaqtiga qaramay)
+        if (cal.get(Calendar.MONTH) == 0 && cal.get(Calendar.DAY_OF_MONTH) == 1 && nowMin == 0) {
+            newYear()
+            return
+        }
         if (bedNow) {
             bedtime()
             return
@@ -279,15 +291,15 @@ class ClockService : Service() {
                 return
             }
             if (nowMin == pt[0]) {
-                showEvent(R.drawable.w_moon, "Saharlik tugadi", Uz.SAHAR_END, 0xFFFFE08A.toInt(), 60000L)
+                showDua(1, pt[0])
                 speaker?.announce(listOf(Uz.SAHAR_END), true)
                 if (prefs.prayerTg) notifyOwner("\uD83C\uDF19 Saharlik vaqti tugadi · " + Util.hm(pt[0]) + "\n\uD83D\uDD4C " + Prayer.summary(pt))
                 return
             }
             if (nowMin == pt[4]) {
-                showEvent(R.drawable.w_sunset, "Iftorlik vaqti", Uz.IFTOR, 0xFFFFB347.toInt(), 60000L)
+                showDua(2, pt[4])
                 speaker?.announce(listOf(Uz.IFTOR), true)
-                notifyOwner("\uD83C\uDF07 Iftorlik vaqti bo'ldi · " + Util.hm(pt[4]))
+                notifyOwner("\uD83C\uDF07 Og'iz ochish vaqti bo'ldi · " + Util.hm(pt[4]))
                 return
             }
         }
@@ -398,6 +410,26 @@ class ClockService : Service() {
                 }
             } catch (e: Exception) { }
         }.start()
+    }
+
+    /** Duo ekrani: soat o'rniga ~35 soniya duo ko'rinadi */
+    private fun showDua(kind: Int, at: Int) {
+        State.duaKind = kind
+        State.duaTime = Util.hm(at)
+        State.duaUntil = System.currentTimeMillis() + 35000L
+        State.cardUntil = 0L
+        State.eventUntil = 0L
+        if (State.heat < 2) wakeScreen()
+    }
+
+    private fun newYear() {
+        val y = Calendar.getInstance().get(Calendar.YEAR)
+        showEvent(R.drawable.w_party, "Yangi yil muborak!", y.toString() + "-yil kirib keldi!", 0xFFFFD36E.toInt(), 20000L)
+        State.fxPreview = "yangiyil"
+        State.fxPreviewUntil = System.currentTimeMillis() + 40 * 60000L
+        State.nyPartyUntil = State.fxPreviewUntil
+        speaker?.celebrate(listOf(Uz.NEWYEAR))
+        notifyOwner("\uD83C\uDF84 " + y + "-yil kirib keldi! Yangi yilingiz muborak!")
     }
 
     private fun showEvent(icon: Int, title: String, sub: String, glow: Int, durMs: Long) {
@@ -905,7 +937,8 @@ class ClockService : Service() {
         "\uD83D\uDC41 /kuzatuv — harakat sezgichni yoqish/o'chirish\n" +
         "\u2B50 /yulduz — yulduzchalar, /bola Ism — bola qo'shish, /bolalar, /reyting\n" +
         "\uD83D\uDDBC Surat yuboring — soat orqasida fon bo'ladi va albomga qo'shiladi; /fon_ochir, /albom, /slayd\n" +
-        "\uD83C\uDF89 /bayram — bayram bezaklarini sinab ko'rish\n" +
+        "\uD83C\uDF89 /bayram — bayram bezaklarini sinab ko'rish, /yangiyil — Yangi yil tabrigini sinash\n" +
+        "\uD83C\uDF19 /duo — og'iz ochish/yopish duosini sinash\n" +
         "\uD83D\uDD12 /blok — ekranni bloklash, /ochish — blokdan ochish\n" +
         "\u23F0 Ovozli xabar + izohda vaqt (19:00) — o'sha vaqtda eshittiriladi; /rejalar, /bekor\n" +
         "\uD83C\uDF99 Ovozli xabar yuboring — soatdan sizning ovozingiz eshitiladi\n" +
@@ -1011,6 +1044,21 @@ class ClockService : Service() {
                     State.bgVersion++
                     bot.send(chat, "\uD83D\uDDBC Oxirgi surat yana fon qilindi. Olib tashlash: /fon_ochir")
                 } else bot.send(chat, "Hali surat yo'q. Suratni shu botga yuboring — soat orqasida fon bo'ladi.")
+            }
+            low.startsWith("/duo") -> {
+                val q = text.substringAfter(' ', "").lowercase(Locale.ROOT)
+                val k = if (q.contains("och") || q.contains("iftor")) 2 else if (q.contains("yop") || q.contains("sahar")) 1 else 0
+                if (k == 0) bot.send(chat, "\uD83C\uDF19 Duo ekranini sinash:\n/duo yopish — og'iz yopish (saharlik)\n/duo ochish — og'iz ochish (iftorlik)\n\nRamazonda bular o'z vaqtida o'zi chiqadi va ovozda aytiladi.")
+                else {
+                    val pt = prayerTimes(Calendar.getInstance())
+                    showDua(k, if (k == 1) pt[0] else pt[4])
+                    speaker?.announce(listOf(if (k == 1) Uz.SAHAR_END else Uz.IFTOR), true)
+                    bot.send(chat, "\uD83C\uDF19 Duo soat ekranida 35 soniya ko'rinadi.")
+                }
+            }
+            low.startsWith("/yangiyil") -> {
+                newYear()
+                bot.send(chat, "\uD83C\uDF84 Yangi yil tabrigi sinab ko'rilmoqda: kuy, salyut va tabrik.")
             }
             low.startsWith("/bayram") -> {
                 val q = text.substringAfter(' ', "").trim()

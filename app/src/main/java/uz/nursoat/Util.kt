@@ -23,6 +23,11 @@ object State {
     @Volatile var recUntil = 0L
     @Volatile var albumVersion = 0
     @Volatile var bgVersion = 0
+    /** Duo ekrani: 1 — og'iz yopish, 2 — og'iz ochish */
+    @Volatile var duaKind = 0
+    @Volatile var nyPartyUntil = 0L
+    @Volatile var duaUntil = 0L
+    @Volatile var duaTime = ""
     @Volatile var assistMsg = ""
     @Volatile var assistHeard = ""
     @Volatile var assistListenUntil = 0L
@@ -202,8 +207,21 @@ object Uz {
         "Telefon va televizorni o'chirish vaqti bo'ldi.", "Namozga tayyorlaning.", "Suv ichishni unutmang."
     )
     const val SAHAR_10 = "Saharlikka o'n daqiqa qoldi."
-    const val SAHAR_END = "Saharlik vaqti tugadi. Ro'zangiz qabul bo'lsin."
-    const val IFTOR = "Iftorlik vaqti bo'ldi. Ro'zangiz qabul bo'lsin."
+    const val SAHAR_END = "Og'iz yopish vaqti bo'ldi. Ro'zangiz qabul bo'lsin."
+    const val IFTOR = "Og'iz ochish vaqti bo'ldi. Ro'zangiz qabul bo'lsin."
+    const val NEWYEAR = "Yangi yil kirib keldi! Yangi yilingiz muborak bo'lsin! Yangi yilda oilamizga sog'lik, baxt va omad tilaymiz!"
+
+    /** Saharlik (og'iz yopish) va iftorlik (og'iz ochish) duolari: arabcha, o'qilishi, ma'nosi */
+    val DUA_SAHAR = arrayOf(
+        "نَوَيْتُ أَنْ أَصُومَ صَوْمَ شَهْرِ رَمَضَانَ مِنَ الْفَجْرِ إِلَى الْمَغْرِبِ خَالِصًا لِلَّهِ تَعَالَى اللَّهُ أَكْبَرُ",
+        "Navaytu an asuvma sovma shahri ramazona minal fajri ilal mag'ribi, xolisan lillahi ta'ala. Allohu akbar.",
+        "Ramazon oyining ro'zasini subhdan kun botguncha tutmoqni niyat qildim. Xolis Alloh taolo uchun. Alloh buyukdir."
+    )
+    val DUA_IFTOR = arrayOf(
+        "اللَّهُمَّ لَكَ صُمْتُ وَبِكَ آمَنْتُ وَعَلَيْكَ تَوَكَّلْتُ وَعَلَى رِزْقِكَ أَفْطَرْتُ فَاغْفِرْ لِي يَا غَفَّارُ مَا قَدَّمْتُ وَمَا أَخَّرْتُ",
+        "Allohumma laka sumtu va bika amantu va 'alayka tavakkaltu va 'ala rizqika aftartu, fag'firli ya G'offaru ma qoddamtu va ma axxortu.",
+        "Ey Alloh, ushbu ro'zamni Sen uchun tutdim, Senga iymon keltirdim, Senga tavakkal qildim va bergan rizqing bilan og'iz ochdim. Ey gunohlarni kechiruvchi Zot, avvalgi va keyingi gunohlarimni kechirgil."
+    )
     const val BIRTHDAY = "Bugun oilamizda tug'ilgan kun! Tug'ilgan kuningiz muborak bo'lsin!"
     /** g: — milodiy, h: — hijriy sana; oy-kun|matn */
     val HOLIDAYS = arrayOf(

@@ -164,6 +164,40 @@ class Speaker(ctx: Context) : TextToSpeech.OnInitListener {
         h.postDelayed({ playAt(texts, 0, pauseMs, my) }, delay)
     }
 
+    /** Yangi yil: avval bayram kuyi (assets/sound/ny.ogg), keyin tabrik so'zlari */
+    @Suppress("DEPRECATION")
+    fun celebrate(texts: List<String>) {
+        if (prefs.volume <= 0) return
+        stop()
+        State.speaking = true
+        State.speakStartAt = System.currentTimeMillis()
+        val my = ++gen
+        setVolume()
+        try {
+            val mp = MediaPlayer()
+            val afd = app.assets.openFd("sound/ny.ogg")
+            mp.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
+            afd.close()
+            mp.setAudioStreamType(AudioManager.STREAM_MUSIC)
+            mp.setOnCompletionListener { m ->
+                m.release()
+                if (player === m) player = null
+                if (my == gen) h.postDelayed({ playAt(texts, 0, 450L, my) }, 300L)
+            }
+            mp.setOnErrorListener { m, _, _ ->
+                m.release()
+                if (player === m) player = null
+                if (my == gen) playAt(texts, 0, 450L, my)
+                true
+            }
+            mp.prepare()
+            player = mp
+            mp.start()
+        } catch (e: Exception) {
+            playAt(texts, 0, 450L, my)
+        }
+    }
+
     /** Ovozli xabar faylini ijro etish (Telegram'dan kelgan) */
     fun playFile(f: java.io.File, onEnd0: (Boolean) -> Unit) {
         stop()

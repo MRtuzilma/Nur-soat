@@ -47,7 +47,7 @@ for s_ in re.findall(r'"([^"]+)"', pr):
 rm = re.search(r'REMINDERS = arrayOf\((.*?)\n    \)', U, re.S).group(1)
 for s_ in re.findall(r'"([^"]+)"', rm):
     add(s_)
-for name in ("SAHAR_10", "SAHAR_END", "IFTOR", "BIRTHDAY"):
+for name in ("SAHAR_10", "SAHAR_END", "IFTOR", "BIRTHDAY", "NEWYEAR"):
     add(re.search(name + r' = "([^"]+)"', U).group(1))
 hol = re.search(r'HOLIDAYS = arrayOf\((.*?)\n    \)', U, re.S).group(1)
 for s_ in re.findall(r'"[gh]:[0-9-]+\|([^"]+)"', hol):
