@@ -356,14 +356,20 @@ class SettingsActivity : Activity() {
         switchRow(look, "24 soatlik format", prefs.use24) { prefs.use24 = it }
         switchRow(look, "Ekranni asrash (soat ozgina siljib turadi)", prefs.shiftOn) { prefs.shiftOn = it }
         subTitle(look, "Jonli fon va bezaklar")
-        switchRow(look, "Jonli fon (qor, yomg'ir, tungi osmon — ob-havoga qarab)", prefs.fxOn) { prefs.fxOn = it }
+        switchRow(look, "Ob-havoga qarab jonli fon", prefs.fxOn) { prefs.fxOn = it }
+        for ((c, t) in Scenes.cats) {
+            val l = Scenes.of(c)
+            chips(look, t, l.map { it.name }, l.indexOf(Scenes.chosen(prefs, c))) { prefs.setScene(c, l[it].key); remoteAct("fx:" + l[it].key) }
+        }
+        chips(look, "Har doim turadigan fon", listOf("Ob-havoga qarab") + Scenes.all.map { it.name },
+            Scenes.all.indexOfFirst { it.key == prefs.scenePin } + 1) { prefs.scenePin = if (it == 0) "" else Scenes.all[it - 1].key }
         switchRow(look, "Telegram orqali yuborilgan surat — soat foni", prefs.bgPhoto) {
             prefs.bgPhoto = it && java.io.File(filesDir, "fon.jpg").exists()
             State.bgVersion++
             if (it && !prefs.bgPhoto) toast("Avval suratni Telegram botga yuboring")
         }
-        val fxKeys = listOf("snow", "rain", "night") + Decor.names.keys
-        chips(look, "30 soniya sinab ko'rish", listOf("Qor", "Yomg'ir", "Tun") + Decor.names.values, -1) {
+        val fxKeys = listOf("night") + Decor.names.keys
+        chips(look, "30 soniya sinab ko'rish", listOf("Tun") + Decor.names.values, -1) {
             remoteAct("fx:" + fxKeys[it])
             toast("Soat ekraniga qarang — 30 soniya ko'rinadi")
         }

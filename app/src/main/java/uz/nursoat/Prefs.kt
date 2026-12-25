@@ -218,6 +218,19 @@ class Prefs(ctx: Context) {
         get() = gb("bgPhoto", false)
         set(v) = pb("bgPhoto", v)
 
+    // Ob-havo fonlari
+    /** Har tur uchun tanlangan fon kaliti */
+    fun scene(cat: String): String = gs("sc_$cat", "")
+    fun setScene(cat: String, key: String) = ps("sc_$cat", key)
+    /** Har doim turadigan fon (bo'sh — ob-havoga qarab) */
+    var scenePin: String
+        get() = gs("scenePin", "")
+        set(v) = ps("scenePin", v)
+    /** Botdagi asosiy menyu tugmalari versiyasi */
+    var kbVer: Int
+        get() = gi("kbVer", 0)
+        set(v) = pi("kbVer", v)
+
     // Televizor pulti
     var tvHost: String
         get() = gs("tvHost", "")

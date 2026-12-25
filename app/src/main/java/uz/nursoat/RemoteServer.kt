@@ -289,6 +289,7 @@ class RemoteServer(ctx: Context, private val onAction: (String) -> Unit) {
         o.put("fxOn", prefs.fxOn)
         o.put("decorOn", prefs.decorOn)
         o.put("clockStyle", prefs.clockStyle)
+        o.put("scenePin", prefs.scenePin)
         o.put("bgPhoto", prefs.bgPhoto)
         o.put("holyOn", prefs.holyOn)
         o.put("tv", if (Tv.paired) "📺 " + Tv.tvName + " · " + Tv.status else "Televizor ulanmagan")
@@ -362,6 +363,7 @@ class RemoteServer(ctx: Context, private val onAction: (String) -> Unit) {
         if (o.has("slideWe")) prefs.slideWeekend = o.getBoolean("slideWe")
         if (o.has("fxOn")) prefs.fxOn = o.getBoolean("fxOn")
         if (o.has("decorOn")) prefs.decorOn = o.getBoolean("decorOn")
+        if (o.has("scenePin")) prefs.scenePin = o.getString("scenePin")
         if (o.has("clockStyle")) prefs.clockStyle = o.getInt("clockStyle").coerceIn(0, 1)
         if (o.has("bgPhoto")) {
             prefs.bgPhoto = o.getBoolean("bgPhoto") && java.io.File(app.filesDir, "fon.jpg").exists()

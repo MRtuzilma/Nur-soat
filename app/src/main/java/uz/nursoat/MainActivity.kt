@@ -957,31 +957,33 @@ class MainActivity : Activity() {
         var wfx = ""
         var dec = ""
         val w = State.weather
-        if (prefs.fxOn && w != null) {
-            val c = w.code
-            wfx = when {
-                c in 71..77 || c == 85 || c == 86 -> "snow"
-                c in 51..67 || c in 80..82 || c >= 95 -> "rain"
-                !w.isDay && c <= 2 -> "night"
-                else -> ""
-            }
-        }
         var name = ""
+        // Ob-havoga qarab fon (3 soatdan eski ma'lumot bo'yicha chiqmaydi)
+        if (prefs.fxOn && w != null && now - w.fetched < 3 * 3600000L) {
+            val cat = Scenes.catFor(w)
+            if (cat.isNotEmpty()) { dec = "havo"; name = Scenes.chosen(prefs, cat).key }
+            else if (!w.isDay && w.code <= 2) wfx = "night"
+        }
         if (prefs.decorOn) {
             val t = Decor.today(Calendar.getInstance(), prefs)
             if (t != null) { dec = t.first; name = t.second }
         }
+        // «Har doim tursin» deb belgilangan fon hammasidan ustun
+        val pin = Scenes.byKey(prefs.scenePin)
+        if (pin != null) { dec = "havo"; name = pin.key; wfx = "" }
         if (State.fxPreviewUntil > now) {
             val pv = State.fxPreview
-            if (pv == "snow" || pv == "rain" || pv == "night") { wfx = pv; dec = "" }
+            val sc = Scenes.byKey(pv)
+            if (sc != null) { dec = "havo"; name = sc.key; wfx = "" }
+            else if (pv == "night") { wfx = pv; dec = "" }
             else if (pv != "slide") {
-                dec = Decor.alias(pv); wfx = ""
+                dec = Decor.alias(pv); wfx = ""; name = ""
                 if (dec == "tugilgan") name = prefs.birthdays.firstOrNull()?.second ?: ""
             if (dec == "yangiyil" && State.nyPartyUntil > now) name = "party"
             }
         }
         // Surat foni (Telegram orqali yuborilgan) — o'chirilguncha turadi
-        val photo = prefs.bgPhoto && State.fxPreviewUntil <= now
+        val photo = prefs.bgPhoto && State.fxPreviewUntil <= now && pin == null
         if (photo && bgVer != State.bgVersion) {
             bgVer = State.bgVersion
             val f = java.io.File(filesDir, "fon.jpg")

@@ -236,6 +236,12 @@ class ClockService : Service() {
         // Dollar kursi (6 soatda bir marta)
         if (prefs.usdOn && System.currentTimeMillis() - usdAt > 6 * 3600 * 1000L) refreshUsd()
 
+        // Yangilanishdan keyin botdagi menyu tugmalarini bir marta yangilash
+        if (prefs.kbVer < 2 && prefs.tgOwner != 0L) tg?.let {
+            prefs.kbVer = 2
+            it.send(prefs.tgOwner, "\uD83C\uDF26 Menyuga «Ob-havo» tugmasi qo'shildi: fonlarni soatda ko'rib, tanlashingiz mumkin.", true)
+        }
+
         val beds = prefs.bedtimes
         val bedNow = beds.contains(nowMin)
         val slotKey = "$dayKey-$nowMin"
@@ -360,6 +366,64 @@ class ClockService : Service() {
         if (State.heat == 0 && State.bedtimeUntil < System.currentTimeMillis()) {
             State.cardUntil = System.currentTimeMillis() + State.CARD_MS
         }
+    }
+
+    // ---------------- Ob-havo fonlari menyusi (Telegram) ----------------
+
+    private fun sceneText(): String {
+        val pin = Scenes.byKey(prefs.scenePin)
+        val sb = StringBuilder("\uD83C\uDF26 Ob-havo fonlari\n\nTugmani bossangiz, fon soatda 1 daqiqa ko'rinadi.\n")
+        for ((c, t) in Scenes.cats) sb.append("\n").append(t).append(": ").append(Scenes.chosen(prefs, c).label)
+        sb.append("\n\n").append(if (pin != null) "\uD83D\uDCCC Hozir har doim turibdi: " + pin.label
+            else "\uD83D\uDD04 Hozir fon ob-havoga qarab o'zi chiqadi.")
+        return sb.toString()
+    }
+
+    private fun sceneKeyboard(last: Scene?): List<List<String>> {
+        val rows = ArrayList<List<String>>()
+        if (last != null) {
+            if (prefs.scenePin != last.key) rows.add(listOf("\uD83D\uDCCC Har doim tursin: " + last.name))
+            if (Scenes.chosen(prefs, last.cat).key != last.key) rows.add(listOf("\u2705 Ob-havoga qarab shu chiqsin: " + last.name))
+        }
+        if (prefs.scenePin.isNotEmpty()) rows.add(listOf("\uD83D\uDD04 Har doimni o'chirish"))
+        for (c in Scenes.cats.keys) rows.add(Scenes.of(c).map { it.label })
+        rows.add(listOf("\uD83D\uDD0A Hozirgi havoni aytish", "\u2B05\uFE0F Menyu"))
+        return rows
+    }
+
+    /** Ob-havo menyusi tugmalari. Tegishli bo'lmasa — false */
+    private fun onSceneButton(bot: Telegram, chat: Long, text: String): Boolean {
+        val sc = Scenes.find(text)
+        when {
+            text.startsWith("\uD83C\uDF26") -> bot.sendKb(chat, sceneText(), sceneKeyboard(Scenes.byKey(State.lastScene)))
+            text.startsWith("\uD83D\uDD0A") -> testWeather()
+            text.startsWith("\uD83D\uDD04") -> {
+                prefs.scenePin = ""
+                State.fxPreviewUntil = 0L
+                bot.sendKb(chat, "\uD83D\uDD04 O'chirildi. Endi fon ob-havoga qarab o'zi chiqadi.", sceneKeyboard(null))
+            }
+            text.startsWith("\uD83D\uDCCC") && sc != null -> {
+                prefs.scenePin = sc.key
+                State.fxPreviewUntil = 0L
+                bot.sendKb(chat, "\uD83D\uDCCC " + sc.label + " endi har doim turadi.\nO'chirish: «\uD83D\uDD04 Har doimni o'chirish».", sceneKeyboard(null))
+            }
+            text.startsWith("\u2705") && sc != null -> {
+                prefs.setScene(sc.cat, sc.key)
+                bot.sendKb(chat, "\u2705 " + Scenes.cats[sc.cat] + ", " + sc.label + " chiqadi.", sceneKeyboard(sc))
+            }
+            sc != null && text == sc.label -> {
+                State.lastScene = sc.key
+                State.cardUntil = 0L
+                State.fxPreview = sc.key
+                State.fxPreviewUntil = System.currentTimeMillis() + 60000L
+                if (State.heat < 2) wakeScreen()
+                bot.sendKb(chat, sc.label + " — " + sc.desc + ". Soatda 1 daqiqa ko'rinadi." +
+                    (if (State.heat != 0 || prefs.screenLock) "\n\u26A0\uFE0F Hozir telefon qizigan yoki ekran bloklangan, fon ko'rinmasligi mumkin." else ""),
+                    sceneKeyboard(sc))
+            }
+            else -> return false
+        }
+        return true
     }
 
     private var prayerDay = ""
@@ -946,6 +1010,7 @@ class ClockService : Service() {
         "\uD83D\uDD0A /ovoz 70 — ovoz balandligi (0–100)\n" +
         "\uD83C\uDF19 /uxlash 21:00 — bolalar uxlash vaqti\n" +
         "\uD83C\uDF05 /uygotish 07:00 — ertalabki uyg'otish\n" +
+        "\uD83C\uDF26 Ob-havo — ob-havo fonlarini soatda ko'rish va tanlash\n" +
         "\u2600\uFE0F /obhavo — ob-havoni soatda ko'rsatib aytish"
 
     /** Egasining ovozli xabarini soat telefonidan eshittirish */
@@ -1032,6 +1097,11 @@ class ClockService : Service() {
             bot.sendKb(chat, starChange(text.substring(2, text.length - 3), -1, "tg"), starKeyboard())
             return
         }
+        if (low.startsWith("/fonlar")) {
+            bot.sendKb(chat, sceneText(), sceneKeyboard(null))
+            return
+        }
+        if (onSceneButton(bot, chat, text)) return
         when {
             low.startsWith("/fon_ochir") || low.startsWith("/fonochir") -> {
                 prefs.bgPhoto = false

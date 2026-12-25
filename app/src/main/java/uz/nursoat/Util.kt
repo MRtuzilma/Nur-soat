@@ -36,6 +36,8 @@ object State {
     @Volatile var assistUntil = 0L
     @Volatile var assistStatus = "o'chiq"
     @Volatile var openPult = false
+    /** Botda oxirgi ko'rilgan fon */
+    @Volatile var lastScene = ""
     @Volatile var fxPreview = ""
     @Volatile var fxPreviewUntil = 0L
     @Volatile var babyStatus = ""
