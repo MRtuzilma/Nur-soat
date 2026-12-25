@@ -358,7 +358,7 @@ class ClockService : Service() {
 
     private fun showWeatherCard() {
         if (State.heat == 0 && State.bedtimeUntil < System.currentTimeMillis()) {
-            State.cardUntil = System.currentTimeMillis() + 30000L
+            State.cardUntil = System.currentTimeMillis() + State.CARD_MS
         }
     }
 
@@ -1212,7 +1212,7 @@ class ClockService : Service() {
             speaker?.announce(listOf("Ob-havo ma'lumoti hali yuklanmadi. Internetni tekshiring."), false)
             return
         }
-        State.cardUntil = System.currentTimeMillis() + 30000L
+        State.cardUntil = System.currentTimeMillis() + State.CARD_MS
         wakeScreen()
         speaker?.announce(Weather.phraseParts(w), true)
     }

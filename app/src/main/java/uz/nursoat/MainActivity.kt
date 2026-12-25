@@ -427,7 +427,7 @@ class MainActivity : Activity() {
                 wxBtn.animate().scaleX(1f).scaleY(1f).setDuration(150L).start()
             }.start()
             if (State.weather != null) {
-                State.cardUntil = System.currentTimeMillis() + 30000L
+                State.cardUntil = System.currentTimeMillis() + State.CARD_MS
             } else {
                 android.widget.Toast.makeText(this, "Ob-havo hali yuklanmadi — internetni tekshiring", android.widget.Toast.LENGTH_LONG).show()
             }

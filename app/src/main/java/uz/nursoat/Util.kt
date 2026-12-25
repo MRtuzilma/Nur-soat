@@ -41,6 +41,8 @@ object State {
     @Volatile var babyStatus = ""
     @Volatile var bedtimeUntil = 0L
     /** Ob-havo oynasi shu vaqtgacha ko'rinadi */
+    /** Ob-havo oynasi ekranda turish vaqti */
+    const val CARD_MS = 5000L
     @Volatile var cardUntil = 0L
     // Umumiy xabar oynasi (tong, namoz, ertangi ob-havo, zaryadlovchi)
     @Volatile var eventUntil = 0L

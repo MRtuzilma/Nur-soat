@@ -41,7 +41,8 @@ object Decor {
         val m = cal.get(Calendar.MONTH) + 1
         val d = cal.get(Calendar.DAY_OF_MONTH)
         val bd = prefs.birthdays.filter { it.first == "$m-$d" }.map { it.second }
-        if (bd.isNotEmpty()) return Pair("tugilgan", bd.joinToString(", "))
+        val off = prefs.decorOff
+        if (bd.isNotEmpty() && "tugilgan" !in off) return Pair("tugilgan", bd.joinToString(", "))
         val hj = Hijri.of(cal, prefs.hijriAdj)
         val key = when {
             // Hayitlar — katta bayram: bir necha kun oldin boshlanadi
@@ -59,7 +60,7 @@ object Decor {
             m == 12 && d == 8 -> "konstitutsiya"
             else -> ""
         }
-        return if (key.isEmpty()) null else Pair(key, "")
+        return if (key.isEmpty() || key in off) null else Pair(key, "")
     }
 
     /** Bot uchun nom bo'yicha kalit topish ("navroz", "8-mart", "yangi yil"...) */

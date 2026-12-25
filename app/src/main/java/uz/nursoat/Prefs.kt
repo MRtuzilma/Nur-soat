@@ -202,6 +202,10 @@ class Prefs(ctx: Context) {
     var fxOn: Boolean
         get() = gb("fxOn", true)
         set(v) = pb("fxOn", v)
+    /** O'chirib qo'yilgan bayram bezaklari (kalitlar, vergul bilan) */
+    var decorOff: Set<String>
+        get() = gs("decorOff", "").split(",").filter { it.isNotEmpty() }.toSet()
+        set(v) = ps("decorOff", v.joinToString(","))
     var decorOn: Boolean
         get() = gb("decorOn", true)
         set(v) = pb("decorOn", v)

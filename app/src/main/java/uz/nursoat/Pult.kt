@@ -426,7 +426,7 @@ class PultPanel(private val ctx: Context, private val accent: Int, private val o
     private val tick = object : Runnable {
         override fun run() {
             refresh()
-            if (System.currentTimeMillis() - lastTouch > 60000L) {
+            if (System.currentTimeMillis() - lastTouch > (if (shownPaired == true) 60000L else 180000L)) {
                 onClose()
                 return
             }
@@ -512,6 +512,7 @@ class PultPanel(private val ctx: Context, private val accent: Int, private val o
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
         h.removeCallbacksAndMessages(null)
+        if (!Tv.connected) Tv.cancelPairing()
     }
 
     private fun press(k: Int) {
@@ -541,15 +542,43 @@ class PultPanel(private val ctx: Context, private val accent: Int, private val o
         return b
     }
 
+    private var lostAt = 0L
+    private var autoTried = false
+
+    /** Televizorni qidirish. Ilgari ulanmagan bo'lsa va bitta topilsa — kod so'rash o'zi boshlanadi */
+    private fun search() {
+        Tv.pairMsg = "Televizor qidirilmoqda…"
+        Tv.pairStage = 0
+        Tv.discover {
+            if (Tv.connected || Tv.pairStage != 0) return@discover
+            lastFound = -1
+            if (!Tv.paired && Tv.found.size == 1 && !autoTried) {
+                autoTried = true
+                Tv.startPairing(Tv.found[0].second, Tv.found[0].first)
+            } else Tv.pairMsg = if (Tv.found.isEmpty())
+                "Televizor topilmadi. U yoqilganini va shu Wi-Fi'da ekanini tekshiring, keyin qayta qidiring."
+            else "Televizoringizni tanlang — ekranida kod chiqadi:"
+        }
+    }
+
     private fun refresh() {
-        val paired = Tv.paired
+        // Pult faqat televizor ulangan bo'lsa ko'rinadi; aks holda — ulash oynasi.
+        // Aloqa qisqa uzilsa (8 soniyagacha) pult almashib ketmaydi.
+        val now = System.currentTimeMillis()
+        if (Tv.connected) lostAt = 0L else if (lostAt == 0L) lostAt = now
+        val paired = Tv.connected || (shownPaired == true && now - lostAt < 8000L)
         title.text = "📺 " + (if (Tv.tvName.isNotEmpty()) Tv.tvName else "Televizor pulti")
         sub.text = if (paired) Tv.status + (if (Tv.volLevel >= 0) "  ·  ovoz " + Tv.volPercent() else "")
-            else "Televizor hali ulanmagan"
+            else if (Tv.paired) "Ilgari ulangan televizor topilsa, o'zi ulanadi" else "Televizor hali ulanmagan"
         if (shownPaired != paired) {
             shownPaired = paired
             body.removeAllViews()
-            if (paired) buildControls() else buildPairing()
+            lastStage = -1
+            lastFound = -1
+            if (paired) buildControls() else {
+                buildPairing()
+                if (Tv.pairStage != 2) search()
+            }
         }
         if (!paired) refreshPairing()
     }
@@ -565,11 +594,10 @@ class PultPanel(private val ctx: Context, private val accent: Int, private val o
             val availW = screenW - 70f
             var b = min(84f, availH * 0.26f)
             var d = min(300f, availH - b * 0.72f - 22f)
-            val need = 2f * (b + 14f) + maxOf(d, 5f * (b * 0.72f + 14f)) + 28f + 2.7f * b + 46f
-            if (need > availW) {
-                val k = availW / need
-                b *= k
-                d *= k
+            // hamma tugma to'liq sig'guncha kichraytiriladi
+            while (b > 30f && 2f * (b + 14f) + maxOf(d, 3f * (b * 0.72f + 14f)) + 28f + 2.7f * b + 46f > availW) {
+                b -= 1f
+                d *= 0.985f
             }
             bs = b.toInt()
             dpad = d.toInt()
@@ -598,20 +626,18 @@ class PultPanel(private val ctx: Context, private val accent: Int, private val o
         grid.addView(r3)
 
         val pad = DpadView(ctx, accent) { k -> press(k) }
-        // Multimedia: oldingi video, orqaga o'tkazish, ijro/pauza, oldinga o'tkazish, keyingi video
+        // Multimedia: orqaga o'tkazish, ijro/pauza, oldinga o'tkazish (oldingi/keyingi — ovoz va kanal ostida)
         val media = LinearLayout(ctx)
         media.gravity = Gravity.CENTER
         // YouTube'da bir bosish videoni boshiga qaytaradi — oldingi videoga o'tish uchun 2 marta bosiladi
-        media.addView(btn("prev", ms) { lastTouch = System.currentTimeMillis(); Tv.key(Tv.KEY_PREV, 2, 350L) })
         media.addView(btn("rew", ms) { press(Tv.KEY_REWIND) })
         media.addView(btn("pp", ms) { press(Tv.KEY_PLAY_PAUSE) })
         media.addView(btn("ff", ms) { press(Tv.KEY_FFWD) })
-        media.addView(btn("next", ms) { press(Tv.KEY_NEXT) })
         val center = LinearLayout(ctx)
         center.orientation = LinearLayout.VERTICAL
         center.gravity = Gravity.CENTER_HORIZONTAL
         center.addView(pad, LinearLayout.LayoutParams(dp(dpad), dp(dpad)))
-        center.addView(media)
+        center.addView(media, LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
 
         val rock = LinearLayout(ctx)
         rock.orientation = LinearLayout.HORIZONTAL
@@ -633,7 +659,7 @@ class PultPanel(private val ctx: Context, private val accent: Int, private val o
         val rockCol = LinearLayout(ctx)
         rockCol.orientation = LinearLayout.VERTICAL
         rockCol.gravity = Gravity.CENTER_HORIZONTAL
-        rockCol.addView(rock)
+        rockCol.addView(rock, LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
         rockCol.addView(skip, LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { topMargin = dp(10) })
 
         val wrap = LinearLayout(ctx)
@@ -683,7 +709,7 @@ class PultPanel(private val ctx: Context, private val accent: Int, private val o
         val info = TextView(ctx)
         info.setTextColor(0xFFCDD3DE.toInt())
         info.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
-        info.text = "Televizor va soat bitta Wi-Fi'ga ulangan bo'lsin. Televizorni yoqing va «Qidirish»ni bosing."
+        info.text = "Televizor va soat bitta Wi-Fi'ga ulangan bo'lsin. Televizor ekranida chiqqan kodni shu yerga kiritasiz."
         box.addView(info)
         val msg = TextView(ctx)
         msg.setTextColor(accent)
@@ -692,12 +718,8 @@ class PultPanel(private val ctx: Context, private val accent: Int, private val o
         pairMsgTv = msg
         box.addView(msg)
         box.addView(bigBtn("🔍  Televizorni qidirish") {
-            Tv.pairMsg = "Qidirilmoqda (6 soniya)…"
-            Tv.pairStage = 0
-            Tv.discover {
-                Tv.pairMsg = if (Tv.found.isEmpty()) "Televizor topilmadi. IP manzilni qo'lda kiriting (televizor sozlamalari → Tarmoq)." else "Televizoringizni tanlang:"
-                lastFound = -1
-            }
+            if (Tv.paired) Tv.retryNow()
+            search()
         }, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply { topMargin = dp(6) })
         val fb = LinearLayout(ctx)
         fb.orientation = LinearLayout.VERTICAL

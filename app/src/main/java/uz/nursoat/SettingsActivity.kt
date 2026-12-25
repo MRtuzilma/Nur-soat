@@ -357,7 +357,6 @@ class SettingsActivity : Activity() {
         switchRow(look, "Ekranni asrash (soat ozgina siljib turadi)", prefs.shiftOn) { prefs.shiftOn = it }
         subTitle(look, "Jonli fon va bezaklar")
         switchRow(look, "Jonli fon (qor, yomg'ir, tungi osmon — ob-havoga qarab)", prefs.fxOn) { prefs.fxOn = it }
-        switchRow(look, "Bayram bezaklari (bayram kuni bo'yi, katta bayramlarda bir necha kun oldin)", prefs.decorOn) { prefs.decorOn = it }
         switchRow(look, "Telegram orqali yuborilgan surat — soat foni", prefs.bgPhoto) {
             prefs.bgPhoto = it && java.io.File(filesDir, "fon.jpg").exists()
             State.bgVersion++
@@ -367,6 +366,16 @@ class SettingsActivity : Activity() {
         chips(look, "30 soniya sinab ko'rish", listOf("Qor", "Yomg'ir", "Tun") + Decor.names.values, -1) {
             remoteAct("fx:" + fxKeys[it])
             toast("Soat ekraniga qarang — 30 soniya ko'rinadi")
+        }
+
+        // ---------- Bayram foni ----------
+        val hb = section("\uD83C\uDF89", "Bayram foni", "Yoqish va o'chirish")
+        switchRow(hb, "Bayram foni (hammasi)", prefs.decorOn) { prefs.decorOn = it }
+        subTitle(hb, "Har birini alohida")
+        for ((k, n) in Decor.names) {
+            switchRow(hb, n, k !in prefs.decorOff) { on ->
+                prefs.decorOff = if (on) prefs.decorOff - k else prefs.decorOff + k
+            }
         }
 
         // ---------- 2. Ekran yorqinligi ----------
