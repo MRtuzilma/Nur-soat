@@ -22,6 +22,7 @@ object State {
     @Volatile var speakEndAt = 0L
     @Volatile var recUntil = 0L
     @Volatile var albumVersion = 0
+    @Volatile var bgVersion = 0
     @Volatile var assistMsg = ""
     @Volatile var assistHeard = ""
     @Volatile var assistListenUntil = 0L

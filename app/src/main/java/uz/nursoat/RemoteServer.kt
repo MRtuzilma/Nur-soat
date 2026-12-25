@@ -288,6 +288,8 @@ class RemoteServer(ctx: Context, private val onAction: (String) -> Unit) {
         o.put("slideWe", prefs.slideWeekend)
         o.put("fxOn", prefs.fxOn)
         o.put("decorOn", prefs.decorOn)
+        o.put("clockStyle", prefs.clockStyle)
+        o.put("bgPhoto", prefs.bgPhoto)
         o.put("holyOn", prefs.holyOn)
         o.put("tv", if (Tv.paired) "📺 " + Tv.tvName + " · " + Tv.status else "Televizor ulanmagan")
         o.put("tempValid", State.tempValid)
@@ -360,6 +362,11 @@ class RemoteServer(ctx: Context, private val onAction: (String) -> Unit) {
         if (o.has("slideWe")) prefs.slideWeekend = o.getBoolean("slideWe")
         if (o.has("fxOn")) prefs.fxOn = o.getBoolean("fxOn")
         if (o.has("decorOn")) prefs.decorOn = o.getBoolean("decorOn")
+        if (o.has("clockStyle")) prefs.clockStyle = o.getInt("clockStyle").coerceIn(0, 1)
+        if (o.has("bgPhoto")) {
+            prefs.bgPhoto = o.getBoolean("bgPhoto") && java.io.File(app.filesDir, "fon.jpg").exists()
+            State.bgVersion++
+        }
         if (o.has("holyOn")) prefs.holyOn = o.getBoolean("holyOn")
         if (o.has("tDim")) prefs.dimTemp = o.getInt("tDim").coerceIn(30, 60)
         if (o.has("tBlock")) prefs.blockTemp = o.getInt("tBlock").coerceIn(30, 60)

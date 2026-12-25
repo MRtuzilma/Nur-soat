@@ -350,15 +350,21 @@ class SettingsActivity : Activity() {
 
         // ---------- 1. Soat ko'rinishi ----------
         val look = section("\uD83D\uDD70", "Soat ko'rinishi", "Rang, soniyalar, 24 soat")
+        chips(look, "Soat uslubi", listOf("Varaqli kartochkalar", "Nurli raqamlar"), if (prefs.clockStyle == 1) 0 else 1) { prefs.clockStyle = if (it == 0) 1 else 0 }
         chips(look, "Soat rangi", Util.colorNames.toList(), prefs.colorIndex, Util.colors) { prefs.colorIndex = it }
         switchRow(look, "Soniyalarni ko'rsatish", prefs.showSeconds) { prefs.showSeconds = it }
         switchRow(look, "24 soatlik format", prefs.use24) { prefs.use24 = it }
         switchRow(look, "Ekranni asrash (soat ozgina siljib turadi)", prefs.shiftOn) { prefs.shiftOn = it }
         subTitle(look, "Jonli fon va bezaklar")
         switchRow(look, "Jonli fon (qor, yomg'ir, tungi osmon — ob-havoga qarab)", prefs.fxOn) { prefs.fxOn = it }
-        switchRow(look, "Bayram bezaklari (Yangi yil, Navro'z, Ramazon, hayit)", prefs.decorOn) { prefs.decorOn = it }
-        val fxKeys = listOf("snow", "rain", "night", "newyear", "navroz", "ramadan", "hayit")
-        chips(look, "30 soniya sinab ko'rish", listOf("Qor", "Yomg'ir", "Tun", "Yangi yil", "Navro'z", "Ramazon", "Hayit"), -1) {
+        switchRow(look, "Bayram bezaklari (bayram kuni bo'yi, katta bayramlarda bir necha kun oldin)", prefs.decorOn) { prefs.decorOn = it }
+        switchRow(look, "Telegram orqali yuborilgan surat — soat foni", prefs.bgPhoto) {
+            prefs.bgPhoto = it && java.io.File(filesDir, "fon.jpg").exists()
+            State.bgVersion++
+            if (it && !prefs.bgPhoto) toast("Avval suratni Telegram botga yuboring")
+        }
+        val fxKeys = listOf("snow", "rain", "night") + Decor.names.keys
+        chips(look, "30 soniya sinab ko'rish", listOf("Qor", "Yomg'ir", "Tun") + Decor.names.values, -1) {
             remoteAct("fx:" + fxKeys[it])
             toast("Soat ekraniga qarang — 30 soniya ko'rinadi")
         }

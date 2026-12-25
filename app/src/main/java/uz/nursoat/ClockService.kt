@@ -108,6 +108,11 @@ class ClockService : Service() {
             State.fxPreviewUntil = System.currentTimeMillis() + 30000L
             return
         }
+        if (a == "bgoff" || a == "bgon") {
+            prefs.bgPhoto = a == "bgon" && java.io.File(filesDir, "fon.jpg").exists()
+            State.bgVersion++
+            return
+        }
         when (a) {
             "albumclear" -> Album.clear(this)
             "tvyt" -> Tv.openLink("https://www.youtube.com")
@@ -702,9 +707,23 @@ class ClockService : Service() {
             val ok = bot.download(fileId, tmp) && Album.add(this, tmp)
             tmp.delete()
             val n = Album.count(this)
+            // Oxirgi surat — soat orqasida fon bo'ladi (o'chirilguncha)
+            var fon = false
+            if (ok) {
+                val last = Album.list(this).lastOrNull()
+                if (last != null) try {
+                    last.copyTo(java.io.File(filesDir, "fon.jpg"), true)
+                    fon = true
+                } catch (e: Exception) { }
+            }
             h.post {
+                if (fon) {
+                    prefs.bgPhoto = true
+                    State.bgVersion++
+                }
                 if (!ok) bot.send(chat, "\u26A0\uFE0F Suratni saqlab bo'lmadi, qayta yuboring.")
-                else bot.send(chat, "\uD83D\uDDBC Surat albomga qo'shildi (" + n + " ta).\n" +
+                else bot.send(chat, "\uD83D\uDDBC Surat soat orqasiga fon qilib qo'yildi va albomga qo'shildi (" + n + " ta).\n" +
+                    "Fonni olib tashlash: /fon_ochir\n" +
                     (if (prefs.slideOn) "Slayd-shou: " + Util.hm(prefs.slideFrom) + "–" + Util.hm(prefs.slideTo) + (if (prefs.slideWeekend) ", dam olish kunlari" else "")
                     else "Slayd-shou o'chiq — /slayd buyrug'i bilan yoqing.") + "\nAlbomni tozalash: /albom_tozala")
             }
@@ -885,7 +904,8 @@ class ClockService : Service() {
         "\uD83D\uDCCA /holat — soat, ob-havo, zaryad, namoz\n" +
         "\uD83D\uDC41 /kuzatuv — harakat sezgichni yoqish/o'chirish\n" +
         "\u2B50 /yulduz — yulduzchalar, /bola Ism — bola qo'shish, /bolalar, /reyting\n" +
-        "\uD83D\uDDBC Surat yuboring — oila albomiga; /albom, /slayd\n" +
+        "\uD83D\uDDBC Surat yuboring — soat orqasida fon bo'ladi va albomga qo'shiladi; /fon_ochir, /albom, /slayd\n" +
+        "\uD83C\uDF89 /bayram — bayram bezaklarini sinab ko'rish\n" +
         "\uD83D\uDD12 /blok — ekranni bloklash, /ochish — blokdan ochish\n" +
         "\u23F0 Ovozli xabar + izohda vaqt (19:00) — o'sha vaqtda eshittiriladi; /rejalar, /bekor\n" +
         "\uD83C\uDF99 Ovozli xabar yuboring — soatdan sizning ovozingiz eshitiladi\n" +
@@ -980,6 +1000,33 @@ class ClockService : Service() {
             return
         }
         when {
+            low.startsWith("/fon_ochir") || low.startsWith("/fonochir") -> {
+                prefs.bgPhoto = false
+                State.bgVersion++
+                bot.send(chat, "Surat foni olib tashlandi. Qayta qo'yish: /fon")
+            }
+            low.startsWith("/fon") -> {
+                if (java.io.File(filesDir, "fon.jpg").exists()) {
+                    prefs.bgPhoto = true
+                    State.bgVersion++
+                    bot.send(chat, "\uD83D\uDDBC Oxirgi surat yana fon qilindi. Olib tashlash: /fon_ochir")
+                } else bot.send(chat, "Hali surat yo'q. Suratni shu botga yuboring — soat orqasida fon bo'ladi.")
+            }
+            low.startsWith("/bayram") -> {
+                val q = text.substringAfter(' ', "").trim()
+                val k = Decor.find(q)
+                if (q.isEmpty() || k == null) {
+                    var i = 0
+                    bot.send(chat, "\uD83C\uDF89 Bayram bezagini 1 daqiqa sinab ko'rish:\n" +
+                        Decor.names.entries.joinToString("\n") { (++i).toString() + ". " + it.value + " — /bayram " + it.key } +
+                        "\n\nYoki raqam bilan: /bayram 3" +
+                        (if (prefs.bgPhoto) "\n\n(Surat foni turibdi — sinov paytida bezak ko'rinadi.)" else ""))
+                } else {
+                    State.fxPreview = k
+                    State.fxPreviewUntil = System.currentTimeMillis() + 60000L
+                    bot.send(chat, "\uD83C\uDF89 " + Decor.names[k] + " bezagi soat ekranida 1 daqiqa ko'rinadi.")
+                }
+            }
             low.startsWith("/yulduz") || low.contains("yulduzcha") -> {
                 if (prefs.kids.isEmpty()) bot.send(chat, "Avval bolalarni qo'shing:\n/bola Ali\n/bola Madina")
                 else bot.sendKb(chat, "\u2B50 Yulduzchalar (shu hafta):\n\n" + leaderboard() +

@@ -57,6 +57,13 @@ class MainActivity : Activity() {
     private var slideAlbumVer = -1
     private var slideCur: View? = null
     private lateinit var clock: GlowClockView
+    private lateinit var flip: FlipClockView
+    private lateinit var decorWeb: DecorWeb
+    private lateinit var bgImg: ImageView
+    private lateinit var bgDim: View
+    private var bgVer = -1
+    private var bgOn = false
+    private var decorMode = false
     private lateinit var dateTv: TextView
     private lateinit var bottomRow: LinearLayout
     private lateinit var sepTv: TextView
@@ -173,6 +180,7 @@ class MainActivity : Activity() {
 
     override fun onPause() {
         h.removeCallbacks(tick)
+        decorWeb.pauseAnim()
         super.onPause()
     }
 
@@ -221,13 +229,35 @@ class MainActivity : Activity() {
         glowBg = View(this)
         root.addView(glowBg, FrameLayout.LayoutParams(MATCH, MATCH))
 
-        // Jonli fon va bayram bezaklari (soat orqasida)
+        // Telegram orqali yuborilgan surat — soat orqasida fon
+        bgImg = ImageView(this)
+        bgImg.scaleType = ImageView.ScaleType.CENTER_CROP
+        bgImg.visibility = View.GONE
+        root.addView(bgImg, FrameLayout.LayoutParams(MATCH, MATCH))
+        bgDim = View(this)
+        bgDim.background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(0x66000000, 0x88000000.toInt(), 0xCC000000.toInt()))
+        bgDim.visibility = View.GONE
+        root.addView(bgDim, FrameLayout.LayoutParams(MATCH, MATCH))
+
+        // Bayram bezaklari (jonli rasm sahifasi)
+        decorWeb = DecorWeb(this)
+        decorWeb.visibility = View.GONE
+        root.addView(decorWeb, FrameLayout.LayoutParams(MATCH, MATCH))
+
+        // Jonli fon (qor, yomg'ir, tungi osmon)
         amb = AmbientView(this)
         root.addView(amb, FrameLayout.LayoutParams(MATCH, MATCH))
 
         // Faqat soat — butun ekran bo'ylab
         clock = GlowClockView(this)
         root.addView(clock, FrameLayout.LayoutParams(MATCH, MATCH).apply {
+            setMargins(dp(10), dp(10), dp(10), dp(44))
+        })
+        // «4f» varaqli soat
+        flip = FlipClockView(this)
+        flip.visibility = View.GONE
+        root.addView(flip, FrameLayout.LayoutParams(MATCH, MATCH).apply {
             setMargins(dp(10), dp(10), dp(10), dp(44))
         })
 
@@ -606,6 +636,10 @@ class MainActivity : Activity() {
             setStroke(dp(1), Util.withAlpha(accent, 0x55))
         }
         clock.showSeconds = prefs.showSeconds
+        flip.accent = accent
+        val flipOn = prefs.clockStyle == 1
+        clock.visibility = if (flipOn) View.GONE else View.VISIBLE
+        flip.visibility = if (flipOn) View.VISIBLE else View.GONE
         dateTv.setTextColor(Util.mix(accent, 0xFFFFFFFF.toInt(), 0.25f))
         val dmx = resources.displayMetrics
         val shortSide = minOf(dmx.widthPixels, dmx.heightPixels).toFloat()
@@ -628,9 +662,8 @@ class MainActivity : Activity() {
         icl.height = (dsz * 1.5f).toInt()
         prayIcon.layoutParams = icl
         // Soat pastki qatorga tegmasligi uchun joy
-        val clp = clock.layoutParams as FrameLayout.LayoutParams
-        clp.bottomMargin = (dsz * 1.8f).toInt() + dp(22)
-        clock.layoutParams = clp
+        bottomGap = (dsz * 1.8f).toInt() + dp(22)
+        layoutClock()
         val dm = resources.displayMetrics
         val g = GradientDrawable()
         g.gradientType = GradientDrawable.RADIAL_GRADIENT
@@ -639,6 +672,28 @@ class MainActivity : Activity() {
         glowBg.background = g
         layoutCard()
         lastMinute = -1
+    }
+
+    private var bottomGap = 0
+
+    /** Soat joylashuvi: bayram bezagi bor kuni soat biroz kichrayib, bezakka joy qoladi */
+    private fun layoutClock() {
+        val dm = resources.displayMetrics
+        val w = if (root.width > 0) root.width else dm.widthPixels
+        val hh = if (root.height > 0) root.height else dm.heightPixels
+        for (v in arrayOf<View>(clock, flip)) {
+            val lp = v.layoutParams as FrameLayout.LayoutParams
+            if (decorMode && w > hh) {
+                lp.setMargins((w * 0.19f).toInt(), (hh * 0.13f).toInt(), (w * 0.19f).toInt(), (hh * 0.36f).toInt())
+            } else if (decorMode) {
+                lp.setMargins(dp(14), (hh * 0.12f).toInt(), dp(14), (hh * 0.34f).toInt())
+            } else {
+                lp.setMargins(dp(10), dp(10), dp(10), bottomGap)
+            }
+            v.layoutParams = lp
+        }
+        val back = decorMode || bgOn
+        flip.cardAlpha = if (back) 175 else 255
     }
 
     /** Ob-havo oynasini ekranga moslab: raqam va belgi iloji boricha katta */
@@ -697,6 +752,7 @@ class MainActivity : Activity() {
 
         val hStr = if (prefs.use24) Util.two(hh) else (if (hh % 12 == 0) 12 else hh % 12).toString()
         clock.setTime(hStr, Util.two(mm), Util.two(ss), ss % 2 == 0)
+        if (flip.visibility == View.VISIBLE) flip.setTime(hStr, Util.two(mm), ss % 2 == 0)
 
         if (mm != lastMinute) {
             lastMinute = mm
@@ -712,6 +768,8 @@ class MainActivity : Activity() {
                 clock.translationX = 0f
                 clock.translationY = 0f
             }
+            flip.translationX = clock.translationX
+            flip.translationY = clock.translationY
         }
 
         if (State.prefsVersion != seenVersion) {
@@ -836,28 +894,54 @@ class MainActivity : Activity() {
                 else -> ""
             }
         }
+        var name = ""
         if (prefs.decorOn) {
-            val cal = Calendar.getInstance()
-            val m = cal.get(Calendar.MONTH) + 1
-            val d = cal.get(Calendar.DAY_OF_MONTH)
-            val hj = Hijri.of(cal, prefs.hijriAdj)
-            dec = when {
-                (m == 12 && d >= 20) || (m == 1 && d <= 10) -> "newyear"
-                m == 3 && d in 14..25 -> "navroz"
-                (hj[1] == 10 && hj[2] <= 3) || (hj[1] == 12 && hj[2] in 10..13) -> "hayit"
-                hj[1] == 9 -> "ramadan"
-                else -> ""
-            }
+            val t = Decor.today(Calendar.getInstance(), prefs)
+            if (t != null) { dec = t.first; name = t.second }
         }
         if (State.fxPreviewUntil > now) {
             val pv = State.fxPreview
-            if (pv == "snow" || pv == "rain" || pv == "night") { wfx = pv; dec = "" } else { dec = pv; wfx = "" }
+            if (pv == "snow" || pv == "rain" || pv == "night") { wfx = pv; dec = "" }
+            else if (pv != "slide") {
+                dec = Decor.alias(pv); wfx = ""
+                if (dec == "tugilgan") name = prefs.birthdays.firstOrNull()?.second ?: ""
+            }
         }
-        // Ramazon/hayit bezagida tungi osmon o'zi chiziladi
-        if (dec == "ramadan" || dec == "hayit") { if (wfx == "night") wfx = "" }
+        // Surat foni (Telegram orqali yuborilgan) — o'chirilguncha turadi
+        val photo = prefs.bgPhoto && State.fxPreviewUntil <= now
+        if (photo && bgVer != State.bgVersion) {
+            bgVer = State.bgVersion
+            val f = java.io.File(filesDir, "fon.jpg")
+            val dm = resources.displayMetrics
+            val bm = if (f.exists()) Album.load(f, max(dm.widthPixels, dm.heightPixels), min(dm.widthPixels, dm.heightPixels)) else null
+            bgImg.setImageBitmap(bm)
+        }
+        val showPhoto = photo && heat == 0 && bgImg.drawable != null
+        if (!photo && bgVer != -1) { bgVer = -1; bgImg.setImageDrawable(null) }
+        val pv2 = if (showPhoto) View.VISIBLE else View.GONE
+        if (bgImg.visibility != pv2) { bgImg.visibility = pv2; bgDim.visibility = pv2 }
+        if (showPhoto) dec = ""
+        // Bayram bezagi
+        val bed = State.bedtimeUntil > now
+        val showDec = dec.isNotEmpty() && heat == 0
+        if (showDec) {
+            decorWeb.show(dec, name)
+            if (bed) decorWeb.pauseAnim()
+            if (decorWeb.visibility != View.VISIBLE) decorWeb.visibility = View.VISIBLE
+        } else if (decorWeb.visibility != View.GONE) {
+            decorWeb.visibility = View.GONE
+            decorWeb.clear()
+        }
+        if (showDec != decorMode || showPhoto != bgOn) {
+            decorMode = showDec
+            bgOn = showPhoto
+            layoutClock()
+        }
+        // Bezak yoki surat bor paytda qor/yomg'ir chizilmaydi
+        if (showDec || showPhoto) wfx = ""
         amb.weather = wfx
-        amb.decor = dec
-        val v = if (heat == 0 && (wfx.isNotEmpty() || dec.isNotEmpty())) View.VISIBLE else View.GONE
+        amb.decor = ""
+        val v = if (heat == 0 && wfx.isNotEmpty()) View.VISIBLE else View.GONE
         if (amb.visibility != v) {
             amb.visibility = v
             if (v == View.VISIBLE) amb.invalidate()

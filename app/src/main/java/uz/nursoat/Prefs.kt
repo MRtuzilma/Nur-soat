@@ -205,6 +205,14 @@ class Prefs(ctx: Context) {
     var decorOn: Boolean
         get() = gb("decorOn", true)
         set(v) = pb("decorOn", v)
+    /** Soat uslubi: 0 — nurli raqamlar, 1 — varaqli kartochkalar («4f») */
+    var clockStyle: Int
+        get() = gi("clockStyle", 1)
+        set(v) = pi("clockStyle", v)
+    /** Telegram orqali yuborilgan surat soat orqasida fon bo'lib turadi */
+    var bgPhoto: Boolean
+        get() = gb("bgPhoto", false)
+        set(v) = pb("bgPhoto", v)
 
     // Televizor pulti
     var tvHost: String

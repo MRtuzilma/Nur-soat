@@ -88,6 +88,7 @@ details.card .body{padding:0 20px 14px}
     <div class="body">
     <div class="lab">Soat rangi</div>
     <div class="colors" id="colors"></div>
+    <div class="row">Soat uslubi <select data-k="clockStyle" data-n="1"><option value="1">Varaqli kartochkalar</option><option value="0">Nurli raqamlar</option></select></div>
     <div class="row">Soniyalarni ko'rsatish <label class="sw"><input type="checkbox" data-k="secs"><span></span></label></div>
     <div class="row">24 soatlik format <label class="sw"><input type="checkbox" data-k="h24"><span></span></label></div>
     <div class="row">Ekranni asrash (soat ozgina siljiydi) <label class="sw"><input type="checkbox" data-k="shift"><span></span></label></div>
@@ -206,7 +207,12 @@ details.card .body{padding:0 20px 14px}
     <div class="row">Bayram bezaklari <label class="sw"><input type="checkbox" data-k="decorOn"><span></span></label></div>
     <div class="row">Juma, Arafa, Qadr kechasini eslatish <label class="sw"><input type="checkbox" data-k="holyOn"><span></span></label></div>
     <div class="flex"><button class="btn" onclick="act('fx:snow')">❄️ Qor</button><button class="btn" onclick="act('fx:rain')">🌧 Yomg'ir</button><button class="btn" onclick="act('fx:night')">🌙 Tun</button></div>
-    <div class="flex"><button class="btn" onclick="act('fx:newyear')">🎄 Yangi yil</button><button class="btn" onclick="act('fx:navroz')">🌸 Navro'z</button><button class="btn" onclick="act('fx:ramadan')">🏮 Ramazon</button></div>
+    <div class="note">Bayram tugmasini bossangiz — soat ekranida 30 soniya ko'rinadi.</div>
+    <div class="flex"><button class="btn" onclick="act('fx:yangiyil')">🎄 Yangi yil</button><button class="btn" onclick="act('fx:navroz')">🌸 Navro'z</button><button class="btn" onclick="act('fx:ayollar')">💐 8-mart</button></div>
+    <div class="flex"><button class="btn" onclick="act('fx:xotira')">🔥 9-may</button><button class="btn" onclick="act('fx:mustaqillik')">🇺🇿 Mustaqillik</button><button class="btn" onclick="act('fx:ustoz')">📖 Ustozlar</button></div>
+    <div class="flex"><button class="btn" onclick="act('fx:bayroq')">🏳 Bayroq kuni</button><button class="btn" onclick="act('fx:konstitutsiya')">📘 Konstitutsiya</button><button class="btn" onclick="act('fx:ramazon')">🏮 Ramazon</button></div>
+    <div class="flex"><button class="btn" onclick="act('fx:ramazonhayit')">🌙 Ramazon hayiti</button><button class="btn" onclick="act('fx:qurbonhayit')">🕌 Qurbon hayiti</button><button class="btn" onclick="act('fx:tugilgan')">🎂 Tug'ilgan kun</button></div>
+    <div class="row">Telegram'dan yuborilgan surat — soat foni <label class="sw"><input type="checkbox" data-k="bgPhoto"><span></span></label></div>
     <button class="btn" onclick="act('juma')">🕌 Juma tabrigini sinash</button>
     </div>
   </details>
