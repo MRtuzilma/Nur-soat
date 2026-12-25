@@ -369,11 +369,11 @@ class SettingsActivity : Activity() {
         }
 
         // ---------- Bayram foni ----------
-        val hb = section("\uD83C\uDF89", "Bayram foni", "Yoqish va o'chirish")
-        switchRow(hb, "Bayram foni (hammasi)", prefs.decorOn) { prefs.decorOn = it }
-        subTitle(hb, "Har birini alohida")
+        val bayramFon = section("\uD83C\uDF89", "Bayram foni", "Yoqish va o'chirish")
+        switchRow(bayramFon, "Bayram foni (hammasi)", prefs.decorOn) { prefs.decorOn = it }
+        subTitle(bayramFon, "Har birini alohida")
         for ((k, n) in Decor.names) {
-            switchRow(hb, n, k !in prefs.decorOff) { on ->
+            switchRow(bayramFon, n, k !in prefs.decorOff) { on ->
                 prefs.decorOff = if (on) prefs.decorOff - k else prefs.decorOff + k
             }
         }
