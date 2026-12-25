@@ -67,6 +67,23 @@ font-size:6.2vh;letter-spacing:.5px;color:#f3d98c;text-shadow:0 2px 12px rgba(0,
 </svg>
 <div id="gr">Ramazon hayiti muborak!</div>
 
+<script>/* Ekranga moslash: rasm 844x390 birlikda chizilgan. Ekran torroq bo'lsa, chetdagi bezaklar kesilmasdan ichkariga suriladi. */
+(function(){var s=document.getElementById("sc"),L=null,NS="http://www.w3.org/2000/svg",BG=[];
+function collect(p,out,k,ox){[].slice.call(p.children).forEach(function(e){var t=e.tagName;if(t=="defs"||t=="style"||t=="script")return;
+  var r=e.getBoundingClientRect(),w=r.width/k,c=(r.left+r.width/2-ox)/k;if(!r.width||e.hasAttribute("data-stay"))return;
+  if(e.getAttribute("mask")){out.push([e,100]);return;} // hilol: niqob ostidagi butun qatlam
+  if(t=="rect"&&w>=840){if(+e.getAttribute("height")>=380)BG.push(e);return;}
+  var round=t=="circle"||t=="ellipse";
+  if(w>480&&!round){if(t=="g"&&!e.getAttribute("class")&&!e.getAttribute("transform"))collect(e,out,k,ox);return;}
+  if(Math.abs(c-422)<25)return;out.push([e,c]);});}
+function fit(){var w=innerWidth,h=innerHeight;if(!w||!h)return;
+  if(!L){s.setAttribute("viewBox","0 0 844 390");var k=Math.max(w/844,h/390),o=[];collect(s,o,k,(w-844*k)/2);
+    L=o.map(function(q){var g=document.createElementNS(NS,"g");q[0].parentNode.insertBefore(g,q[0]);g.appendChild(q[0]);return[g,q[1]];});}
+  var a=w/h,vw=Math.min(844,Math.max(470,390*a)),vh=Math.max(390,vw/a),d=(844-vw)/2,m=+s.getAttribute("data-r")||0;
+  s.setAttribute("viewBox",d+" "+(390-vh)+" "+vw+" "+vh);
+  BG.forEach(function(e){e.setAttribute("y",390-vh-1);e.setAttribute("height",vh+2);});
+  L.forEach(function(q){q[0].setAttribute("transform","translate("+(q[1]>422?-d-m:d)+" 0)");});}
+fit();addEventListener("resize",fit);})();</script>
 <style>.lite .tw,.lite .drift,.still *{animation:none!important}</style>
 <script>(function(){var k=0;function test(){var n=0,t=performance.now();(function f(){if(++n<45)return requestAnimationFrame(f);
 var a=(performance.now()-t)/n;if(a>42){k++;document.documentElement.className=k>1?"lite still":"lite";if(k>1){document.querySelector("svg").pauseAnimations();return;}}

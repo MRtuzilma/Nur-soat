@@ -5,7 +5,9 @@ canvas{position:fixed;left:0;top:0;width:100%;height:100%;object-fit:cover}</sty
 <script>
 /* Ob-havo fonlari. Qaysi biri ko'rinishi manzildagi #qor1 kabi belgidan olinadi. */
 (function(){
-var W=800,H=450,TAU=Math.PI*2;
+// Balandlik ekran nisbatiga moslanadi — yon tomonlar kesilmaydi
+function fitH(){return innerWidth&&innerHeight?Math.round(Math.max(360,Math.min(620,800*innerHeight/innerWidth))):450;}
+var W=800,H=fitH(),TAU=Math.PI*2;
 function R(a,b){return a+(b-a)*Math.random();}
 function mk(w,h,s){var c=document.createElement('canvas');c.width=w*(s||1);c.height=h*(s||1);var g=c.getContext('2d');if(s)g.scale(s,s);c.g=g;return c;}
 function lin(g,x0,y0,x1,y1,st){var l=g.createLinearGradient(x0,y0,x1,y1);for(var i=0;i<st.length;i+=2)l.addColorStop(st[i],st[i+1]);return l;}
@@ -216,6 +218,7 @@ function size(v){q=v;c.width=Math.round(W*q);c.height=Math.round(H*q);x.setTrans
 size(Math.max(.8,Math.min(1.35,Math.max(innerWidth,innerHeight)*(window.devicePixelRatio||1)/W)));
 function pick(){var f=M[location.hash.slice(1)]||snow1;s=f();t=0;n=sum=0;}
 addEventListener('hashchange',pick);pick();
+addEventListener('resize',function(){var h=fitH();if(Math.abs(h-H)>6){H=h;size(q);pick();}});
 function tick(now){requestAnimationFrame(tick);var d=(now-last)/1000;if(d<step)return;last=now;
   // eski telefonda sekinlashsa, aniqlik biroz pasaytiriladi
   if(d<.5){sum+=d;if(++n==30){if(sum/n>step+.012){if(q>.5)size(q*.75);else step=.048;}n=sum=0;}}
