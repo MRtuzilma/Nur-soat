@@ -23,7 +23,7 @@ jobs:
             unitTests.all { it.systemProperty("snap.out", rootProject.file("out").absolutePath); it.maxHeapSize = "2g" } } }
           dependencies { testImplementation("junit:junit:4.13.2"); testImplementation("org.robolectric:robolectric:4.13") }
           X
-          chmod +x gradlew; ./gradlew --no-daemon :app:testDebugUnitTest --tests 'uz.nursoat.SnapTest' --stacktrace
+          chmod +x gradlew; ./gradlew --no-daemon :app:testDebugUnitTest --tests 'uz.nursoat.S*Test' --stacktrace
       - name: Natija
         if: always()
         run: |

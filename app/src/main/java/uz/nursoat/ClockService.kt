@@ -392,7 +392,7 @@ class ClockService : Service() {
     }
 
     /** Ob-havo menyusi tugmalari. Tegishli bo'lmasa — false */
-    private fun onSceneButton(bot: Telegram, chat: Long, text: String): Boolean {
+    private fun onSceneButton(bot: TgBot, chat: Long, text: String): Boolean {
         val sc = Scenes.find(text)
         when {
             text.startsWith("\uD83C\uDF26") -> bot.sendKb(chat, sceneText(), sceneKeyboard(Scenes.byKey(State.lastScene)))
@@ -411,7 +411,7 @@ class ClockService : Service() {
                 prefs.setScene(sc.cat, sc.key)
                 bot.sendKb(chat, "\u2705 " + Scenes.cats[sc.cat] + ", " + sc.label + " chiqadi.", sceneKeyboard(sc))
             }
-            sc != null && text == sc.label -> {
+            sc != null && !text.startsWith("/") && Scenes.plain(text) == sc.key -> {
                 State.lastScene = sc.key
                 State.cardUntil = 0L
                 State.fxPreview = sc.key

@@ -35,9 +35,12 @@ object Scenes {
     fun byKey(k: String): Scene? = all.firstOrNull { it.key == k }
     fun chosen(p: Prefs, cat: String): Scene = byKey(p.scene(cat)) ?: of(cat)[0]
 
+    /** Faqat harf va raqamlar */
+    fun plain(t: String): String = t.lowercase().filter { it in 'a'..'z' || it in '0'..'9' }
+
     /** Matndagi nom bo'yicha: "❄️ Qor 1", "yomgir 2" ... */
     fun find(text: String): Scene? {
-        val s = text.lowercase().filter { it in 'a'..'z' || it in '0'..'9' }
+        val s = plain(text)
         return all.firstOrNull { s.contains(it.key) }
     }
 
