@@ -579,7 +579,8 @@ class PultPanel(private val ctx: Context, private val accent: Int, private val o
         }
         val ms = (bs * 0.72f).toInt()
         val rockW = (bs * 0.95f).toInt()
-        val rockH = if (land) dpad else (bs * 2.3f).toInt()
+        // ovoz/kanal tugmalari qisqaroq
+        val rockH = if (land) (dpad * 0.6f).toInt() else (bs * 1.75f).toInt()
 
         val grid = LinearLayout(ctx)
         grid.orientation = LinearLayout.VERTICAL
@@ -624,6 +625,16 @@ class PultPanel(private val ctx: Context, private val accent: Int, private val o
         mid.addView(btn("mute", (bs * 0.8f).toInt()) { press(Tv.KEY_MUTE) })
         rock.addView(mid)
         rock.addView(ch, LinearLayout.LayoutParams(dp(rockW), dp(rockH)).apply { setMargins(dp(8), 0, dp(8), 0) })
+        // ostida ham: oldingi / keyingi video (qo'shiq)
+        val skip = LinearLayout(ctx)
+        skip.gravity = Gravity.CENTER
+        skip.addView(btn("prev", ms) { lastTouch = System.currentTimeMillis(); Tv.key(Tv.KEY_PREV, 2, 350L) })
+        skip.addView(btn("next", ms) { press(Tv.KEY_NEXT) })
+        val rockCol = LinearLayout(ctx)
+        rockCol.orientation = LinearLayout.VERTICAL
+        rockCol.gravity = Gravity.CENTER_HORIZONTAL
+        rockCol.addView(rock)
+        rockCol.addView(skip, LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { topMargin = dp(10) })
 
         val wrap = LinearLayout(ctx)
         wrap.gravity = Gravity.CENTER
@@ -631,14 +642,15 @@ class PultPanel(private val ctx: Context, private val accent: Int, private val o
             wrap.orientation = LinearLayout.HORIZONTAL
             wrap.addView(grid)
             wrap.addView(center, LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { setMargins(dp(14), 0, dp(14), 0) })
-            wrap.addView(rock)
+            // o'ng tomondagi tugmalar yuqoriroqda
+            wrap.addView(rockCol, LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { gravity = Gravity.TOP; topMargin = dp(4) })
         } else {
             wrap.orientation = LinearLayout.VERTICAL
             wrap.addView(center, LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(6) })
             val row = LinearLayout(ctx)
             row.gravity = Gravity.CENTER
             row.addView(grid)
-            row.addView(rock)
+            row.addView(rockCol)
             wrap.addView(row)
         }
         body.addView(wrap, FrameLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER))

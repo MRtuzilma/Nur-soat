@@ -746,13 +746,8 @@ class MainActivity : Activity() {
         val hh = if (root.height > 0) root.height else dm.heightPixels
         for (v in arrayOf<View>(clock, flip)) {
             val lp = v.layoutParams as FrameLayout.LayoutParams
-            if (decorMode && w > hh) {
-                lp.setMargins((w * 0.19f).toInt(), (hh * 0.13f).toInt(), (w * 0.19f).toInt(), (hh * 0.36f).toInt())
-            } else if (decorMode) {
-                lp.setMargins(dp(14), (hh * 0.12f).toInt(), dp(14), (hh * 0.34f).toInt())
-            } else {
-                lp.setMargins(dp(10), dp(10), dp(10), bottomGap)
-            }
+            // Soat bayram kunlari ham oldingidek katta — faqat orqa fon o'zgaradi
+            lp.setMargins(dp(10), dp(10), dp(10), bottomGap)
             v.layoutParams = lp
         }
         val back = decorMode || bgOn

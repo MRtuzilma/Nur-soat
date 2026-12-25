@@ -207,8 +207,8 @@ class Prefs(ctx: Context) {
         set(v) = pb("decorOn", v)
     /** Soat uslubi: 0 — nurli raqamlar, 1 — varaqli kartochkalar («4f») */
     var clockStyle: Int
-        get() = gi("clockStyle", 1)
-        set(v) = pi("clockStyle", v)
+        get() = gi("clockStyle2", 0)
+        set(v) = pi("clockStyle2", v)
     /** Telegram orqali yuborilgan surat soat orqasida fon bo'lib turadi */
     var bgPhoto: Boolean
         get() = gb("bgPhoto", false)
